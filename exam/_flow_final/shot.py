@@ -4,6 +4,8 @@
   python3 -I shot.py page.html out.png [--width 1280] [--height 9000]
 """
 import argparse, pathlib, subprocess, tempfile
+import shutil as _sh, os as _os
+CHROME = _sh.which('google-chrome') or _sh.which('chrome') or next((c for c in [r'C:/Program Files/Google/Chrome/Application/chrome.exe', r'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'] if _os.path.exists(c)), 'google-chrome')  # Linux/Windows 둘 다
 from PIL import Image
 
 ap = argparse.ArgumentParser()
@@ -14,7 +16,7 @@ a = ap.parse_args()
 html = pathlib.Path(a.html).resolve(); out = pathlib.Path(a.out).resolve()
 out.parent.mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory() as ud:
-    r = subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+    r = subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
                         f'--user-data-dir={ud}', '--enable-logging=stderr', '--v=0', '--virtual-time-budget=4000',
                         '--allow-file-access-from-files', f'--window-size={a.width},{a.height}',
                         f'--screenshot={out}', html.as_uri()], capture_output=True, text=True, timeout=180)

@@ -106,6 +106,20 @@
   - L08·L09엔 아직 없어.
 - 카드 교체는 `<!--card:ID-->` 조각 파일 + 균형 `<div>` 매칭 스크립트로 했어. slot 주석이 그대로인지 assert하니 여러 명이 카드를 나눠 고쳐도 안 꼬였어.
 
+**L11에서 얻은 교훈** (2026-11-26, 33p, Opus 8 + Sonnet 18)
+- **BRIEF에 깊이 기준을 처음부터 넣으니 첫 판에서 끝났어.** 들어간 것: `midterm_recall.md` 4–5장 필독, 카드당 글자 수, 라벨 6개, `enx`·`.enw`. 그래서 L10 같은 보강 라운드가 없었어. 카드 평균 2,137자(enx 제외)에 15/15 카드가 라벨 6개 + enx를 다 갖췄어.
+  - 같은 방식으로 재면 L09·L10은 1,598·1,609자야. 위 L10 교훈의 "L09 2,192"는 재는 방법이 달랐던 숫자니 비교할 땐 같은 스크립트로 다시 재.
+- 담당: 노트 2(페이지 범위) · pool + 노트 머리말/꼬리 1 · code card 1 · crop/viz 1 · section 1 · 나머지 블록 1 · `#code` 1. 검수는 Sonnet을 산출물·범위별로 18건 붙였어. 결과는 HIGH 0, MID 약 30. 정답 가린 pool 풀이는 C 24/24, D 10/10이었어.
+- **그림 속 수식은 400dpi로 확대해서 BRIEF에 박아.** p.17 `L^rec_VAE`를 한 작성자가 `trd`로 읽었고, 그게 용어집·요약·code card 세 군데로 퍼졌어. 검수자 둘이 잡았고 내가 확대해서 확정한 뒤 grep으로 전부 고쳤어.
+- **글자가 안 읽히는 crop은 폭을 키우지 말고 쪼개** (상한 520px). 식만 떼어 낸 띠(63–66px)도 원래 크기보다 잘 읽혀. slot은 `l11-in02b`처럼 `b`를 붙여 늘렸어.
+- **이 Windows PC 환경**
+  - torch DLL이 Application Control 정책(WinError 4551)에 막혀서 code card는 **numpy 미러 + finite difference**로만 검증했어 (`exam/_tools/test_cards_L11.py`). 카드 머리말에도 "torch 문법은 미실행"이라고 적었어.
+  - `shot.py`·`pdf.py`는 `google-chrome`을 하드코딩해서 실패했어. 지금은 Windows Chrome 경로를 자동으로 찾아.
+  - headless Chrome 최소 창 폭 때문에 390px 스크린샷은 오른쪽이 잘려. 폰 폭 확인은 다른 방법이 필요해.
+- 슬라이드 해석 함정 두 개는 노트에 `←`로 남겼어.
+  - p.17 `L^rec`는 ELBO 꼴(키우는 값)인데 "loss"로 적혀 있어.
+  - p.30은 D 점수를 "Diversity"라고 부르고, p.23·26은 "representativeness"라고 불러.
+
 ---
 
 ## 1. 먼저 정하는 것: 독자와 시험

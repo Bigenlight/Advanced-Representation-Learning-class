@@ -8,6 +8,8 @@ build.py --out 으로 이미지 절대경로판을 만든 뒤 <details> 를 모�
 인터랙티브 그래프는 기본값 상태로 멈춘 그림으로 들어감.
 """
 import argparse, pathlib, re, subprocess, sys, tempfile
+import shutil as _sh, os as _os
+CHROME = _sh.which('google-chrome') or _sh.which('chrome') or next((c for c in [r'C:/Program Files/Google/Chrome/Application/chrome.exe', r'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe'] if _os.path.exists(c)), 'google-chrome')  # Linux/Windows 둘 다
 
 FLOW = pathlib.Path(__file__).resolve().parent
 OUT = FLOW.parent / 'flow_final.pdf'
@@ -55,7 +57,7 @@ def main():
         t = t.replace(' loading="lazy"', '')
         t = t.replace('</head>', PRINT_CSS % {'zoom': a.zoom} + '</head>', 1)
         page.write_text(t, encoding='utf-8')
-        r = subprocess.run(['google-chrome', '--headless=new', '--no-sandbox', '--disable-gpu',
+        r = subprocess.run([CHROME, '--headless=new', '--no-sandbox', '--disable-gpu',
                             '--no-pdf-header-footer', '--generate-pdf-document-outline',
                             '--run-all-compositor-stages-before-draw', '--virtual-time-budget=15000',
                             f'--user-data-dir={td}/prof', f'--print-to-pdf={out}', page.as_uri()],

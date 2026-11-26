@@ -1,0 +1,53 @@
+<figure class="viz" id="viz-l11-criteria">
+  <div class="viz-head"><span class="viz-tag">인터랙티브</span><p class="viz-title">무엇으로 고르나: uncertainty만 · representativeness만 · 둘 다(MAL)</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 680 380" role="img" aria-label="two-dimensional feature space with a few labeled points, many unlabeled points and a decision boundary; the six selected points change with the chosen acquisition criterion">
+    <rect class="f-surf ln-m" x="20" y="30" width="640" height="300" rx="8" stroke-width="1"/>
+    <path data-bd class="ln-ink dash" stroke-width="1.6"/>
+    <text class="t t-m" x="382" y="50">decision boundary</text>
+    <g data-pts></g>
+    <text class="t b" data-note x="20" y="20"></text>
+    <g transform="translate(20,352)">
+      <circle class="f-ok" cx="8" cy="0" r="6"/><text class="t" x="20" y="5">labeled</text>
+      <circle class="f-m" cx="110" cy="0" r="4.5"/><text class="t" x="122" y="5">unlabeled</text>
+      <circle class="f-acc" cx="232" cy="0" r="6"/><circle class="ln-acc" cx="232" cy="0" r="10" stroke-width="2"/><text class="t" x="248" y="5">이번 round에 고른 6개</text>
+    </g>
+  </svg>
+  </div>
+  <div class="viz-ctrl">
+    <button type="button" data-m="unc" aria-pressed="false">Uncertainty만</button>
+    <button type="button" data-m="rep" aria-pressed="false">Representativeness만</button>
+    <button type="button" data-m="both" aria-pressed="true">둘 다 (MAL)</button>
+  </div>
+  <figcaption>점 하나가 sample 하나의 feature야. 초록은 이미 label이 있는 sample(boundary 왼쪽 위에 몰려 있어), 회색은 unlabeled pool, 점선은 지금 classifier의 decision boundary야. 파란 테두리가 고른 6개야. <b>Uncertainty만</b>(entropy · BALD 쪽)이면 boundary에 붙은 점을 고르는데, 그중엔 labeled 무리 바로 옆이라 이미 비슷한 걸 아는 <b>redundant</b>한 점도 섞여. <b>Representativeness만</b>(VAAL 쪽, "least represented by the current labeled set", p.16)이면 labeled에서 먼 오른쪽 덩어리를 고르는데, boundary에서 멀어 classifier가 이미 확신하는 점이 많아. <b>둘 다</b>(MAL, "uncertain for the classifier, and underrepresented in the labeled set", p.23)면 boundary 근처이면서 labeled에서 먼 아래쪽 점이 대부분 남아 (boundary에 아주 바짝 붙은 위쪽 점 하나는 그래도 남아). 여기 representativeness는 "가장 가까운 labeled 점에서 얼마나 먼가"로 <b>대신</b> 그렸어. 실제 VAAL · MAL은 latent space에서 discriminator D가 labeled/unlabeled를 구분하는 점수로 재 (p.18, p.26, p.30). 둘 다 점수는 uncertainty × representativeness 곱으로 만든 설명용 장난감이야 (MAL의 실제 점수 식 아님; p.30은 D의 score와 C의 entropy를 둘 다 본다고만 해). 고른 점끼리 뭉치는 것도 이 장난감 점수의 한계야. p.32 Takeaway "combines multiple acquisition criteria"가 이 그림이야. 점 위치와 점수는 설명용이야 (개념 그림, L11 p.16 · p.23 · p.30 · p.32).</figcaption>
+  <script>
+  (function(){
+    var root=document.getElementById('viz-l11-criteria'); if(!root) return;
+    var gp=root.querySelector('[data-pts]'), bd=root.querySelector('[data-bd]'), nt=root.querySelector('[data-note]');
+    var btn=root.querySelectorAll('button[data-m]'), mode='both';
+    var seed=7; function rnd(){seed=(seed*16807)%2147483647; return seed/2147483647;}
+    function bx(y){return 360+45*Math.sin((y-30)/70);}
+    var d='M'+bx(30).toFixed(1)+' 30'; for(var y=40;y<=330;y+=10) d+=' L'+bx(y).toFixed(1)+' '+y; bd.setAttribute('d',d);
+    var L=[], U=[], i;
+    for(i=0;i<9;i++) L.push([220+rnd()*130, 50+rnd()*120]);
+    function cl(cx,cy,r,n){for(var k=0;k<n;k++) U.push([cx+(rnd()-.5)*r, cy+(rnd()-.5)*r]);}
+    cl(150,180,200,14); cl(560,110,130,12); cl(372,105,44,7); cl(345,290,80,10); cl(150,290,120,7); cl(570,275,110,8);
+    U=U.filter(function(p){return p[0]>40&&p[0]<640&&p[1]>50&&p[1]<318;});
+    function unc(p){return Math.exp(-Math.abs(p[0]-bx(p[1]))/35);}
+    function rep(p){var m=1e9; L.forEach(function(q){var dd=Math.hypot(p[0]-q[0],p[1]-q[1]); if(dd<m) m=dd;}); return Math.min(1,m/300);}
+    var NOTE={unc:'Uncertainty만: boundary에 붙은 점 (labeled 옆 redundant한 점도 섞임)',rep:'Representativeness만: labeled에서 먼 점 (classifier가 이미 확신하는 점도 섞임)',both:'둘 다 (MAL): 점수 = uncertainty × representativeness'};
+    function draw(){
+      var sc=U.map(function(p,k){var s=mode==='unc'?unc(p):mode==='rep'?rep(p):unc(p)*rep(p); return [s,k];});
+      sc.sort(function(a,b){return b[0]-a[0];});
+      var pick={}; for(var k=0;k<6;k++) pick[sc[k][1]]=1;
+      var h='';
+      U.forEach(function(p,k){ if(pick[k]) h+='<circle class="f-acc" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="6"/><circle class="ln-acc" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="10" stroke-width="2"/>'; else h+='<circle class="f-m" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" opacity=".55"/>'; });
+      L.forEach(function(p){h+='<circle class="f-ok" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="6"/>';});
+      gp.innerHTML=h; nt.textContent=NOTE[mode];
+      for(var b=0;b<btn.length;b++) btn[b].setAttribute('aria-pressed',btn[b].getAttribute('data-m')===mode?'true':'false');
+    }
+    for(var b=0;b<btn.length;b++) btn[b].addEventListener('click',function(){mode=this.getAttribute('data-m'); draw();});
+    draw();
+  })();
+  </script>
+</figure>

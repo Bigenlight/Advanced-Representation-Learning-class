@@ -48,7 +48,7 @@ pre code{background:none;padding:0;font-size:inherit;word-break:normal}
 @media (max-width:600px){.m-body .math,.steps .math{white-space:normal}}
 #last>h3::before{display:none}
 /* 요약에서 누르면 오는 자리: 위쪽 여유 + 잠깐 강조 */
-:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10) :is(h3,.m,li)[id]{scroll-margin-top:1.2rem}
+:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10,#l11) :is(h3,.m,li)[id]{scroll-margin-top:1.2rem}
 @keyframes tgt{from{background:var(--accent-soft)}to{background:transparent}}
 :is(h3,.m,li)[id]:target{animation:tgt 2.4s ease-out}
 /* 한눈에 요약 (암기용) */
@@ -80,7 +80,7 @@ pre code{background:none;padding:0;font-size:inherit;word-break:normal}
 .sum-ch{scroll-margin-top:1rem}
 .sum-d,.sum-t{overflow-wrap:anywhere}
 .sum-ch-q .sum-a b{font-weight:800}
-@media (max-width:1000px){:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10) :is(h3,.m,li)[id],.sum-ch{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 4.2rem)}}
+@media (max-width:1000px){:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10,#l11) :is(h3,.m,li)[id],.sum-ch{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 4.2rem)}}
 @media (max-width:640px){main>section>h3{font-size:1.18rem}}
 .wrap{max-width:74rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
@@ -122,13 +122,13 @@ main>section:first-child{border-top:0}
 h2{font-family:var(--f-display);font-weight:700;font-size:1.75rem;line-height:1.2;letter-spacing:-.01em;margin:0 0 .7rem;text-wrap:balance}
 h3{font-family:var(--f-display);font-weight:600;font-size:1.15rem;line-height:1.3;margin:1.8rem 0 .5rem;text-wrap:balance}
 /* 파트(h3) = 번호 배지 + accent 밑줄 · 카드/계보 단계 = 단원-파트-번호 (L01–L07, --ch = 단원 번호) */
-#l01{--ch:"1"}#l02{--ch:"2"}#l03{--ch:"3"}#l04{--ch:"4"}#l05{--ch:"5"}#l06{--ch:"6"}#l07{--ch:"7"}#l08{--ch:"8"}#l09{--ch:"9"}#l10{--ch:"10"}
+#l01{--ch:"1"}#l02{--ch:"2"}#l03{--ch:"3"}#l04{--ch:"4"}#l05{--ch:"5"}#l06{--ch:"6"}#l07{--ch:"7"}#l08{--ch:"8"}#l09{--ch:"9"}#l10{--ch:"10"}#l11{--ch:"11"}
 main>section{counter-reset:part}
 main>section>h3{counter-increment:part;counter-reset:item;display:flex;align-items:center;gap:.6rem;font-size:1.32rem;font-weight:700;margin:2.7rem 0 .9rem;padding-bottom:.5rem;border-bottom:2px solid var(--accent)}
 main>section>h3::before{content:counter(part);flex:none;display:inline-grid;place-items:center;min-width:1.8rem;height:1.8rem;padding:0 .4rem;border-radius:7px;background:var(--accent);color:var(--bg);font:700 .92rem/1 var(--f-mono)}
-:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10)>h3::before{content:var(--ch) "-" counter(part)}
-:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10) .methods>.m>div:first-child::before{counter-increment:item;content:var(--ch) "-" counter(part) "-" counter(item);display:block;width:max-content;margin-bottom:.4rem;padding:.2rem .45rem;border:1px solid var(--accent);border-radius:999px;font:600 .7rem/1 var(--f-mono);letter-spacing:.03em;color:var(--accent)}
-:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10) .steps>li>.s-name::before{counter-increment:item;content:var(--ch) "-" counter(part) "-" counter(item);display:inline-block;margin-right:.45rem;padding:.2rem .45rem;border:1px solid var(--accent);border-radius:999px;font:600 .7rem/1 var(--f-mono);letter-spacing:.03em;color:var(--accent);vertical-align:.12em}
+:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10,#l11)>h3::before{content:var(--ch) "-" counter(part)}
+:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10,#l11) .methods>.m>div:first-child::before{counter-increment:item;content:var(--ch) "-" counter(part) "-" counter(item);display:block;width:max-content;margin-bottom:.4rem;padding:.2rem .45rem;border:1px solid var(--accent);border-radius:999px;font:600 .7rem/1 var(--f-mono);letter-spacing:.03em;color:var(--accent)}
+:is(#l01,#l02,#l03,#l04,#l05,#l06,#l07,#l08,#l09,#l10,#l11) .steps>li>.s-name::before{counter-increment:item;content:var(--ch) "-" counter(part) "-" counter(item);display:inline-block;margin-right:.45rem;padding:.2rem .45rem;border:1px solid var(--accent);border-radius:999px;font:600 .7rem/1 var(--f-mono);letter-spacing:.03em;color:var(--accent);vertical-align:.12em}
 p{margin:0 0 .9rem}
 .muted{color:var(--muted)}
 .offscope{display:inline-block;font:600 .74rem/1 var(--f-mono);letter-spacing:.04em;color:var(--rl);border:1px solid var(--rl);border-radius:999px;padding:.4rem .6rem;margin:0 0 1rem}
@@ -316,7 +316,7 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
       <p class="eyebrow">HYU 고급표현학습 · 2026-2학기 · 기말 범위 W10–W14</p>
       <h1>고급표현학습 기말 한 바퀴</h1>
       <p class="lede">중간고사 뒤 강의를 <b>처음 배우는 사람</b> 기준으로 풀어 쓰는 페이지야. 용어는 처음 나올 때 그 자리에서 풀었어. 논문 이름을 외우기 전에 <b>왜 다음 방법이 나왔는지</b>만 따라가면 돼.</p>
-      <p class="lede">지금은 <b>L08–L10(Weakly-Supervised Learning I · II, Active Learning I)</b>까지 들어 있어. 강의가 끝날 때마다 단원이 하나씩 늘어나.</p>
+      <p class="lede">지금은 <b>L08–L11(Weakly-Supervised Learning I · II, Active Learning I · II)</b>까지 들어 있어. 강의가 끝날 때마다 단원이 하나씩 늘어나.</p>
       <p class="thesis">기말 범위를 꿰는 질문(임시): annotation을 덜 쓰면서 모자란 <em>supervision</em>을 어떻게 메우나?</p>
       <ul class="chips" aria-label="기말 정보">
         <li class="key">Final Quiz 12/10 (W15)</li>
@@ -353,6 +353,7 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
       <li><a href="#l09"><span class="n">L09</span><span class="t">WSSS</span></a></li>
       <li class="grp">Active learning</li>
       <li><a href="#l10"><span class="n">L10</span><span class="t">AL I</span></a></li>
+      <li><a href="#l11"><span class="n">L11</span><span class="t">AL II</span></a></li>
       <li class="grp">정리</li>
       <li><a href="#patterns"><span class="n">PAT</span><span class="t">공통 패턴</span></a></li>
       <li><a href="#code"><span class="n">PC</span><span class="t">Pseudo code</span></a></li>
@@ -365,7 +366,7 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
 
 <!-- ============ 한눈에 요약 ============ -->
 <section id="sum">
-  <div class="ch-head"><span class="ch-num">SUM</span><h2>한눈에 요약</h2><p class="ch-meta">암기용 · L08–L10</p></div>
+  <div class="ch-head"><span class="ch-num">SUM</span><h2>한눈에 요약</h2><p class="ch-meta">암기용 · L08–L11</p></div>
   <p class="sum-use">단원 → 파트 → 카드 순서로 꼭 외울 것만 모았어. 번호는 <b>단원-파트-카드</b> (예: 8-3-2 = 8강 파트 3의 2번 카드). <b>번호나 이름을 누르면 그 상세 카드로 바로 가.</b> 돌아올 땐 단원 머리의 <b>↑ 요약</b>이나 브라우저 뒤로 가기. 주황 글씨는 시험 함정. pseudo code는 뒤쪽 <a href="#code">Pseudo code</a> 섹션에서 따로 봐.</p>
 <div class="sum-ch" id="sum-l08">
   <a class="sum-ch-h" href="#l08"><span class="sum-ch-n">L08</span><span class="sum-ch-t">Weakly-Supervised Learning I</span></a>
@@ -543,6 +544,53 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
   </div>
 </div>
 
+<div class="sum-ch" id="sum-l11">
+  <a class="sum-ch-h" href="#l11"><span class="sum-ch-n">L11</span><span class="sum-ch-t">Active Learning II</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>L10 p.23 질문 "Can we learn the acquisition function directly using deep neural networks?"에 어떻게 답하나?<span class="sum-a">→ (정리) uncertainty를 <b>weight 분포</b>로 제대로 재거나(<b>Bayes by Backprop</b>), 고르는 점수 자체를 작은 network로 <b>학습</b>하거나(<b>Loss Prediction</b>, ranking loss), uncertainty 대신 labeled set이 <b>덜 덮은 곳</b>을 discriminator로 찾거나(<b>VAAL</b>), 둘을 같이 써(<b>MAL</b>: high entropy + D score near 0). 결론: "Modern active learning combines multiple acquisition criteria rather than relying on a single heuristic" (p.32)</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p1"><span class="sum-pn">11-1</span>Uncertainty in Parameter Space: Bayes by Backprop</a>
+    <p class="sum-p1">Ensemble(L10, 모델 여러 개) → MC Dropout(L10, dropout mask를 뽑음) → Bayes by Backprop(weight 자체를 분포에서 뽑음)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-1-1"><span class="sum-no">11-1-1</span><b>Bayesian Neural Network (Bayes by Backprop)</b></a><span class="sum-d">"Measures weight uncertainty in neural networks directly" · Learn a <b>distribution over network weights</b>, instead of a single deterministic weight · Approximate the Bayesian posterior using <b>variational inference</b> · <span class="math">w ~ q(w|θ), θ = (μ, σ)</span> · "Bayesian NNs can be viewed as learning the <b>mean and variance</b> of the weights" (p.4–5)</span><span class="sum-t">MC Dropout처럼 mask를 뽑는 게 아니라 <b>weight 자체</b>를 분포에서 뽑아</span></li>
+      <li><a class="sum-k" href="#l11-1-2"><span class="sum-no">11-1-2</span><b>Training objective</b></a><span class="sum-d"><span class="math">L(θ) = KL[q(w|θ) ‖ p(w|D)] = KL[q(w|θ) ‖ p(w)] − E<sub>q(w|θ)</sub>[log p(D|w)] ≈ log q(w|θ) − log p(w)p(D|w)</span> · p(w) = <b>Prior</b> "Before observing any training data" · p(D|w) = <b>Likelihood</b> "how well the weights explain the training data" · p(w|D) = <b>Posterior</b> "The target distribution we want to estimate" · p(D) = <b>Evidence</b> "Normalization term" (p.6)</span><span class="sum-t">KL의 오른쪽은 처음엔 <b>true posterior</b>, 전개하면 <b>prior</b>야. 둘을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l11-1-3"><span class="sum-no">11-1-3</span><b>Reparameterization &amp; BBB process</b></a><span class="sum-d">1. Sample <span class="math">ε ~ N(0, I)</span> · 2. <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span> · 3. <span class="math">θ = (μ, ρ)</span> · 4. <span class="math">f(w, θ) = log q(w|θ) − log p(w)p(D|w)</span> · 5. gradient of f w.r.t. <b>μ and ρ</b> → update θ · 6. "Uncertainty is measured by sampling different model weights during inference" (p.7) · "Sample weights during optimization (<b>reparameterization trick</b>)" (p.6)</span><span class="sum-t"><span class="math">log(1 + exp ρ)</span>(softplus)는 "To ensure <b>non-negativity</b>" (σ가 음수가 안 되게). p.5는 θ = (μ, σ), p.7은 θ = (μ, ρ)</span></li>
+      <li><a class="sum-k" href="#l11-1-4"><span class="sum-no">11-1-4</span><b>Inference · MC Dropout vs BBB</b></a><span class="sum-d">Sample <b>multiple weight sets</b> → multiple stochastic forward passes → measure <b>epistemic</b> uncertainty from prediction variability (p.8) · MC Dropout = Sample <b>dropout masks</b> · Approximate Bayesian inference · Simple and efficient ↔ BBB = Sample <b>network weights</b> · Explicit Bayesian neural network · More principled but computationally expensive (p.9)</span><span class="sum-t">"more principled uncertainty estimation than MC Dropout"인 대신 <b>비싸</b>. 장단점을 바꾼 지문 조심</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p2"><span class="sum-pn">11-2</span>Loss Prediction: Learning Loss for Active Learning</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-2-1"><span class="sum-no">11-2-1</span><b>Learning Loss for Active Learning</b></a><span class="sum-d">Predict the <b>training loss</b> of an unlabeled sample · High predicted loss → the sample is <b>likely</b> difficult · Query labels for samples with the <b>highest</b> predicted loss · Hard samples are <b>expected</b> to provide larger model improvements (p.10) · Unlabeled pool → Predicted losses → Human oracles annotate <b>top-K</b> → Labeled training set (p.14) · <b>Consistently</b> outperforms random · better than entropy-based · also surpasses core-set across multiple vision tasks (p.15)</span><span class="sum-t">"Learning to predict loss leads to better sample selection than <b>hand-crafted</b> acquisition functions" (p.15)</span></li>
+      <li><a class="sum-k" href="#l11-2-2"><span class="sum-no">11-2-2</span><b>Loss Prediction Module</b></a><span class="sum-d">Add a <b>lightweight</b> Loss Prediction Network · Input: <b>intermediate features from the backbone</b> · Output: predicted training loss (p.11)</span><span class="sum-t">입력은 사진이 아니라 backbone <b>중간 feature</b>야</span></li>
+      <li><a class="sum-k" href="#l11-2-3"><span class="sum-no">11-2-3</span><b>Ranking loss (why not MSE)</b></a><span class="sum-d">Problem: The absolute training loss <b>changes during optimization</b> · Direct regression with MSE <span class="math">(l − l̂)<sup>2</sup></span> is <b>unstable</b> · objective should be independent of the <b>scale changes</b> (p.12) · <span class="math">L<sub>loss</sub>(x<sub>i</sub>, x<sub>j</sub>) = max(0, −𝟙(l<sub>i</sub>, l<sub>j</sub>) · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>, 𝟙 = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, −1 otherwise · "Ranking is more stable than predicting the exact loss value" (p.13)</span><span class="sum-t">"Predict <b>which sample is harder</b>, not the exact loss value" (p.13)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p3"><span class="sum-pn">11-3</span>Adversarial Setup: VAAL</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-3-1"><span class="sum-no">11-3-1</span><b>VAAL key idea</b></a><span class="sum-d">"Learn the <b>data distribution</b> instead of the task uncertainty" · latent representation using a <b>β-VAE</b> · discriminator: labeled vs unlabeled · Select unlabeled samples <b>most different</b> from the labeled set · "Which sample is most uncertain?" → "Which sample is <b>least represented</b> by the current labeled set?" (p.16)</span></li>
+      <li><a class="sum-k" href="#l11-3-2"><span class="sum-no">11-3-2</span><b>VAAL 4 steps</b></a><span class="sum-d">① shared latent space (β-VAE, similar samples → nearby latent features) · ② discriminator on latent z: <span class="math">L<sub>D</sub> = −E[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − E[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span> · ③ "Samples classified as <b>unlabeled</b> are poorly represented" → query · ④ Add newly labeled samples, Retrain the <b>task learner</b> (p.17–20) · <span class="math">L<sub>VAE</sub> = λ<sub>1</sub>L<sup>rec</sup><sub>VAE</sub> + λ<sub>2</sub>L<sup>adv</sup><sub>VAE</sub></span> (p.17)</span><span class="sum-t">"Representative samples are selected by <b>distribution coverage</b>, not prediction uncertainty" (p.20)</span></li>
+      <li><a class="sum-k" href="#l11-3-3"><span class="sum-no">11-3-3</span><b>Observation · Why</b></a><span class="sum-d">outperforms uncertainty-based methods (MC Dropout, DBAL) · <b>Particularly</b> effective when the labeling budget is <b>small</b> · CIFAR-10 · CIFAR-100 · Caltech-256 · ImageNet (p.21) · Why: underrepresented rather than merely uncertain · Does <b>not</b> rely on prediction confidence or calibrated probabilities · Learns the overall data distribution in the latent space (p.22)</span><span class="sum-t">Takeaway는 "<b>can be</b> more effective … <b>especially in the early stages</b>". 단정("always")으로 바꾼 지문 조심</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p4"><span class="sum-pn">11-4</span>Minimax Active Learning (MAL)</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-4-1"><span class="sum-no">11-4-1</span><b>MAL key idea</b></a><span class="sum-d">"<b>Extend VAAL</b> by combining representativeness and uncertainty" · uncertain for the classifier <b>and</b> underrepresented in the labeled set (p.23) · → Representative + Informative Samples (p.27)</span></li>
+      <li><a class="sum-k" href="#l11-4-2"><span class="sum-no">11-4-2</span><b>Components F · C · D</b></a><span class="sum-d">Feature Encoder <b>F</b>: shared latent space for labeled and unlabeled data, reduce the distribution gap (p.24) · Classifier <b>C</b>: <b>Maximize</b> prediction entropy on unlabeled samples, identify informative samples (p.25) · Discriminator <b>D</b>: distinguish labeled from unlabeled features, measure <b>representativeness</b> (p.26)</span></li>
+      <li><a class="sum-k" href="#l11-4-3"><span class="sum-no">11-4-3</span><b>Minimax optimization</b></a><span class="sum-d">Step 1: F and C on labeled samples by cross entropy, <span class="math">L<sub>CE</sub> = −E Σ<sub>k</sub> 𝟙[k = y] log σ((1/T) W<sup>⊤</sup>F(x<sup>l</sup>) / ‖F(x<sup>l</sup>)‖)</span> · Step 2: <span class="math">L<sub>Ent</sub> = −Σ<sub>k</sub> p(y=k|u) log p(y=k|u)</span>, <span class="math">θ*<sub>F</sub>, θ*<sub>C</sub> = min<sub>F</sub> max<sub>C</sub> L<sub>Ent</sub></span>, <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>, <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span> (p.28) · F: Minimize entropy, compact and discriminative, pull similar samples together · C: Maximize entropy, reveal informative regions (p.29)</span><span class="sum-t"><b>F는 minimize, C는 maximize</b>. 둘을 바꾼 지문 조심. C는 부호가 <b>+</b>(gradient ascent)</span></li>
+      <li><a class="sum-k" href="#l11-4-4"><span class="sum-no">11-4-4</span><b>Sampling strategy · results</b></a><span class="sum-d">Diversity: score of D, "A score <b>closer to 0</b> is better to select unfamiliar data points" · Uncertainty: <b>higher</b> entropy obtained by C (p.30) · "consistently achieves the best accuracy across all labeling budgets" · Largest improvements in the <b>low-label regime (5–10%)</b> · combining is more effective than either criterion alone (p.31)</span><span class="sum-t">D score는 <b>0에 가까운</b>(unlabeled 같은) 것을 골라. 1에 가까우면 labeled set과 닮은 거야 (해석: VAAL L<sub>D</sub>에서 labeled → 1)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p5"><span class="sum-pn">11-5</span>Design Principles</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-5-1"><span class="sum-no">11-5-1</span><b>Design Principles</b></a><span class="sum-d"><b>Uncertainty</b>: "Which samples is the model least confident about?" · <b>Representativeness</b>: "Which samples best cover the unlabeled distribution?" · <b>Learning Impact</b>: "Which samples will improve the model the most?" · Takeaway: "Modern active learning <b>combines multiple acquisition criteria</b> rather than relying on a single heuristic" (p.32)</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l11-5-1"><span class="sum-no">표</span><b>방법 ↔ 원칙 (정리)</b></a><span class="sum-d">MC Dropout · BALD · BBB = Uncertainty · VAAL = Representativeness · Learning Loss ≈ Learning Impact ("Hard samples are expected to provide larger model improvements", p.10) · MAL = Uncertainty + Representativeness · Expected Model Change(L10 p.21)도 Learning Impact 쪽 (매핑은 슬라이드에 없는 정리)</span></li>
+    </ul>
+  </div>
+</div>
+
 </section>
 
 <!-- ============ 읽는 법 ============ -->
@@ -580,7 +628,7 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
 <section id="map">
   <h2>큰 그림: 모자란 supervision을 어떻게 메우나</h2>
   <p>중간고사 범위(L01–L07)는 "사람이 label을 안 주면 학습 target은 어디서 오나?" 한 질문으로 꿰었어. 기억난 문제의 절반 넘게 "label · target을 누가 어떻게 만드나"였어.</p>
-  <p>기말 범위는 W10–W14 다섯 강의야. 임시 질문은 <b>annotation을 덜 쓰면서 모자란 supervision을 어떻게 메우나?</b>야. 지금은 L08–L10 세 강의까지 들었어. L08–L09(weakly-supervised)는 label을 약하게 주고 "<b>어느 box</b>", "<b>어느 pixel</b>"을 target으로 삼나를 물었어. L10(active learning)은 방향이 달라: label은 사람이 정식으로 달되, "<b>어느 sample</b>에 label을 달까"를 모델이 골라. W14가 끝나면 이 질문을 다시 볼 거야.</p>
+  <p>기말 범위는 W10–W14 다섯 강의야. 임시 질문은 <b>annotation을 덜 쓰면서 모자란 supervision을 어떻게 메우나?</b>야. 지금은 L08–L11 네 강의까지 들었어. L08–L09(weakly-supervised)는 label을 약하게 주고 "<b>어느 box</b>", "<b>어느 pixel</b>"을 target으로 삼나를 물었어. L10(active learning)은 방향이 달라: label은 사람이 정식으로 달되, "<b>어느 sample</b>에 label을 달까"를 모델이 골라. L11은 같은 질문을 이어서, 고르는 점수를 더 제대로 재거나(weight 분포) network로 <b>학습</b>하고, uncertainty 말고 labeled set이 <b>덜 덮은 곳</b>(representativeness)까지 같이 봐. W14가 끝나면 이 질문을 다시 볼 거야.</p>
 
   <div class="tbl"><table>
     <thead><tr><th>주차</th><th>강의</th><th>이 질문에 대한 답</th><th>상태</th></tr></thead>
@@ -588,7 +636,7 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
       <tr><td>W10 11/5</td><td>L08 Weakly-Supervised I</td><td>label을 <b>약하게</b> 줘. image label만 주고, 어느 box가 물체인지는 모델이 찾아. 대개 고른 box가 다음 학습의 target이 돼.</td><td><a href="#l08">정리됨</a></td></tr>
       <tr><td>W11 11/12</td><td>L09 Weakly-Supervised II</td><td><b>pixel label</b> 대신 image label · web · box · foundation model(CLIP / DINO / SAM)에서 pixel target을 만들어. 대개 classifier의 CAM을 잘라 만든 seed가 출발점이고, 경계와 범위는 다른 단서로 보강해.</td><td><a href="#l09">정리됨</a></td></tr>
       <tr><td>W12 11/19</td><td>L10 Active Learning I</td><td>label을 <b>골라서</b> 달아. budget 안에서 모델이 제일 informative한 unlabeled sample을 고르면 사람이 label을 달고, 다시 학습하고, 반복해. 고르는 점수(acquisition function)는 대개 <b>uncertainty</b>이고, deep model에선 MC Dropout으로 여러 모델을 흉내 내서 BALD로 epistemic uncertainty를 재.</td><td><a href="#l10">정리됨</a></td></tr>
-      <tr><td>W13 11/26</td><td>Active Learning II</td><td class="muted">예정</td><td class="muted">예정</td></tr>
+      <tr><td>W13 11/26</td><td>L11 Active Learning II</td><td>고르는 점수를 <b>더 제대로 재거나 학습해</b>. Bayes by Backprop은 weight 분포로 epistemic uncertainty를 재고, Loss Prediction은 sample의 loss를 예측하는 작은 network를 ranking loss로 학습해. VAAL은 uncertainty 대신 labeled set이 <b>덜 덮은 곳</b>을 discriminator로 찾고, MAL은 uncertainty와 representativeness를 같이 써. 결론은 "combines multiple acquisition criteria" (p.32).</td><td><a href="#l11">정리됨</a></td></tr>
       <tr><td>W14 12/3</td><td>MAE</td><td class="muted">예정</td><td class="muted">예정</td></tr>
     </tbody>
   </table></div>
@@ -600,7 +648,7 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
 <!-- ============ 용어 ============ -->
 <section id="terms">
   <h2>용어 먼저 깔기</h2>
-  <p>L08은 object detection 용어를, L09는 segmentation 용어와 CLIP · DINO · SAM 같은 큰 pretrained model 이름을, L10은 entropy · KL · mutual information 같은 정보이론 용어와 dropout · Bayesian 쪽 용어를 "다들 알지?" 하고 지나가. RL · VLA 쪽에선 처음 보는 말이 많으니까 여기서 깔아 둘게. 항목마다 <b>뜻 → 예 → 왜 필요한지</b> 순서고, 보라색 RL 줄은 아는 개념과 짝지은 비유야. 비유라서 완전히 같진 않고, 슬라이드 밖이라 시험 범위도 아니야.</p>
+  <p>L08은 object detection 용어를, L09는 segmentation 용어와 CLIP · DINO · SAM 같은 큰 pretrained model 이름을, L10은 entropy · KL · mutual information 같은 정보이론 용어와 dropout · Bayesian 쪽 용어를, L11은 prior · posterior · variational inference 같은 Bayesian 용어와 VAE · discriminator · minimax 같은 생성모델 용어를 "다들 알지?" 하고 지나가. RL · VLA 쪽에선 처음 보는 말이 많으니까 여기서 깔아 둘게. 항목마다 <b>뜻 → 예 → 왜 필요한지</b> 순서고, 보라색 RL 줄은 아는 개념과 짝지은 비유야. 비유라서 완전히 같진 않고, 슬라이드 밖이라 시험 범위도 아니야.</p>
 
   <h3>Detection 기초</h3>
   <dl class="gloss">
@@ -939,6 +987,105 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
       <p><span class="k">예</span>Case 1(aleatoric, 흐린 사진): 모델마다 반반 → High − High ≈ 0. Case 2(epistemic): 모델마다 확신하는데 답이 달라서 평균은 반반 → High − Low = Large (p.30–31).</p>
       <p><span class="k">왜</span>첫 항(평균 예측의 entropy)만 보면 두 case 모두 High라서 구별이 안 돼. 둘째 항(모델 각자의 entropy 평균)을 빼서 aleatoric 몫을 지우고 <b>모델끼리 갈리는 몫(epistemic)</b>만 남겨: "BALD measures how much the models disagree with each other" (p.32). 보충: QBC의 KL 평균(p.18)을 풀어 쓰면 <span class="math">H(P<sub>C</sub>) − (1/C) Σ<sub>c</sub> H(P<sub>θ<sub>c</sub></sub>)</span>라서, MC Dropout sample 자리에 committee 모델을 넣은 BALD와 같은 식이야 (슬라이드 밖 유도).</p>
       <span class="rlx">noisy TV 문제를 피하는 발상과 닮았어 (비유). "전체 예측 불확실성 − 모델 각자의 불확실성"이라서 환경 noise(aleatoric)엔 bonus가 안 붙고, 모델 사이 disagreement(epistemic)에만 붙어.</span></dd>
+  </dl>
+
+  <h3>Bayesian · learned acquisition (L11)</h3>
+  <dl class="gloss">
+    <dt id="t-bayesian-nn">Bayesian neural network (BNN)<small>L11 p.4–5</small></dt>
+    <dd>weight를 숫자 하나로 두지 않고 <b>분포</b>로 두는 network야. "Learn a distribution over network weights, instead of a single deterministic weight" (p.4). 기호로는 <span class="math">w ~ q(w|θ), θ = (μ, σ)</span>야 (p.5).
+      <p><span class="k">예</span>설명용: 보통 network는 어떤 weight가 0.5면 끝이야. BNN은 그 weight를 "평균 0.5, 표준편차 0.1인 Gaussian"으로 둬. 그래서 "Bayesian NNs can be viewed as learning the mean and variance of the weights" (p.5).</p>
+      <p><span class="k">왜</span>forward할 때마다 weight를 새로 뽑으면 매번 조금 다른 network가 돼. 예측이 많이 갈리면 모델이 아직 모르는 곳(<a href="#t-epistemic">epistemic</a> uncertainty)이야 (p.8). Bayes by Backprop(Blundell et al., ICML 2015)이 이걸 학습하는 방법이야.</p>
+      <span class="rlx">Bootstrapped DQN의 Q head 여러 개나 posterior sampling(Thompson sampling)과 같은 발상이야. Q 함수 하나 대신 "가능한 Q들의 분포"를 들고 있다가 하나씩 뽑아 써.</span></dd>
+
+    <dt id="t-prior">Prior p(w)<small>L11 p.6</small></dt>
+    <dd>data를 보기 <b>전에</b> weight에 대해 가진 믿음(분포)이야. "Prior belief about the network weights", "Before observing any training data" (p.6).
+      <p><span class="k">예</span>설명용: "weight는 대개 0 근처의 작은 값일 거야"라는 믿음을 <span class="math">N(0, I)</span> 같은 분포로 적어. 슬라이드는 prior의 구체적 모양을 정하지 않았어.</p>
+      <p><span class="k">왜</span>BBB loss를 전개하면 <span class="math">KL[q(w|θ) ‖ p(w)]</span> 항이 나와 (p.6). q가 prior에서 너무 멀어지지 않게 당기는 regularizer 역할이야 (보충: 해석).</p>
+      <span class="rlx">offline RL이나 RLHF에서 policy를 reference(behavior) policy 쪽으로 KL로 묶어 두는 것과 같은 모양이야.</span></dd>
+
+    <dt id="t-likelihood">Likelihood p(D|w)<small>L11 p.6</small></dt>
+    <dd>weight가 w일 때 지금 가진 data D가 나올 확률이야. "Probability of the observed data given the weights", "Measures how well the weights explain the training data" (p.6).
+      <p><span class="k">예</span>보충: 분류에선 <span class="math">log p(D|w)</span>가 정답 class의 log 확률을 다 더한 값이야. 즉 cross-entropy loss에 − 부호를 붙인 거야.</p>
+      <p><span class="k">왜</span>BBB loss의 <span class="math">−E<sub>q(w|θ)</sub>[log p(D|w)]</span> 항이 이거야 (p.6). 뽑은 weight들이 data를 잘 맞히게 만들어.</p>
+      <span class="rlx">behavior cloning의 목적함수(expert action의 log-likelihood를 최대화)와 같은 항이야.</span></dd>
+
+    <dt id="t-posterior">Posterior p(w|D)<small>L11 p.6</small></dt>
+    <dd>data를 <b>본 뒤</b> 고쳐 쓴 weight 분포야. "Updated distribution over the weights after observing the data", "The target distribution we want to estimate" (p.6). Bayes rule로 <span class="math">p(w|D) = p(D|w) p(w) / p(D)</span>이고, 분모 p(D)가 evidence = "Normalization term"이야 (p.6).
+      <p><span class="k">예</span>설명용: prior가 "0 근처"였어도, data가 "이 weight는 0.8쯤이어야 잘 맞는다"고 하면 posterior는 0.8 근처로 옮겨 가.</p>
+      <p><span class="k">왜</span>BBB가 맞추려는 진짜 목표(true posterior)야 (p.6). 다만 p(D) = <span class="math">∫ p(D|w) p(w) dw</span>는 weight가 수백만 개인 network에선 계산이 안 돼 (보충). 그래서 직접 구하지 않고 <a href="#t-variational-inference">variational inference</a>로 근사해.</p>
+      <span class="rlx">PSRL(posterior sampling RL)이 MDP에 대한 posterior에서 하나를 뽑아 그 episode 동안 따라가. (Q 위의 posterior 쪽은 RLSVI 같은 변형.) 여기선 그 posterior가 network weight 위에 있어.</span></dd>
+
+    <dt id="t-variational-inference">Variational inference<small>L11 p.4–6</small></dt>
+    <dd>계산이 안 되는 posterior를, 다루기 쉬운 분포 q(w|θ)로 <b>근사</b>하는 방법이야. 분포족(예: weight마다 독립 Gaussian)을 정해 두고, posterior와 가장 가까운 θ를 찾아: <span class="math">L(θ) = KL[q(w|θ) ‖ p(w|D)]</span> (p.6). "Approximate the Bayesian posterior using variational inference" (p.4).
+      <p><span class="k">예</span>전개하면 <span class="math">KL[q(w|θ) ‖ p(w)] − E<sub>q(w|θ)</sub>[log p(D|w)]</span>가 돼 (p.6). 계산 안 되던 p(D)는 θ와 상관없는 상수라서 빠져 (보충: 유도). "prior에 가깝게 + data를 잘 맞히게" 두 항의 줄다리기야.</p>
+      <p><span class="k">왜</span>적분(posterior 계산) 문제를 <b>최적화</b> 문제로 바꿔서 backprop으로 풀 수 있게 돼. 이름이 Bayes by <b>Backprop</b>인 이유야. 보충: 이 식은 VAE에서 보는 ELBO(Evidence Lower BOund)에 − 부호를 붙인 것과 같아 (슬라이드 밖 용어).</p>
+      <span class="rlx">SAC의 policy update가 π를 <span class="math">exp(Q/α)/Z</span>에 KL로 맞추는데, 정규화 상수 Z는 π와 상관없어서 빠져. evidence p(D)가 빠지는 것과 같은 구조야.</span></dd>
+
+    <dt id="t-reparameterization">Reparameterization trick<small>L11 p.6–7</small></dt>
+    <dd>무작위 sampling을 parameter 밖으로 빼서 <b>gradient가 흐르게</b> 하는 기법이야. q에서 w를 바로 뽑는 대신 <span class="math">ε ~ N(0, I)</span>를 먼저 뽑고 <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span>로 만들어 (p.7). ∘는 원소별 곱이야. "Sample weights during optimization (reparameterization trick)" (p.6).
+      <p><span class="k">예</span>설명용: μ = 0.5, σ = 0.1, ε = 1.2를 뽑았으면 w = 0.5 + 0.1 × 1.2 = 0.62야. 무작위성은 ε에만 있고, w는 μ와 σ의 평범한 함수라서 <span class="math">∂w/∂μ = 1</span>, <span class="math">∂w/∂σ = ε</span>로 미분이 돼.</p>
+      <p><span class="k">왜</span>"분포에서 뽑기"는 미분할 수 없는 연산이야. 그대로면 loss가 μ, ρ까지 gradient를 못 보내. 그래서 5단계에서 "gradient of f(w, θ) w.r.t. to μ and ρ"를 계산할 수 있어 (p.7). 보충: VAE도 latent z를 뽑을 때 같은 trick을 써.</p>
+      <span class="rlx">SAC의 <code>rsample()</code>이 정확히 이거야: <span class="math">a = tanh(μ + σ·ε)</span>로 action을 만들어서 Q의 gradient가 policy parameter까지 흘러.</span></dd>
+
+    <dt id="t-softplus">Softplus log(1 + exp ρ)<small>L11 p.7</small></dt>
+    <dd>아무 실수 ρ를 받아서 <b>항상 양수</b>를 내는 함수야. BBB는 σ를 직접 학습하지 않고 ρ를 학습한 뒤 <span class="math">σ = log(1 + exp(ρ))</span>로 바꿔. 슬라이드 설명은 "To ensure non-negativity" (p.7).
+      <p><span class="k">예</span>계산: ρ = 0 → σ ≈ 0.693, ρ = −3 → σ ≈ 0.049, ρ = 3 → σ ≈ 3.049. ρ가 아무리 음수여도 σ는 0보다 커.</p>
+      <p><span class="k">왜</span>σ(표준편차)는 음수면 말이 안 되는데, gradient step은 σ를 음수로 밀 수 있어. ρ로 바꾸면 제약 없이 학습해도 돼. 그래서 학습 parameter가 p.5에선 <span class="math">θ = (μ, σ)</span>, p.7에선 <span class="math">θ = (μ, ρ)</span>로 적혀 있어. 같은 뜻을 다른 변수로 쓴 거야.</p>
+      <span class="rlx">Gaussian policy의 std를 <code>log_std</code>로 두고 exp하거나 softplus를 씌우는 것과 같은 이유야: std를 양수로 보장해.</span></dd>
+
+    <dt id="t-loss-prediction-module">Loss prediction module<small>L11 p.10–11</small></dt>
+    <dd>unlabeled sample의 <b>training loss를 예측</b>하는 작은 network야. "Add a lightweight Loss Prediction Network", "Input: intermediate features from the backbone", "Output: predicted training loss" (p.11). Yoo et al.(CVPR 2019) "Learning Loss for Active Learning"의 부품이야.
+      <p><span class="k">예</span>unlabeled pool의 사진마다 predicted loss를 하나씩 내고, 큰 순서로 top-K개를 사람(human oracles)에게 보내 (p.14).</p>
+      <p><span class="k">왜</span>label이 없으면 진짜 loss를 계산할 수 없어. 그래서 예측해: "High predicted loss → the sample is likely difficult for the current model", "Hard samples are expected to provide larger model improvements" (p.10). 사람이 정한 점수(entropy 등) 대신 점수를 <b>학습</b>하니까 L10 p.23의 질문("Can we learn the acquisition function…?")에 대한 답이야.</p>
+      <span class="rlx">PER(Prioritized Experience Replay)이 TD error가 큰 transition을 먼저 뽑는 것과 닮았어. 차이: PER은 TD error를 이미 계산할 수 있지만, 여기선 label이 없어서 loss를 <b>예측</b>해야 해.</span></dd>
+
+    <dt id="t-ranking-loss">Ranking loss (pair loss)<small>L11 p.12–13</small></dt>
+    <dd>값을 맞히지 않고 <b>둘 중 어느 쪽이 더 큰지</b>를 맞히게 하는 loss야. <span class="math">L<sub>loss</sub>(x<sub>i</sub>, x<sub>j</sub>) = max(0, −𝟙(l<sub>i</sub>, l<sub>j</sub>) · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>, 여기서 𝟙 = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, −1 otherwise (p.13). l은 진짜 loss, l̂은 예측 loss, ε은 margin(여유 폭)이야.
+      <p><span class="k">예</span>설명용: <span class="math">l<sub>i</sub> = 2.0, l<sub>j</sub> = 0.5</span>면 𝟙 = +1이라 loss = <span class="math">max(0, −(l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>야. l̂<sub>i</sub>가 l̂<sub>j</sub>보다 ε 이상 크면 0이고, 순서를 거꾸로 예측하면 커져. 정답 loss l의 절대 크기는 상관없고, 둘 중 누가 큰지(𝟙)와 예측 차이 l̂<sub>i</sub> − l̂<sub>j</sub>가 ε 이상인지만 봐.</p>
+      <p><span class="k">왜</span>"The absolute training loss changes during optimization", 그래서 "Direct regression with MSE is unstable" (p.12). 학습이 진행되면 loss 값 전체가 작아지는데(보충: 순서는 상대적으로 덜 바뀌어). "Ranking is more stable than predicting the exact loss value" (p.13). 고를 땐 순서(top-K)만 있으면 돼.</p>
+      <span class="rlx">RLHF reward model의 pairwise preference(Bradley–Terry)와 같은 발상이야: 절대 점수 대신 "A가 B보다 낫나"를 배워. 다만 Bradley–Terry는 logistic(부드러운) loss고, 여기는 margin이 있는 hinge 꼴이야.</span></dd>
+
+    <dt id="t-vae">VAE · β-VAE<small>L11 p.16–17</small></dt>
+    <dd><b>V</b>ariational <b>A</b>uto<b>E</b>ncoder. encoder가 입력 x를 latent z의 분포 <span class="math">q<sub>φ</sub>(z|x)</span>로 보내고, decoder가 z에서 x를 다시 그려(재구성). β-VAE는 KL 항에 가중치 β를 붙인 VAE야. 슬라이드 식은 <span class="math">L<sub>VAE</sub> = λ<sub>1</sub>L<sup>rec</sup><sub>VAE</sub> + λ<sub>2</sub>L<sup>adv</sup><sub>VAE</sub></span>이고, 그중 재구성 항은 <span class="math">L<sup>rec</sup><sub>VAE</sub> = E[log p<sub>θ</sub>(x<sup>l</sup>|z<sup>l</sup>)] − β KL(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>) ‖ p(z̃)) + (unlabeled u도 같은 두 항)</span>야 (p.17).
+      <p><span class="k">예</span>VAAL은 labeled · unlabeled 사진을 <b>둘 다</b> 같은 β-VAE에 넣어 "shared latent space"를 만들어. "Similar samples are mapped to nearby latent features" (p.17).</p>
+      <p><span class="k">왜</span>재구성은 label이 필요 없어서 unlabeled data로도 학습돼. 그래서 task model의 예측 확률 없이 data 분포 자체를 볼 수 있어: "Learn the data distribution instead of the task uncertainty" (p.16). 보충: BBB의 reparameterization을 weight 대신 z에 쓰는 게 VAE야.</p>
+      <span class="rlx">Dreamer 같은 world model이 observation을 latent로 압축하는 encoder, 또는 ACT의 CVAE action encoder와 같은 부품이야 (슬라이드 밖).</span></dd>
+
+    <dt id="t-latent-space">Latent space<small>L11 p.17 · p.24</small></dt>
+    <dd>encoder가 입력을 압축해 보낸 저차원 feature 공간이야. 사진은 수천–수십만 차원(CIFAR는 3,072)이지만 z는 수십–수백 차원 정도로 작아 (보충).
+      <p><span class="k">예</span>VAAL ① "Learn a shared latent space" (p.17), MAL Feature Encoder F "Learn a shared latent space for labeled and unlabeled data" (p.24). labeled와 unlabeled가 <b>같은 공간</b>에 있어야 둘을 비교할 수 있어.</p>
+      <p><span class="k">왜</span>discriminator의 입력이 이 z야: "Input: latent feature z" (p.18). "labeled set이 이 영역을 덮었나"를 latent 공간에서 판단해.</p>
+      <span class="rlx">state representation learning의 latent state와 같아. 비슷한 상황이 가까이 모이면 coverage나 novelty를 그 공간에서 잴 수 있어.</span></dd>
+
+    <dt id="t-discriminator">Discriminator D<small>L11 p.18–19 · p.26 · p.30</small></dt>
+    <dd>입력이 <b>어느 집합에서 왔는지</b> 맞히는 이진 분류기야. VAAL에선 "Input: latent feature z", "Predict whether the feature comes from labeled set / unlabeled pool" (p.18). 식은 <span class="math">L<sub>D</sub> = −E[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − E[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span>야 (p.18). 즉 labeled → 1, unlabeled → 0으로 학습해.
+      <p><span class="k">예</span>VAAL ③ "Samples classified as unlabeled are poorly represented" → 이걸 query해 (p.19). MAL도 "A score closer to 0 is better to select unfamiliar data points" (p.30).</p>
+      <p><span class="k">왜</span>D가 "이건 확실히 unlabeled 쪽"이라고 하면, labeled set엔 그 근처 sample이 없다는 뜻이야. 그곳에 label을 달면 labeled set이 분포를 더 넓게 덮어. MAL에선 D가 "Measure sample representativeness" 역할이야 (p.26).</p>
+      <span class="rlx">GAIL의 discriminator가 expert transition과 policy transition을 구별하는 것과 같은 부품이야. 여기선 expert ↔ policy 대신 labeled ↔ unlabeled를 구별해.</span></dd>
+
+    <dt id="t-adversarial">Adversarial training<small>L11 p.16–18</small></dt>
+    <dd>두 network가 <b>반대 목표</b>로 같이 학습하는 방식이야 (GAN이 대표). 한쪽이 구별하려 하면 다른 쪽은 속이려 해.
+      <p><span class="k">예</span>VAAL: D는 labeled와 unlabeled를 구별하려 하고(<span class="math">L<sub>D</sub></span>, p.18), VAE는 <span class="math">L<sup>adv</sup><sub>VAE</sub> = −E[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − E[log D(q<sub>φ</sub>(z<sup>u</sup>|u))]</span>로 D가 둘 다 "labeled(1)"라고 말하게 속여 (p.17). L08의 Concrete DropBlock(<span class="math">arg min<sub>w</sub> max<sub>θ</sub></span>, L08 p.38)도 같은 계열이야.</p>
+      <p><span class="k">왜</span>VAE가 열심히 속여도 D가 여전히 "unlabeled"라고 잡아내는 sample은, labeled set과 정말 다른 곳에 있는 sample이야 (해석). 그래서 이 게임이 "least represented" sample을 찾는 도구가 돼.</p>
+      <span class="rlx">GAIL(policy가 discriminator를 속임)이나 robust adversarial RL(protagonist vs adversary)과 같은 구도야.</span></dd>
+
+    <dt id="t-representativeness">Representativeness<small>L11 p.16 · p.26 · p.32</small></dt>
+    <dd>고른 sample들이 unlabeled data 분포를 <b>얼마나 잘 덮나(대표하나)</b>야. Design principle로 "Which samples best cover the unlabeled distribution?" (p.32).
+      <p><span class="k">예</span>VAAL은 "Which sample is least represented by the current labeled set?"을 물어 (p.16). "Representative samples are selected by distribution coverage, not prediction uncertainty" (p.20). L10의 <a href="#t-diversity-sampling">Diversity Sampling</a>(p.20)과 같은 계열이야.</p>
+      <p><span class="k">왜</span>uncertainty만 보면 decision boundary 근처의 비슷한 sample만 잔뜩 뽑힐 수 있어. 덜 덮은 곳을 채우면 labeled set이 전체 분포를 대표해. 주의: 뽑히는 sample은 "현재 labeled set에 대해 <b>under</b>represented"인 것이고, 그걸 넣어서 labeled set을 <b>representative</b>하게 만드는 거야.</p>
+      <span class="rlx">count-based · RND exploration이 덜 가 본 state로 agent를 보내는 것과 같은 동기야: 성능보다 coverage를 먼저 늘려.</span></dd>
+
+    <dt id="t-minimax">Minimax<small>L11 p.28–29</small></dt>
+    <dd>한 목적함수를 한쪽은 <b>줄이고(min)</b> 다른 쪽은 <b>키우는(max)</b> 게임이야. MAL: <span class="math">θ*<sub>F</sub>, θ*<sub>C</sub> = min<sub>F</sub> max<sub>C</sub> L<sub>Ent</sub></span>, update는 <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>(gradient descent), <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span>(gradient ascent) (p.28).
+      <p><span class="k">예</span>Feature Encoder F는 "Minimize entropy", "Learn compact and discriminative feature representations", "Pull similar samples together". Classifier C는 "Maximize entropy", "Produce uncertain predictions on unlabeled samples", "Reveal informative regions" (p.29).</p>
+      <p><span class="k">왜</span>C가 entropy를 키우려고 해도 높게 남는 sample이 진짜 informative한 곳이야 (해석). 그 entropy를 MAL의 uncertainty 점수로 써 (p.30). F와 C의 방향(min/max)을 바꾼 T/F가 나오기 좋아.</p>
+      <span class="rlx">GAN, 또는 robust RL의 <span class="math">min<sub>adversary</sub> max<sub>policy</sub></span>와 같은 구조야. ∇ 앞의 부호 하나로 descent와 ascent가 갈려.</span></dd>
+
+    <dt id="t-core-set">Core-set<small>L11 p.15 · p.31</small></dt>
+    <dd>슬라이드엔 비교 대상 이름으로만 나와: "Also surpasses core-set selection across multiple vision tasks" (p.15), MAL 결과표의 "Coreset" (p.31). 보충(슬라이드 밖): feature 공간에서 전체 data를 <b>고르게 덮는 작은 부분집합</b>을 고르는 diversity 계열 방법이야 (Sener &amp; Savarese, ICLR 2018).
+      <p><span class="k">예</span>보충: unlabeled 점마다 "가장 가까운 labeled 점까지 거리"를 재고, 그 거리가 제일 먼 점부터 골라 (k-Center greedy).</p>
+      <p><span class="k">왜</span>Loss Prediction이 random · entropy-based에 더해 이 diversity 계열 baseline도 이긴다는 게 p.15의 주장이야. 정의 자체는 시험 범위 밖이고, "core-set = 비교 baseline"까지만 알면 돼.</p>
+      <span class="rlx">state space를 고르게 덮도록 landmark · waypoint를 고르는 farthest-point sampling과 같은 계산이야.</span></dd>
   </dl>
 </section>
 
@@ -2606,9 +2753,689 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
   <label class="done"><input type="checkbox" id="done-l10" data-done="l10">다 봤음</label>
 </section>
 
+<section id="l11">
+  <div class="ch-head"><span class="ch-num">L11</span><h2>Active Learning II</h2><p class="ch-meta">33p · W13 · Active learning</p><a class="to-sum" href="#sum-l11">↑ 요약</a></div>
+  <p class="ch-q"><span class="k">질문</span>uncertainty를 더 제대로 재거나, 고르는 점수 자체를 학습하거나, "labeled set이 아직 덜 덮은 곳"까지 같이 보면 더 잘 고를 수 있나?</p>
+  <p>L10은 "label을 달 sample을 무엇으로 고르나?"를 물었어. 답은 대부분 <b>uncertainty</b>였어: 모델 하나의 확률(LC · Margin · Entropy), 모델 여러 개의 갈림(QBC), 그리고 deep network에선 <a href="#t-mc-dropout">MC Dropout</a>으로 여러 모델을 흉내 내서 <a href="#t-bald">BALD</a>로 <a href="#t-epistemic">epistemic</a> uncertainty를 쟀어. 그런데 L10 p.23은 한계를 적고 질문 하나로 끝났어: 점수가 사람이 손으로 짠 식(hand-crafted)이고, 비싸고, 목적이 따로 놀아. <b>"Can we learn the acquisition function directly using deep neural networks?"</b></p>
+  <p>L11은 그 질문에 네 방향으로 답해. ① <b>Bayes by Backprop</b>: dropout mask 말고 weight 자체에 분포를 둬서 uncertainty를 "제대로" 재 (p.4–9). ② <b>Loss Prediction</b>: 작은 network가 "이 sample의 loss가 클까?"를 <b>학습해서</b> 점수를 내 (p.10–15). ③ <b>VAAL</b>: uncertainty 대신 "labeled set이 이 sample을 얼마나 대표하나"를 <a href="#t-discriminator">discriminator</a>로 재 (p.16–22). ④ <b>MAL</b>: uncertainty와 <a href="#t-representativeness">representativeness</a>를 minimax 학습으로 같이 봐 (p.23–31). 끝 p.32 Design Principles가 셋을 묶어: Uncertainty · Representativeness · Learning Impact. 고르는 틀(점수 → top-K → 사람이 label → 재학습)은 L10과 똑같고, <b>점수를 어디서 얻나</b>만 바뀌어.</p>
+  <p>p.2 목차엔 "Deep Active Learning → Uncertainty in Parameter Space, Loss Prediction" 두 항목만 있어. 본문 헤더(Adversarial Setup, Minimax Active Learning, Design Principles)를 따라 파트를 다섯으로 나눴어.</p>
+
+  <h3 id="l11-p1">Uncertainty in Parameter Space: Bayes by Backprop (p.3–9)</h3>
+  <p>L10의 MC Dropout은 dropout mask를 바꿔 가며 "여러 모델"을 흉내 냈어. 이 파트는 한 발 더 가서 network의 <b>weight(parameter) 자체</b>에 uncertainty를 둬. 이름 "Uncertainty in Parameter Space"가 그 뜻이야.</p>
+  <div class="methods">
+    <div class="m" id="l11-1-1"><div><span class="m-name">Bayesian Neural Network (Bayes by Backprop)</span><span class="m-src">Blundell 2015 · p.4–5</span><small class="m-full"><span class="ab">Bayes by Backprop (BBB): backpropagation으로 Bayesian 학습을 한다는 이름</span><span class="pt">Weight Uncertainty in Neural Networks (ICML 2015)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>weight 하나하나를 숫자 하나가 아니라 <b>분포</b>(평균과 퍼짐)로 배우는 network야. 예측할 때마다 weight를 뽑아 쓰니까, 예측이 얼마나 흔들리나로 모델이 얼마나 모르는지 잴 수 있어.</p>
+      <p><span class="k">문제</span>보통 network는 학습이 끝나면 weight가 값 하나로 고정돼. 같은 입력엔 늘 같은 출력이 나와서, "이 입력은 처음 보는 종류라 자신 없다"를 출력 자체로는 드러내기 어려워 (해석). L10은 이걸 우회했어. ensemble은 network를 여러 개 학습해서 비쌌고(L10 p.26), MC Dropout은 dropout mask로 흉내 냈지만 어디까지나 "approximation"이었어(L10 p.27). 이 슬라이드의 출발점은 uncertainty를 weight에서 <b>직접</b> 재자는 거야.</p>
+      <p><span class="k">핵심</span>Key Idea (p.4–5) 세 줄이야.</p>
+      <ul>
+        <li>"Measures <b>weight uncertainty</b> in neural networks <b>directly</b>."</li>
+        <li>"Learn a <b>distribution over network weights</b>, instead of a single deterministic weight." deterministic은 "값이 하나로 정해진"이라는 뜻이야.</li>
+        <li>"Approximate the Bayesian posterior using <b>variational inference</b>." <a href="#t-posterior">posterior</a>는 data를 본 뒤의 weight 분포고, <a href="#t-variational-inference">variational inference</a>는 계산이 안 되는 진짜 분포를 다루기 쉬운 분포로 근사하는 방법이야 (11-1-2에서 풀어).</li>
+      </ul>
+      <p>식은 <span class="math">w ~ q(w|θ), θ = (μ, σ)</span> (p.5)야.</p>
+      <ul>
+        <li><span class="math">w</span>: network의 weight. 이제 고정값이 아니라 <b>뽑는 값</b>이야.</li>
+        <li><span class="math">q(w|θ)</span>: weight를 뽑는 분포. θ로 모양이 정해져. 보통 weight마다 Gaussian 하나를 둬 (보충: 원 논문의 기본 설정, 슬라이드엔 "mean and variance"만 있어).</li>
+        <li><span class="math">θ = (μ, σ)</span>: 학습하는 대상. μ는 평균(그 weight의 "대표값"), σ는 퍼짐(그 weight를 얼마나 모르나)이야. "Bayesian NNs <b>can be viewed as</b> learning the mean and variance of the weights." (p.5) ← 원문이 "can be viewed as"라는 점도 봐 둬.</li>
+      </ul>
+      <p>그래서 이 network가 <a href="#t-bayesian-nn">Bayesian Neural Network</a>(BNN)야. 학습하는 parameter 수가 보통 network의 약 2배(weight마다 μ와 σ)가 돼 (해석).</p>
+      <!--slot:l11-in01-->
+      <p><span class="k">어떻게</span>이 파트 전체 흐름은 세 단계야. 카드 11-1-2 ~ 11-1-4가 하나씩 맡아.</p>
+      <ol>
+        <li><b>Training 목표</b> (p.6): <span class="math">q(w|θ)</span>를 진짜 posterior <span class="math">p(w|𝒟)</span>에 가깝게 만드는 KL을 줄여.</li>
+        <li><b>Training 방법</b> (p.7): weight를 <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span>로 뽑아서(reparameterization trick) backprop으로 μ, ρ를 update해.</li>
+        <li><b>Inference</b> (p.8): weight를 여러 번 뽑아 여러 번 forward하고, 예측이 얼마나 갈리나로 epistemic uncertainty를 재.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 학습 data가 많이 받쳐 주는 weight는 σ가 작아져. 어떤 값을 뽑아도 예측이 비슷해. data가 모자란 방향에선 σ가 크게 남아서, 뽑을 때마다 예측이 달라져. 그래서 "예측이 흔들린다 = 모델이 이 영역을 덜 배웠다"가 되고, 이게 L10 p.25의 epistemic uncertainty("caused by limited model knowledge")야. label을 더 달면 줄어드는 uncertainty라서 active learning이 노리는 바로 그거야.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. 일반 network의 weight 하나가 0.7이라면, BBB에선 그 자리에 "평균 0.7, 표준편차 0.05" 같은 분포가 있어. 이 weight는 거의 확실하니까 0.6–0.8 근처에서만 뽑혀 (±2σ). 다른 weight는 "평균 0.1, 표준편차 0.9"일 수 있어. 이건 −1.7부터 1.9까지 넓게 뽑혀서, 이 weight를 많이 쓰는 입력은 forward할 때마다 결과가 달라져.</p></div>
+      <p><span class="k">차이</span>MC Dropout(L10 p.27)은 weight는 고정이고 <b>dropout mask</b>를 뽑아. BBB는 <b>weight 자체</b>를 학습된 분포에서 뽑아 (p.9). 일반 network는 weight 하나만 배우고, BBB는 weight마다 평균 · 퍼짐 두 값을 배워. ensemble처럼 network를 여러 개 학습하진 않지만, 추론 땐 여러 번 forward하는 건 MC Dropout과 같아.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain Bayes by Backprop in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> A standard neural network learns a single deterministic value for each weight, so it cannot directly express how uncertain it is about its parameters. Bayes by Backprop learns a distribution over network weights, w ~ q(w|θ) with θ = (μ, σ), and approximates the Bayesian posterior using variational inference, so it can be viewed as learning the mean and variance of each weight. Unlike MC Dropout, which samples dropout masks, it samples the network weights themselves, which, according to the lecture, leads to more principled uncertainty estimation than MC Dropout but is computationally expensive.</p>
+        <p class="en"><b>Definition.</b> "Learn a distribution over network weights, instead of a single deterministic weight." (p.4–5) <b>↔ Trap.</b> "Bayes by Backprop learns a single deterministic value for each weight and estimates uncertainty by applying dropout at inference." → <b>False.</b> Corrected: "Bayes by Backprop learns a <i>distribution</i> over each weight (its mean and variance) and estimates uncertainty by <i>sampling weights</i> from that distribution."</p>
+        <p class="en"><b>What is it for?</b> <i>σ (the spread of each weight)</i>: it encodes how uncertain the model is about that weight; without it, q collapses to a single value and the network becomes a standard deterministic network with no weight uncertainty. <i>μ</i>: it is the mean value of the weight, which plays the role of the usual weight.</p>
+        <ol class="en">
+          <li>Place a distribution q(w|θ), θ = (μ, σ), on every weight.</li>
+          <li>Train θ with variational inference so that q approximates the posterior p(w|𝒟).</li>
+          <li>At inference, sample several weight sets and run several forward passes.</li>
+          <li>Measure epistemic uncertainty from how much the predictions vary.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: prediction variability over sampled weights / Labels: a human annotator / Retrained: the Bayesian network (its μ and σ).</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-1-2"><div><span class="m-name">Training objective: KL to the posterior</span><span class="m-src">Blundell 2015 · p.6</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>weight 분포 <span class="math">q(w|θ)</span>를 진짜 posterior에 가깝게 만드는 KL을 줄이는데, 풀어 보면 "data를 잘 설명해라 + prior에서 너무 멀어지지 마라" 두 힘의 합이야.</p>
+      <p><span class="k">문제</span>우리가 원하는 건 data 𝒟를 본 뒤의 weight 분포, 곧 posterior <span class="math">p(w|𝒟)</span>야. Bayes 정리로 쓰면 <span class="math">p(w|𝒟) = p(𝒟|w) p(w) / p(𝒟)</span>야. 그런데 분모 <span class="math">p(𝒟)</span>는 가능한 모든 weight에 대해 <span class="math">p(𝒟|w)p(w)</span>를 적분해야 해서, weight가 수백만 개인 network에선 계산이 안 돼 (보충: 슬라이드엔 "Normalization term"이라고만 적혀 있어). 그래서 posterior를 직접 못 구하고, 다루기 쉬운 <span class="math">q(w|θ)</span>로 <b>근사</b>해. 이게 variational inference야.</p>
+      <p><span class="k">핵심</span>"Learn the weight distribution by minimizing" (p.6) 아래 식이야.</p>
+      <p><span class="math">𝓛(θ) = KL[q(w|θ) ‖ p(w|𝒟)]</span> ← 빨간 상자 = "true posterior"<br>
+      <span class="math">= ∫ q(w|θ) log [ q(w|θ) / (p(w) p(𝒟|w)) ] dw</span><br>
+      <span class="math">= KL[q(w|θ) ‖ p(w)] − 𝔼<sub>q(w|θ)</sub>[log p(𝒟|w)]</span><br>
+      <span class="math">≈ log q(w|θ) − log p(w) p(𝒟|w)</span><br>
+      "monte carlo sampling; q(w|θ) &amp; p(w) are close." ← 슬라이드 원문 그대로야. 뒤 반절의 뜻이 분명하지 않아서, 아래 "왜 돼?"의 해석으로 읽어.</p>
+      <!--slot:l11-in02-->
+      <p>p.6 오른쪽 상자의 네 용어야 (원문 인용).</p>
+      <ul>
+        <li><a href="#t-prior">prior</a> <span class="math">p(w)</span>: "Prior belief about the network weights", "Before observing any training data."</li>
+        <li><a href="#t-likelihood">likelihood</a> <span class="math">p(D|w)</span>: "Probability of the observed data given the weights", "Measures how well the weights explain the training data."</li>
+        <li>posterior <span class="math">p(w|D)</span>: "Updated distribution over the weights after observing the data", "The target distribution we want to estimate."</li>
+        <li>evidence <span class="math">p(D)</span>: "Evidence (Normalization Constant)", "Normalization term", "Ensures the posterior is a valid probability distribution."</li>
+      </ul>
+      <!--slot:l11-in02b-->
+      <p><span class="k">어떻게</span>유도를 한 줄씩 따라가 (노트 보충, 슬라이드엔 결과 줄만 있어).</p>
+      <ol>
+        <li>KL 정의: <span class="math">KL[q ‖ p] = ∫ q log (q / p) dw</span>. 두 분포가 같으면 0이고 다를수록 커져 (<a href="#t-kl-divergence">KL divergence</a>, L10에서 QBC에 썼던 그거야).</li>
+        <li>posterior 자리에 <span class="math">p(w)p(𝒟|w)/p(𝒟)</span>를 넣으면 <span class="math">∫ q log [q / (p(w)p(𝒟|w))] dw + log p(𝒟)</span>가 돼. <span class="math">log p(𝒟)</span>는 θ와 상관없는 상수라서 최적화엔 영향이 없어. 슬라이드 둘째 줄은 이 상수를 빼고 쓴 거야 ← 엄밀히는 "= … + const".</li>
+        <li>log 안의 분수를 둘로 쪼개면 <span class="math">∫ q log (q / p(w)) dw − ∫ q log p(𝒟|w) dw</span> = <span class="math">KL[q ‖ p(w)] − 𝔼<sub>q</sub>[log p(𝒟|w)]</span>. 셋째 줄이야.</li>
+        <li>기댓값 <span class="math">𝔼<sub>q</sub></span>를 정확히 못 구하니까, q에서 w를 뽑아 그 값으로 근사해 (Monte Carlo sampling). 넷째 줄 <span class="math">log q(w|θ) − log p(w)p(𝒟|w)</span>가 뽑은 w 하나에서 계산한 값이야.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>셋째 줄이 직관의 핵심이야 (해석).</p>
+      <ul>
+        <li><span class="math">−𝔼<sub>q</sub>[log p(𝒟|w)]</span>: 뽑은 weight들이 data를 잘 설명할수록 작아져. 보통 network의 cross-entropy loss와 같은 역할이야 (data fit).</li>
+        <li><span class="math">KL[q ‖ p(w)]</span>: q가 prior에서 멀어질수록 커져. data가 강하게 요구하지 않는 한 weight 분포를 prior처럼 넓게 둬라는 힘이야. weight decay 같은 regularization과 같은 역할이야 (보충).</li>
+        <li>두 힘이 겨뤄. data가 많은 방향은 data-fit 항(<span class="math">−𝔼[log p(𝒟|w)]</span>)이 이겨서 σ가 줄고, data가 적은 방향은 prior KL 항 때문에 σ가 넓게 남아. 이게 11-1-1의 "흔들림 = epistemic"을 만들어.</li>
+        <li>"q(w|θ) &amp; p(w) are close"는 KL 항이 q를 prior 쪽으로 끌어당긴다는 뜻으로 읽을 수 있어 (해석, 원문의 정확한 의도는 슬라이드에 설명이 없어).</li>
+      </ul>
+      <p><span class="k">차이</span>(해석) 보통 network는 weight 값 하나(point estimate)로 <span class="math">−log p(𝒟|w)</span>(+ 보통 weight decay)를 줄여. BBB는 <b>분포</b> q를 최적화하고, prior와의 KL 항이 붙어. ⚠️ KL이 두 번 나오는데 상대가 달라: 첫 줄은 q와 <b>true posterior</b> <span class="math">p(w|𝒟)</span>, 셋째 줄은 q와 <b>prior</b> <span class="math">p(w)</span>야. 둘을 바꾼 지문 조심.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">What does the Bayes by Backprop objective minimize, and what do its two terms do?</span></summary>
+        <p class="en"><b>Summary.</b> The true posterior p(w|𝒟) cannot be computed because the evidence p(𝒟) requires integrating over all weights. Bayes by Backprop therefore minimizes KL[q(w|θ) ‖ p(w|𝒟)], which, up to a constant, equals KL[q(w|θ) ‖ p(w)] − 𝔼<sub>q(w|θ)</sub>[log p(𝒟|w)]. The first term keeps the weight distribution close to the prior, the second term rewards weights that explain the training data, and the expectation is approximated by Monte Carlo sampling.</p>
+        <p class="en"><b>Definition.</b> 𝓛(θ) = KL[q(w|θ) ‖ p(w|𝒟)], where p(w|𝒟) is the "true posterior": "Updated distribution over the weights after observing the data" (p.6). <b>↔ Trap.</b> "Bayes by Backprop minimizes the KL divergence between q(w|θ) and the likelihood p(𝒟|w)." → <b>False.</b> Corrected: "It minimizes the KL divergence between q(w|θ) and the <i>true posterior</i> p(w|𝒟), which expands into a KL term to the prior minus the expected log-likelihood."</p>
+        <p class="en"><b>What is it for?</b> <i>The prior p(w)</i>: it is the prior belief about the weights before seeing data, and the KL term to it acts as a regularizer; without it, the objective only fits the data and the spread of the weights has nothing to keep it from shrinking. <i>The likelihood p(𝒟|w)</i>: it measures how well the weights explain the training data; without it, q would simply copy the prior and learn nothing.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-1-3"><div><span class="m-name">Reparameterization trick &amp; BBB process</span><span class="m-src">Blundell 2015 · p.6–7</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>weight를 "평균 + 퍼짐 × 고정된 noise"로 뽑아서, 무작위로 뽑는 과정이 있어도 backprop으로 평균과 퍼짐을 학습해.</p>
+      <p><span class="k">문제</span>11-1-2의 목표를 줄이려면 q에서 w를 <b>뽑아야</b> 해. 그런데 "분포에서 하나를 뽑는다"는 연산은 그 자체로 μ, σ에 대한 미분을 주지 않아. 뽑힌 값이 μ를 조금 바꿨을 때 어떻게 바뀌는지 식이 없으니까 (보충). 그래서 p.6이 "Sample weights during optimization (<b>reparameterization trick</b>)"이라고 적었어.</p>
+      <p><span class="k">핵심</span>무작위성을 parameter 밖으로 빼내. <span class="math">ε ~ 𝒩(0, I)</span>를 먼저 뽑고, weight는 μ와 ρ의 <b>결정적인 함수</b>로 만들어: <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span>. 이게 <a href="#t-reparameterization">reparameterization</a>이야.</p>
+      <ul>
+        <li><span class="math">ε</span>: 평균 0, 분산 1인 표준 Gaussian noise. 학습과 상관없는 순수한 무작위값이야. ⚠️ 11-2-3 ranking loss의 ε(margin)과는 다른 기호야.</li>
+        <li><span class="math">log(1 + exp(ρ))</span>: <a href="#t-softplus">softplus</a> 함수. 어떤 실수 ρ를 넣어도 결과가 항상 양수야. 이게 표준편차 σ 역할을 해. 슬라이드 주석: "<b>To ensure non-negativity</b>" (p.7). 표준편차가 음수면 말이 안 되니까 ρ를 자유롭게 학습하고 softplus로 양수로 바꿔.</li>
+        <li><span class="math">∘</span>: 원소별 곱(elementwise product). weight마다 자기 σ와 자기 ε을 곱해.</li>
+        <li><span class="math">θ = (μ, ρ)</span> (p.7): p.5의 <span class="math">θ = (μ, σ)</span>와 표기가 달라. (해석) log(1 + exp(ρ))가 p.5의 σ 자리라고 보면, 같은 분포를 다르게 parameterize한 거야. 학습할 때 실제로 update하는 건 ρ야.</li>
+      </ul>
+      <!--slot:l11-in03-->
+      <p><span class="k">어떻게</span>"The process of Bayes-by-backprop can be summarized as:" (p.7)</p>
+      <ol>
+        <li>Sample <span class="math">ε ~ 𝒩(0, I)</span>.</li>
+        <li>Let <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span>.</li>
+        <li>Let <span class="math">θ = (μ, ρ)</span>.</li>
+        <li>Let <span class="math">f(w, θ) = log q(w|θ) − log p(w)p(𝒟|w)</span>. 11-1-2의 넷째 줄(Monte Carlo 근사)이야.</li>
+        <li>"Calculate the gradient of <span class="math">f(w, θ)</span> w.r.t. to μ and ρ and then update θ." ← 원문 "w.r.t. to" 중복 그대로.</li>
+        <li>"Uncertainty is measured by sampling different model weights during inference."</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>w가 μ, ρ의 평범한 식이 됐으니 chain rule이 그냥 통해 (보충, 미분은 슬라이드 밖). <span class="math">∂w/∂μ = 1</span>이고, <span class="math">∂w/∂ρ = ε · sigmoid(ρ)</span>야 (softplus를 미분하면 sigmoid). 그래서 loss의 gradient가 뽑힌 w를 지나 μ와 ρ까지 흘러. 무작위성은 ε 하나에 갇혀 있고, ε은 학습 대상이 아니라 gradient가 필요 없어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. ρ = 0이면 σ = log(1 + 1) = log 2 ≈ 0.693이야. ρ = −3이면 σ = log(1 + e<sup>−3</sup>) ≈ 0.049로 거의 확신하는 weight고, ρ = 3이면 σ ≈ 3.049로 아주 넓어. μ = 0.5, ρ = 0에서 ε = 1.2가 뽑히면 w = 0.5 + 0.693 × 1.2 ≈ 1.33이야. 다음 step엔 ε이 새로 뽑혀서 w도 달라져.</p></div>
+      <p><span class="k">차이</span>보통 network의 backprop은 고정된 w의 gradient로 w를 update해. BBB는 매 step w를 새로 <b>뽑고</b>, 그 gradient로 <b>분포의 parameter</b>(μ, ρ)를 update해. 학습 중에도 weight를 뽑는다는 점에서, 학습 땐 켜고 추론 땐 보통 끄는 dropout과 출발이 달라. 같은 trick이 VAE(11-3-2의 β-VAE)의 latent z를 뽑을 때도 쓰여 (보충).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Why does Bayes by Backprop write w = μ + log(1 + exp(ρ)) ∘ ε? Explain in 2–3 sentences.</span></summary>
+        <p class="en"><b>Summary.</b> Training requires sampling weights from q(w|θ), but a sampling step by itself gives no gradient with respect to μ and σ. The reparameterization trick first samples ε ~ 𝒩(0, I) and then computes w = μ + log(1 + exp(ρ)) ∘ ε, so w becomes a deterministic function of μ and ρ and the gradient can be backpropagated to them. The softplus log(1 + exp(ρ)) is used to ensure non-negativity, because it plays the role of the standard deviation.</p>
+        <p class="en"><b>Definition.</b> "Sample weights during optimization (reparameterization trick)." (p.6); "2. Let w = μ + log(1 + exp(ρ)) ∘ ε" with the note "To ensure non-negativity" (p.7). <b>↔ Trap.</b> "The term log(1 + exp(ρ)) is used to make the weights sparse." → <b>False.</b> Corrected: "log(1 + exp(ρ)) is used to ensure non-negativity of the standard deviation, so ρ can be any real number."</p>
+        <p class="en"><b>What is it for?</b> <i>ε</i>: it carries all the randomness, so μ and ρ can be updated by backpropagation; without separating it out, the sampling step would block the gradient. <i>Softplus</i>: it keeps the standard deviation non-negative; without it, an unconstrained ρ could give a negative standard deviation.</p>
+        <ol class="en">
+          <li>Sample ε ~ 𝒩(0, I).</li>
+          <li>Compute w = μ + log(1 + exp(ρ)) ∘ ε.</li>
+          <li>Compute f(w, θ) = log q(w|θ) − log p(w)p(𝒟|w).</li>
+          <li>Take the gradient of f with respect to μ and ρ and update θ = (μ, ρ).</li>
+        </ol>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-1-4"><div><span class="m-name">Inference &amp; MC Dropout vs Bayes by Backprop</span><span class="m-src">Blundell 2015 · p.8–9</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>추론 땐 weight를 여러 번 뽑아 여러 번 예측하고, 예측이 갈리는 정도로 epistemic uncertainty를 재. MC Dropout보다 "principled"하지만 더 비싸.</p>
+      <p><span class="k">문제</span>학습이 끝나도 손에 있는 건 weight 하나가 아니라 weight 분포야. 그 분포가 가진 "모름"을 예측의 uncertainty 숫자로 꺼내야 active learning 점수로 쓸 수 있어 (해석).</p>
+      <p><span class="k">핵심</span>Inference (p.8) 세 줄이야.</p>
+      <ul>
+        <li>"Sample <b>multiple weight sets</b> from the learned distribution."</li>
+        <li>"Perform multiple <b>stochastic forward passes</b>." stochastic은 "무작위가 섞인"이야. 같은 입력이어도 pass마다 weight가 달라서 출력이 달라.</li>
+        <li>"Measure <b>epistemic uncertainty</b> from prediction variability."</li>
+      </ul>
+      <p><span class="k">어떻게</span>한 unlabeled sample의 점수는 이렇게 나와.</p>
+      <ol>
+        <li>학습된 q(w|θ)에서 weight set을 T번 뽑아 (<span class="math">w<sub>1</sub>, …, w<sub>T</sub></span>).</li>
+        <li>같은 입력 x를 T번 forward해서 예측 확률 T개를 얻어.</li>
+        <li>예측이 얼마나 갈리나(prediction variability)를 숫자 하나로 바꿔. 슬라이드는 측도를 정하지 않았어. L10의 variance나 BALD를 그대로 쓸 수 있어 (해석).</li>
+        <li>점수가 높은 sample을 사람에게 보내 label을 받고 다시 학습해 (L10 workflow).</li>
+      </ol>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. 고양이/개 2-class에서 sample A는 T = 5번 고양이 확률이 0.91, 0.89, 0.92, 0.90, 0.88로 거의 같아. 모델이 잘 아는 영역이야. sample B는 0.9, 0.2, 0.8, 0.1, 0.5로 크게 갈려. 뽑힌 weight에 따라 답이 바뀐다는 건 이 영역을 덜 배웠다는 뜻이고, label을 달 후보야.</p></div>
+      <p>p.9의 비교야: "Bayes by Backprop <b>explicitly models</b> uncertainty in network parameters, leading to <b>more principled</b> uncertainty estimation than MC Dropout."</p>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>MC Dropout (L10 p.27)</th><th>Bayes by Backprop</th></tr></thead>
+        <tbody>
+          <tr><td>뽑는 것</td><td>Sample <b>dropout masks</b></td><td>Sample <b>network weights</b></td></tr>
+          <tr><td>Bayesian인 정도</td><td><b>Approximate</b> Bayesian inference</td><td><b>Explicit</b> Bayesian neural network</td></tr>
+          <tr><td>비용</td><td>Simple and efficient</td><td>More principled but <b>computationally expensive</b></td></tr>
+        </tbody>
+      </table></div>
+      <!--slot:l11-in04-->
+      <p><span class="k">왜 돼?</span>(해석) MC Dropout의 mask는 "이 neuron을 켤까 끌까" 두 값뿐이고, 얼마나 흔들릴지는 주로 dropout 비율(고정 hyperparameter)이 정하고, weight별 퍼짐을 직접 학습하는 건 아니야. BBB는 weight마다 σ를 data로 학습해서, 어디를 얼마나 모르는지가 분포에 직접 담겨. 그래서 "principled"(원리대로)야. 대신 parameter가 두 배고 매 step 뽑아야 해서 비싸.</p>
+      <p><span class="k">차이</span>뽑는 대상(mask ↔ weight), 근사의 정도(approximate ↔ explicit), 비용(efficient ↔ expensive) 세 줄이 시험 포인트야. 추론 때 여러 번 forward해서 예측의 갈림으로 epistemic uncertainty를 잰다는 점은 둘이 같아. L10 p.35의 "MC Dropout remains one of the best trade-offs"도 같은 "uncertainty 품질 ↔ 계산 비용" 축의 얘기야 (연결, 해석: L10 p.35는 naïve ensemble과 비교한 문장이고 BBB는 언급이 없어).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Compare MC Dropout and Bayes by Backprop in 3 sentences.</span></summary>
+        <p class="en"><b>Summary.</b> Both methods estimate epistemic uncertainty by running multiple stochastic forward passes and measuring how much the predictions vary. MC Dropout samples dropout masks, which is approximate Bayesian inference and is simple and efficient. Bayes by Backprop samples network weights from a learned distribution, so it is an explicit Bayesian neural network which, according to the lecture, leads to more principled uncertainty estimation than MC Dropout but is computationally expensive.</p>
+        <p class="en"><b>Definition.</b> "Bayes by Backprop explicitly models uncertainty in network parameters, leading to more principled uncertainty estimation than MC Dropout." (p.9) <b>↔ Trap.</b> "Bayes by Backprop samples dropout masks, so it is simpler and more efficient than MC Dropout." → <b>False.</b> Corrected: "Bayes by Backprop samples <i>network weights</i>; it is more principled but <i>computationally expensive</i>, while MC Dropout samples dropout masks and is simple and efficient."</p>
+        <p class="en"><b>What is it for?</b> <i>Multiple stochastic forward passes</i>: they turn the weight distribution into several different predictions; without them, a single pass gives one prediction and no variability to measure.</p>
+        <ol class="en">
+          <li>Sample multiple weight sets from the learned distribution.</li>
+          <li>Perform multiple stochastic forward passes on each unlabeled sample.</li>
+          <li>Measure epistemic uncertainty from the prediction variability.</li>
+          <li>Query labels for the most uncertain samples and retrain.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: variability of predictions over sampled weights / Labels: a human annotator / Retrained: the Bayesian network.</p>
+      </details>
+    </div></div>
+  </div>
+
+  <h3 id="l11-p2">Loss Prediction: Learning Loss for Active Learning (p.10–15)</h3>
+  <p>이 파트가 L10 p.23 질문 "Can we learn the acquisition function directly?"에 가장 직접적으로 답해. 손으로 짠 식 대신 <b>작은 network가 점수를 학습</b>해.</p>
+  <div class="methods">
+    <div class="m" id="l11-2-1"><div><span class="m-name">Learning Loss for Active Learning</span><span class="m-src">Yoo &amp; Kweon 2019 · p.10, 14–15</span><small class="m-full"><span class="ab">Loss Prediction (슬라이드 이름). 흔히 LL4AL로 줄여 불러 (보충)</span><span class="pt">Learning Loss for Active Learning (CVPR 2019) ← slide엔 "Yoo et al."</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>unlabeled sample의 training loss를 <b>미리 예측</b>해서, loss가 클 것 같은(= 모델이 틀릴 것 같은) sample부터 label을 달아.</p>
+      <p><span class="k">문제</span>L10의 점수(LC · Margin · Entropy · QBC 측도 · BALD)는 전부 사람이 정한 식이야. L10 p.23은 이걸 한계로 적었어: "<b>Hand-crafted</b> acquisition functions", "No single strategy works best for all tasks". 그리고 진짜 알고 싶은 "이 sample을 모델이 얼마나 틀리나(loss)"는 정답 label이 있어야 계산되는데, unlabeled sample엔 label이 없어.</p>
+      <p><span class="k">핵심</span>Key Idea (p.10)야.</p>
+      <ul>
+        <li>"Predict the <b>training loss</b> of an unlabeled sample."</li>
+        <li>"High predicted loss → the sample is <b>likely</b> difficult for the current model."</li>
+        <li>"Query labels for samples with the <b>highest predicted loss</b>."</li>
+        <li>"Hard samples are <b>expected to</b> provide larger model improvements."</li>
+      </ul>
+      <p>training loss는 정답과 예측의 차이를 잰 값이야 (분류면 cross-entropy). 그 값을 label 없이 <b>추측</b>하는 작은 network를 붙이는 게 아이디어야 (11-2-2). 원문 hedge "likely", "expected to"를 단정으로 바꾸지 마.</p>
+      <p><span class="k">어떻게</span>p.14 그림 순서대로야.</p>
+      <ol>
+        <li><b>Unlabeled pool</b>의 sample을 전부 model + loss prediction module에 넣어.</li>
+        <li>sample마다 <b>Predicted losses</b>(숫자 하나씩)가 나와.</li>
+        <li>"<b>Human oracles annotate top-K data points</b>": 예측 loss가 가장 큰 K개를 사람(oracle)이 label해. oracle은 정답을 알려 주는 사람이야.</li>
+        <li>그 K개가 <b>Labeled training set</b>에 들어가. (해석) 그 뒤 model과 module을 다시 학습해서 반복해 (L10 p.5 workflow).</li>
+      </ol>
+      <!--slot:l11-in05-->
+      <p><span class="k">왜 돼?</span>(해석) label이 없으니 진짜 loss는 못 구해. 그런데 labeled set에선 진짜 loss를 알 수 있으니까, "어떤 feature를 가진 sample이 loss가 컸나"를 module이 배울 수 있어. 그걸 unlabeled sample에 적용하면 "이건 모델이 틀릴 것 같다"를 추측할 수 있어. 모델이 이미 맞히는 쉬운 sample보다 틀리는 어려운 sample의 label이 모델을 더 많이 바꿀 거라는 기대가 "Hard samples are expected to provide larger model improvements"야.</p>
+      <p>Observation (p.15)이야.</p>
+      <ul>
+        <li>"Consistently outperforms <b>random sampling</b>."</li>
+        <li>"Achieves better performance than <b>entropy-based uncertainty sampling</b>."</li>
+        <li>"Also surpasses <a href="#t-core-set">core-set</a> selection across <b>multiple vision tasks</b>." 그래프 제목은 Image classification (CIFAR-10), Object detection (PASCAL VOC 2007+2012), Human pose estimation (MPII)야.</li>
+        <li>결론: "Learning to predict loss leads to better sample selection than <b>hand-crafted</b> acquisition functions."</li>
+      </ul>
+      <p><span class="k">차이</span>L10 Entropy Sampling은 softmax 확률에 <b>고정된 식</b>을 걸어. Loss Prediction은 점수를 내는 함수 자체를 <b>학습</b>해. 점수가 확률이 아니라 loss라서, softmax 확률이 자연스럽지 않은 detection · pose 같은 task에도 같은 틀을 쓸 수 있어 (해석: p.15가 세 task에서 실험한 것과 연결). BBB · MC Dropout처럼 여러 번 forward할 필요도 없어 (해석). p.32 Design Principles로 보면 "Which samples will improve the model the most?"(Learning Impact) 쪽에 가까워 (정리).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain Learning Loss for Active Learning in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> Classic acquisition functions are hand-crafted, and the true loss of an unlabeled sample cannot be computed because it has no label. Learning Loss adds a loss prediction module that predicts the training loss of each unlabeled sample, and the samples with the highest predicted loss, which are likely difficult for the current model, are sent to human oracles (top-K). Unlike entropy-based uncertainty sampling, the acquisition score is learned rather than designed by hand, and it outperforms random sampling, entropy-based sampling, and core-set selection across multiple vision tasks.</p>
+        <p class="en"><b>Definition.</b> "Predict the training loss of an unlabeled sample." / "Query labels for samples with the highest predicted loss." (p.10) <b>↔ Trap.</b> "Loss prediction queries labels for the samples with the lowest predicted loss, because they are easy to label." → <b>False.</b> Corrected: "It queries the samples with the <i>highest</i> predicted loss, because hard samples are expected to provide larger model improvements."</p>
+        <p class="en"><b>What is it for?</b> <i>The predicted loss</i>: it stands in for the true loss, which needs a label; without it, we cannot estimate how hard an unlabeled sample is for the model. <i>Top-K</i>: it spends the labeling budget on the K hardest-looking samples per round.</p>
+        <ol class="en">
+          <li>Feed every sample in the unlabeled pool to the model with the loss prediction module.</li>
+          <li>Obtain a predicted loss for each sample.</li>
+          <li>Human oracles annotate the top-K data points.</li>
+          <li>Add them to the labeled training set, retrain, and repeat.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: the loss prediction module / Labels: human oracles / Retrained (interpretation, following the L10 workflow): the target model and the loss prediction module.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-2-2"><div><span class="m-name">Loss Prediction Module</span><span class="m-src">Yoo &amp; Kweon 2019 · p.11</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>본 모델 옆에 붙인 작은 network야. 본 모델의 중간 feature를 받아서 "이 입력의 loss가 얼마일 것 같다"를 숫자 하나로 내.</p>
+      <p><span class="k">문제</span>loss를 예측할 network가 따로 크면, 고르는 데만 비용이 많이 들어. L10 p.23의 다른 한계가 "<b>Computationally expensive</b>"였어 (committee models, retraining 등). 그리고 무엇을 보고 loss를 예측할지 정해야 해 (해석).</p>
+      <p><span class="k">핵심</span>Loss Prediction Module (p.11) 세 줄이야.</p>
+      <ul>
+        <li>"Add a <b>lightweight</b> Loss Prediction Network." 이게 <a href="#t-loss-prediction-module">loss prediction module</a>이야. lightweight = 작고 가벼워서 계산이 거의 안 늘어.</li>
+        <li>"Input: <b>intermediate features from the backbone</b>." backbone은 입력에서 feature를 뽑는 본 모델의 몸통이고, intermediate features는 그 중간 층들의 출력이야. 입력 이미지를 따로 받는 게 아니야.</li>
+        <li>"Output: <b>predicted training loss</b>". 숫자 하나야.</li>
+      </ul>
+      <p>그림 (a) "A model with a loss prediction module": Input → <b>Model</b> → Target prediction, 그리고 Model 밑에 붙은 <b>Loss prediction module</b> → Loss prediction. 한 번 forward하면 출력이 둘 나와.</p>
+      <!--slot:l11-in06-->
+      <p><span class="k">어떻게</span>학습 때와 고를 때가 달라 (해석, 슬라이드엔 구조만 있어).</p>
+      <ol>
+        <li><b>학습 (labeled set)</b>: 입력을 넣으면 model이 target prediction을 내고, 정답 label로 진짜 loss <span class="math">l</span>을 계산해. 동시에 module이 중간 feature로 예측 loss <span class="math">l̂</span>을 내. module은 <span class="math">l̂</span>이 <span class="math">l</span>의 순서를 맞히도록 학습돼 (학습 loss는 11-2-3).</li>
+        <li><b>고를 때 (unlabeled pool)</b>: label이 없으니 진짜 loss는 못 구해. module의 <span class="math">l̂</span>만 보고 top-K를 골라.</li>
+      </ol>
+      <p>(보충, 슬라이드 밖 · 시험 범위 아님) 원 논문의 module은 backbone 여러 층의 feature map을 각각 GAP → FC → ReLU로 줄이고 이어 붙여서, FC 하나로 scalar를 내. 그리고 본 모델의 task loss와 module의 loss를 더해서 같이 학습해.</p>
+      <p><span class="k">왜 돼?</span>(해석) 중간 feature에는 "이 입력이 학습 때 본 것들과 얼마나 비슷한가"가 묻어 있어. 처음 보는 모양의 입력이면 feature도 낯선 패턴을 띠고, 그런 입력에서 loss가 컸다는 걸 labeled set에서 배울 수 있어. 여러 층을 보면 낮은 층(모양 · 질감)과 높은 층(의미)의 낯섦을 같이 볼 수 있어.</p>
+      <p><span class="k">차이</span>QBC · ensemble은 모델을 여러 개 학습하고, MC Dropout · BBB는 같은 입력을 T번 forward해. Loss Prediction Module은 본 모델 forward 한 번에 붙어서 점수까지 나와 (해석). 대신 module 자체가 학습돼야 해서, 그 학습 목표를 잘 잡는 게 다음 카드의 문제야. VAAL(11-3)의 discriminator도 "작은 network가 점수를 낸다"는 점은 같지만, VAAL은 task model이 아니라 β-VAE의 latent를 봐.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">What is the loss prediction module, and what is its input and output?</span></summary>
+        <p class="en"><b>Summary.</b> The loss prediction module is a lightweight network attached to the target model. Its input is the intermediate features from the backbone, and its output is the predicted training loss of the input sample, so one forward pass gives both the target prediction and the loss prediction. Because it predicts the loss without a label, it can score unlabeled samples for active learning.</p>
+        <p class="en"><b>Definition.</b> "Add a lightweight Loss Prediction Network. Input: intermediate features from the backbone. Output: predicted training loss" (p.11) <b>↔ Trap.</b> "The loss prediction module takes the ground-truth label as input and outputs the class probabilities." → <b>False.</b> Corrected: "It takes <i>intermediate features from the backbone</i> as input and outputs the <i>predicted training loss</i>, so it needs no label at selection time."</p>
+        <p class="en"><b>What is it for?</b> <i>Intermediate features</i>: they tell the module how the backbone represents the input, which reveals whether the sample is hard; without them, the module would need its own large network. <i>Lightweight</i>: it keeps the extra cost of scoring the whole unlabeled pool small.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-2-3"><div><span class="m-name">Ranking loss for the loss prediction module</span><span class="m-src">Yoo &amp; Kweon 2019 · p.12–13</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>loss 값을 정확히 맞히는 대신, sample 두 개 중 <b>어느 쪽 loss가 더 큰가</b>를 맞히도록 module을 학습해.</p>
+      <p><span class="k">문제</span>"Loss Training the Loss Prediction Module" (p.12) ← 제목 원문 그대로 ("Training the Loss Prediction Module"의 뜻). (보충) 가장 쉬운 방법은 회귀야: <span class="math">MSE loss = (l − l̂)<sup>2</sup></span>. 그런데 p.12의 Problem 세 줄이 이걸 막아.</p>
+      <ul>
+        <li>"The <b>absolute</b> training loss <b>changes during optimization</b>." (해석) 학습이 진행되면 보통 본 모델이 좋아져서 loss 값 전체가 작아져.</li>
+        <li>"Direct regression with MSE is <b>unstable</b>." (해석) 맞혀야 할 target 값의 크기가 계속 움직이니까 module이 쫓아가기 바빠.</li>
+        <li>"A good learning objective should be <b>independent of the scale changes</b> of the target loss."</li>
+      </ul>
+      <p><span class="k">핵심</span>Key Idea (p.13)야: "Learn the <b>relative difficulty</b> between sample pairs", "Compare two samples", "Predict which sample has the larger loss", "<b>Ranking is more stable</b> than predicting the exact loss value." 그리고 강조 문장: "They instead rely on the comparison of sample pairs → Predict which sample is harder, <b>not the exact loss value</b>."</p>
+      <p><span class="math">𝓛<sub>loss</sub>(x<sub>i</sub>, x<sub>j</sub>) = max(0, −𝟙(l(x<sub>i</sub>), l(x<sub>j</sub>)) · (l̂(x<sub>i</sub>) − l̂(x<sub>j</sub>)) + ε)</span>, where <span class="math">𝟙(l<sub>i</sub>, l<sub>j</sub>) = +1</span> if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, −1 otherwise (p.13)</p>
+      <ul>
+        <li><span class="math">x<sub>i</sub>, x<sub>j</sub></span>: labeled sample 두 개(pair). 진짜 loss가 필요하니까 labeled에서만 만들어.</li>
+        <li><span class="math">l(x)</span>: 정답 label로 계산한 진짜 loss. <span class="math">l̂(x)</span>: module이 예측한 loss.</li>
+        <li><span class="math">𝟙(l<sub>i</sub>, l<sub>j</sub>)</span>: 진짜로 i가 더 어려우면 +1, 아니면 −1. 크기는 버리고 <b>순서(부호)만</b> 남겨. 그래서 loss 값의 scale이 바뀌어도 이 값은 안 바뀌어.</li>
+        <li><span class="math">l̂(x<sub>i</sub>) − l̂(x<sub>j</sub>)</span>: 예측끼리의 차이. 부호를 곱하면 "맞는 방향으로 얼마나 벌어졌나"가 돼.</li>
+        <li><span class="math">ε</span>: margin. 맞는 방향이어도 최소 ε만큼은 벌어져야 loss가 0이 돼. ⚠️ p.7의 ε(Gaussian noise)과 다른 기호야.</li>
+        <li><span class="math">max(0, ·)</span>: hinge. 충분히 맞으면 0, 순서가 틀리거나 차이가 ε보다 작으면 양수 벌점이야. 이런 꼴이 <a href="#t-ranking-loss">ranking loss</a>야.</li>
+      </ul>
+      <!--slot:l11-in07-->
+      <p><span class="k">어떻게</span>(해석, 슬라이드엔 식만 있어)</p>
+      <ol>
+        <li>labeled sample 두 개를 짝지어 진짜 loss <span class="math">l<sub>i</sub>, l<sub>j</sub></span>와 예측 <span class="math">l̂<sub>i</sub>, l̂<sub>j</sub></span>를 구해.</li>
+        <li>진짜 순서로 부호 <span class="math">𝟙 = ±1</span>을 정해.</li>
+        <li><span class="math">max(0, −𝟙 · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>를 계산하고 줄이도록 module을 update해.</li>
+      </ol>
+      <p>(보충, 슬라이드 밖 · 시험 범위 아님) 원 논문은 mini-batch를 반으로 나눠 pair를 만들어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야 (ε = 1). 진짜 loss가 <span class="math">l<sub>i</sub> = 2.0, l<sub>j</sub> = 0.5</span>면 i가 더 어려우니 𝟙 = +1이야. 예측이 <span class="math">l̂<sub>i</sub> = 0.3, l̂<sub>j</sub> = 0.1</span>이면 방향은 맞지만 차이 0.2가 margin보다 작아서 loss = max(0, −0.2 + 1) = 0.8이야. 예측이 1.5, 0.2면 차이 1.3 ≥ 1이라 loss = 0이야. 반대로 예측이 0.1, 0.9로 순서를 틀리면 max(0, 0.8 + 1) = 1.8로 벌점이 커. 학습 후반에 진짜 loss가 0.2, 0.05로 10배쯤 줄어도 𝟙은 여전히 +1이라 목표가 안 바뀌어. MSE라면 맞혀야 할 값 자체가 바뀌어.</p></div>
+      <p><span class="k">왜 돼?</span>active learning에서 쓰는 건 top-K, 곧 <b>순서</b>뿐이야 (해석). 예측 loss가 진짜 loss와 크기가 달라도 순서만 맞으면 같은 K개가 뽑혀. 그러니 module에게 정확한 값을 요구할 필요가 없고, 순서만 요구하면 scale이 흔들려도 목표가 고정돼서 "more stable"해.</p>
+      <!--slot:l11-in07v-->
+      <p><span class="k">차이</span>MSE는 <b>절대값</b>(exact loss value)을 맞히는 회귀고, ranking loss는 pair의 <b>상대 순서</b>(relative difficulty)를 맞혀. "scale changes에 independent"한 게 ranking의 이유야 (p.12). (연결) L03의 margin을 쓰는 triplet loss와 hinge 꼴은 비슷하지만, 여기선 embedding 거리 대신 예측 loss 두 값의 순서를 다뤄.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Why is the loss prediction module trained with a pairwise ranking loss instead of MSE?</span></summary>
+        <p class="en"><b>Summary.</b> The absolute training loss changes during optimization, so direct regression of the loss value with MSE is unstable. Instead, the module learns the relative difficulty between sample pairs: for two samples, it predicts which one has the larger loss, using 𝓛<sub>loss</sub> = max(0, −𝟙(l<sub>i</sub>, l<sub>j</sub>) · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε). This objective is independent of the scale changes of the target loss, and since selection only needs the top-K order, ranking is enough.</p>
+        <p class="en"><b>Definition.</b> "Predict which sample is harder, not the exact loss value." / "Ranking is more stable than predicting the exact loss value." (p.13) <b>↔ Trap.</b> "The loss prediction module is trained to regress the exact loss value with MSE, because the absolute loss stays constant during training." → <b>False.</b> Corrected: "The absolute loss <i>changes</i> during optimization, so MSE regression is unstable; the module is trained with a pairwise ranking loss that predicts which sample has the larger loss."</p>
+        <p class="en"><b>What is it for?</b> <i>𝟙(l<sub>i</sub>, l<sub>j</sub>)</i>: it keeps only the order of the true losses (+1 or −1), which makes the target independent of their scale. <i>ε (margin)</i>: it requires the predicted losses to differ by at least ε in the correct direction; without it, a tiny correct difference would already give zero loss.</p>
+      </details>
+    </div></div>
+  </div>
+
+  <h3 id="l11-p3">Adversarial Setup: VAAL (p.16–22)</h3>
+  <p>앞 두 파트는 "모델이 얼마나 모르나 / 얼마나 틀리나"를 쟀어. 이 파트는 질문을 바꿔: "<b>labeled set이 이 sample을 얼마나 대표하나?</b>" L10 p.20의 diversity sampling("Select representative samples that cover the data distribution")을 학습으로 푼 방법이야.</p>
+  <div class="methods">
+    <div class="m" id="l11-3-1"><div><span class="m-name">Variational Adversarial Active Learning</span><span class="m-src">Sinha 2019 · p.16</span><small class="m-full"><span class="ab"><b>V</b>ariational <b>A</b>dversarial <b>A</b>ctive <b>L</b>earning (VAAL)</span><span class="pt">Variational Adversarial Active Learning (ICCV 2019)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>labeled sample과 unlabeled sample을 구분하는 discriminator를 학습해서, "아직 labeled set과 영 다르게 생긴" unlabeled sample부터 label을 달아.</p>
+      <p><span class="k">문제</span>uncertainty 점수는 task model의 예측을 믿어야 나와. 그런데 active learning 초반엔 labeled data가 적어서 모델이 덜 배웠고, 그 모델의 confidence가 정확하다는 보장이 없어 (해석). p.22 "Why?"가 이걸 뒤집어 적었어: VAAL은 "Does <b>not</b> rely on prediction confidence or <b>calibrated</b> probabilities." calibrated는 "확률 0.8이라고 하면 실제로 80% 맞는" 상태야. 그리고 uncertainty만 보면 비슷한 sample이 한꺼번에 뽑힐 수 있어 (L10 p.20의 redundant 문제와 연결, 해석).</p>
+      <p><span class="k">핵심</span>Key Idea (p.16)야.</p>
+      <ul>
+        <li>"Learn the <b>data distribution</b> instead of the task uncertainty."</li>
+        <li>"Learn a latent representation using a <b>β-VAE</b>." <a href="#t-vae">VAE</a>(Variational AutoEncoder)는 입력을 작은 <a href="#t-latent-space">latent</a> 벡터 z로 압축(encoder)했다가 다시 복원(decoder)하도록 학습하는 모델이야. β는 latent를 정돈하는 KL 항의 무게야 (11-3-2).</li>
+        <li>"Train a discriminator to distinguish labeled samples / unlabeled samples." discriminator는 입력이 어느 쪽에서 왔는지 맞히는 이진 분류기야.</li>
+        <li>"Select unlabeled samples that are <b>most different from the labeled set</b>."</li>
+      </ul>
+      <p>Acquisition Strategy (p.16)가 질문을 바꿔. Instead of asking "Which sample is <b>most uncertain</b>?", VAAL asks "Which sample is <b>least represented</b> by the current labeled set?"</p>
+      <p><span class="k">어떻게</span>p.17–20의 네 단계를 한 줄씩 미리 보면 이래 (자세한 건 11-3-2).</p>
+      <ol>
+        <li>Learn a shared latent space: labeled · unlabeled 둘 다 β-VAE로 latent z에 넣어.</li>
+        <li>Train a discriminator: z가 labeled에서 왔나 unlabeled에서 왔나 맞혀.</li>
+        <li>Select informative samples: discriminator가 "unlabeled"라고 보는 sample을 골라.</li>
+        <li>Update the labeled set: label을 달아 넣고 task learner를 다시 학습해.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) discriminator가 "이건 확실히 unlabeled 쪽이야"라고 맞힐 수 있다는 건, 그 sample 근처에 labeled sample이 거의 없다는 뜻이야. 그런 곳에 label을 달면 labeled set이 덮는 영역이 넓어져. 반대로 labeled sample과 섞여서 구분이 안 되는 sample은 이미 비슷한 게 label돼 있어.</p>
+      <p><span class="k">차이</span>uncertainty 방법(L10, BBB, Loss Prediction)은 <b>task model의 예측</b>에서 점수를 내. VAAL은 <b>data 분포</b>(β-VAE latent + discriminator)에서 점수를 내. p.20 문장: "Representative samples are selected by <b>distribution coverage</b>, not prediction uncertainty." L10 diversity sampling과 목적은 같고, VAAL은 그걸 adversarial 학습으로 해.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain VAAL in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> Uncertainty-based methods rely on the task model's prediction confidence, which may not be well calibrated. VAAL learns the data distribution instead of the task uncertainty: a β-VAE maps labeled and unlabeled samples into a latent space, and a discriminator is trained to tell labeled from unlabeled samples. It selects the unlabeled samples that are most different from the labeled set, asking "Which sample is least represented by the current labeled set?" instead of "Which sample is most uncertain?"</p>
+        <p class="en"><b>Definition.</b> "Learn the data distribution instead of the task uncertainty." (p.16) <b>↔ Trap.</b> "VAAL selects the unlabeled samples on which the task model has the highest prediction entropy." → <b>False.</b> Corrected: "VAAL selects the unlabeled samples that are <i>least represented by the labeled set</i>, i.e., those the discriminator classifies as unlabeled; it does not rely on prediction confidence."</p>
+        <p class="en"><b>What is it for?</b> <i>The discriminator</i>: it measures how different a sample is from the labeled set; without it, there is no score for representativeness. <i>The β-VAE</i>: it gives a shared latent space in which similar samples are close.</p>
+        <ol class="en">
+          <li>Encode labeled and unlabeled data with a β-VAE into a shared latent space.</li>
+          <li>Train a discriminator to predict whether a latent feature comes from the labeled set or the unlabeled pool.</li>
+          <li>Query the samples the discriminator classifies as unlabeled.</li>
+          <li>Add them to the labeled set and retrain the task learner.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: the discriminator on the β-VAE latent / Labels: the oracle / Retrained: the task learner.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-3-2"><div><span class="m-name">VAAL: four steps and losses</span><span class="m-src">Sinha 2019 · p.17–20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>VAE는 labeled · unlabeled를 같은 latent에 섞어 놓으려 하고, discriminator는 둘을 구분하려 해. 그 싸움이 끝나고도 "unlabeled"로 구분되는 sample이 label 대상이야.</p>
+      <p><span class="k">문제</span>"labeled set이 덮지 못한 곳"을 재려면 ① sample들을 비교할 공간과 ② 그 공간에서 labeled와 얼마나 다른지 재는 점수가 필요해 (해석). 원본 이미지 pixel끼리 비교하면 의미가 비슷한지 알기 어려워.</p>
+      <p><span class="k">핵심</span>그림 (p.17–20) 읽는 법: 왼쪽 위 <b>Task learner</b>는 labeled set <span class="math">(x<sub>L</sub>, y<sub>L</sub>)</span>로 학습돼. 가운데 아래 <b>Enc → latent space → Dec</b>가 β-VAE고, latent에서 위로 올라가는 <span class="math">L<sub>ADV</sub></span> 화살표가 Discriminator로 이어져. 오른쪽 <b>Discriminator</b>가 "labeled?" / "unlabeled?"를 맞혀. 위쪽 <b>Budget → Oracle</b>이 고른 <span class="math">x<sub>U</sub></span>에 label <span class="math">(x<sub>U</sub>, y)</span>를 달아. 단계마다 빨간 상자가 그 단계의 부분이야.</p>
+      <!--slot:l11-in08-->
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li><b>① Learn a shared latent space</b> (p.17): "Encode both labeled and unlabeled data using a β-VAE." "Similar samples are mapped to nearby latent features." VAE loss는 <span class="math">𝓛<sub>VAE</sub> = λ<sub>1</sub>𝓛<sup>rec</sup><sub>VAE</sub> + λ<sub>2</sub>𝓛<sup>adv</sup><sub>VAE</sub></span>야.
+          <ul>
+            <li><span class="math">𝓛<sup>rec</sup><sub>VAE</sub> = 𝔼[log p<sub>θ</sub>(x<sup>l</sup>|z<sup>l</sup>)] − βKL(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>) ‖ p(z̃)) + 𝔼[log p<sub>θ</sub>(u|z<sup>u</sup>)] − βKL(q<sub>φ</sub>(z<sup>u</sup>|u) ‖ p(z̃))</span>: labeled x와 unlabeled u 둘 다 복원을 잘하고(log p<sub>θ</sub> 항), latent 분포는 prior <span class="math">p(z̃)</span> 쪽으로 정돈해(β·KL 항). <span class="math">q<sub>φ</sub></span> = encoder, <span class="math">p<sub>θ</sub></span> = decoder야. ← 이 줄은 키울 값(ELBO) 꼴로 적혀 있어서, 줄이는 loss로 읽을 땐 부호를 뒤집어 (해석). β가 1보다 크면 latent를 더 강하게 정돈하는 β-VAE야 (보충).</li>
+            <li><span class="math">𝓛<sup>adv</sup><sub>VAE</sub> = −𝔼[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − 𝔼[log D(q<sub>φ</sub>(z<sup>u</sup>|u))]</span>: labeled든 unlabeled든 D가 "labeled(1)"라고 믿게 만들어. 곧 VAE가 discriminator를 <b>속이려는</b> 항이야 (식 해석, <a href="#t-adversarial">adversarial</a>).</li>
+          </ul></li>
+        <li><b>② Train a discriminator</b> (p.18): "Input: latent feature z", "Predict whether the feature comes from labeled set / unlabeled pool". <span class="math">𝓛<sub>D</sub> = −𝔼[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − 𝔼[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span>. labeled의 z엔 D = 1, unlabeled의 z엔 D = 0을 내도록 하는 binary cross-entropy야.</li>
+        <li><b>③ Select informative samples</b> (p.19): "Samples classified as unlabeled are poorly represented." "Query these samples for annotation." (해석) <span class="math">𝓛<sub>D</sub></span> 기준으로 D 출력이 0에 가까운(= 확실히 unlabeled 같은) sample부터 고른다고 보면 돼.</li>
+        <li><b>④ Update the labeled set</b> (p.20): "Add newly labeled samples." "Retrain the task learner."</li>
+      </ol>
+      <!--slot:l11-in08b-->
+      <p><span class="k">왜 돼?</span>(해석) VAE와 D는 GAN처럼 겨뤄. VAE가 잘 학습되면 labeled와 비슷하게 생긴 unlabeled sample은 latent에서 labeled 근처에 놓여서 D가 구분을 못 해. labeled set에 비슷한 게 없는 sample은 VAE가 아무리 섞으려 해도 따로 떨어져 있어서, D가 "unlabeled"라고 맞혀. 그 sample이 "least represented"야. 점수가 task learner와 무관해서, task learner가 아직 엉성해도 고를 수 있어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. labeled set에 고양이 · 개 사진만 있고 unlabeled pool엔 배 사진도 섞여 있다고 해 보자. unlabeled 고양이 사진은 latent에서 labeled 고양이 옆에 놓여 D = 0.8 ("labeled 같아")쯤이 나와. 배 사진은 근처에 labeled가 없어서 D = 0.05가 나와. VAAL은 배 사진부터 label을 달아. 모델이 배를 얼마나 헷갈리는지는 묻지 않아.</p></div>
+      <p><span class="k">차이</span>GAN의 generator ↔ discriminator 구도를 빌렸지만, 여기서 VAE는 그림을 만드는 게 아니라 labeled · unlabeled를 섞으려고 해 (해석). task learner는 labeled set으로 따로 학습되고, 점수 계산엔 안 들어가 (p.17 그림, 해석). MAL(11-4)은 같은 D 아이디어를 task model과 공유하는 feature 위에 올려.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Describe the four steps of VAAL and what the VAE and the discriminator each try to do.</span></summary>
+        <p class="en"><b>Summary.</b> VAAL first encodes both labeled and unlabeled data with a β-VAE, so similar samples are mapped to nearby latent features. A discriminator takes the latent feature z and predicts whether it comes from the labeled set or the unlabeled pool, while the VAE's adversarial loss tries to make both look labeled. The samples still classified as unlabeled are poorly represented, so they are queried for annotation, added to the labeled set, and the task learner is retrained.</p>
+        <p class="en"><b>Definition.</b> "Samples classified as unlabeled are poorly represented. Query these samples for annotation." (p.19) <b>↔ Trap.</b> "VAAL queries the samples that the discriminator classifies as labeled, because they are the most typical." → <b>False.</b> Corrected: "VAAL queries the samples that the discriminator classifies as <i>unlabeled</i>, because they are poorly represented by the labeled set."</p>
+        <p class="en"><b>What is it for?</b> <i>𝓛<sup>adv</sup><sub>VAE</sub></i>: it pushes the VAE to map labeled and unlabeled data so that the discriminator cannot tell them apart; without it, nothing would make the two feature distributions overlap, and the discriminator's output would not measure how poorly a sample is represented. <i>𝓛<sub>D</sub></i>: it trains the discriminator to output 1 for labeled and 0 for unlabeled features.</p>
+        <ol class="en">
+          <li>Learn a shared latent space with a β-VAE.</li>
+          <li>Train a discriminator on the latent feature z.</li>
+          <li>Select the samples classified as unlabeled.</li>
+          <li>Update the labeled set and retrain the task learner.</li>
+        </ol>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-3-3"><div><span class="m-name">VAAL: observation and why</span><span class="m-src">Sinha 2019 · p.21–22</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>VAAL은 uncertainty 방법들보다 꾸준히 좋았고, 특히 label이 적은 초반에 강했어. 이유는 "불확실한 것"이 아니라 "덜 대표된 것"을 골라서야.</p>
+      <p><span class="k">문제</span>"분포를 덮는 것"이 정말 "불확실한 것"보다 나은지, 언제 나은지를 확인해야 해 (해석).</p>
+      <p><span class="k">핵심</span>Observation (p.21)이야.</p>
+      <ul>
+        <li>"VAAL <b>consistently outperforms uncertainty-based methods</b> (MC Dropout, DBAL)."</li>
+        <li>"<b>Particularly effective</b> when the labeling budget is <b>small</b>."</li>
+        <li>"Works consistently across CIFAR-10, CIFAR-100, Caltech-256, and ImageNet." 그래프는 x축 % of Labeled Data, y축 Mean Accuracy야.</li>
+      </ul>
+      <p>Why? (p.22)</p>
+      <ul>
+        <li>"Selects <b>underrepresented</b> samples rather than merely uncertain ones."</li>
+        <li>"Does <b>not rely on prediction confidence</b> or calibrated probabilities."</li>
+        <li>"Learns the overall data distribution in the latent space."</li>
+      </ul>
+      <p>Takeaway (p.22): "Distribution-aware acquisition <b>can be</b> more effective than uncertainty-based sampling, <b>especially in the early stages</b> of active learning." ← "can be", "especially"를 "always"로 바꾸면 틀려.</p>
+      <p><span class="k">어떻게</span>세 "Why"를 앞 카드 단계에 붙여 읽어 (정리).</p>
+      <ol>
+        <li>underrepresented → ③에서 D가 unlabeled로 보는 sample을 골라서.</li>
+        <li>not rely on confidence → 점수가 task learner 출력이 아니라 D에서 나와서.</li>
+        <li>overall data distribution → ①에서 labeled · unlabeled 전부로 β-VAE를 학습해서.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) budget이 작을 땐 task model이 덜 배워서 그 confidence로 고르면 엉뚱한 곳을 고를 수 있어. 그때는 "아직 아무것도 label 안 된 영역"을 고르게 덮는 게 확실한 이득이야. label이 쌓이면 분포는 이미 꽤 덮였고, 모델이 어디서 헷갈리는지가 더 중요해질 수 있어. 그래서 takeaway가 "early stages"라고 한정했어. (해석) 이 한계가 MAL(11-4)이 uncertainty를 다시 붙이는 동기로 읽혀 (p.23은 "Extend VAAL by combining representativeness and uncertainty"만 적었어).</p>
+      <p><span class="k">차이</span>MC Dropout · DBAL(L10)은 task model의 예측 갈림을 보고, VAAL은 labeled와의 분포 차이를 봐. 텍스트가 지목한 비교 대상이 "uncertainty-based methods (MC Dropout, DBAL)"이라는 것도 짝으로 외워 (그래프엔 Random · Core-set 등도 있어). Loss Prediction의 비교 대상(random · entropy · core-set, p.15)과 헷갈리지 마.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Why can VAAL outperform uncertainty-based methods, especially early in active learning?</span></summary>
+        <p class="en"><b>Summary.</b> VAAL consistently outperforms uncertainty-based methods such as MC Dropout and DBAL, and it is particularly effective when the labeling budget is small. It selects underrepresented samples rather than merely uncertain ones, does not rely on prediction confidence or calibrated probabilities, and learns the overall data distribution in the latent space. Therefore, distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning.</p>
+        <p class="en"><b>Definition.</b> "Distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning." (p.22) <b>↔ Trap.</b> "VAAL relies on well-calibrated prediction probabilities of the task model to select samples." → <b>False.</b> Corrected: "VAAL does <i>not</i> rely on prediction confidence or calibrated probabilities; it selects underrepresented samples using the discriminator."</p>
+        <p class="en"><b>What is it for?</b> <i>Distribution-aware acquisition</i>: it spreads the labels over regions that the labeled set does not yet cover; without it, early selection depends on the confidence of a poorly trained model.</p>
+      </details>
+    </div></div>
+  </div>
+
+  <h3 id="l11-p4">Minimax Active Learning, MAL (p.23–31)</h3>
+  <p>VAAL은 uncertainty를 버리고 representativeness만 봤어. MAL은 둘을 <b>같이</b> 봐. L10 p.22 Hybrid Strategy("Uncertain and representative")를 한 network 안에서 구현한 셈이야 (연결).</p>
+  <div class="methods">
+    <div class="m" id="l11-4-1"><div><span class="m-name">Minimax Active Learning</span><span class="m-src">Ebrahimi 2021 · p.23, 27</span><small class="m-full"><span class="ab"><b>M</b>inimax <b>A</b>ctive <b>L</b>earning (MAL)</span><span class="pt">Minimax Active Learning (arXiv 2012.10467, 2020 · v2 2021) ← slide엔 "Ebrahimi et al., 2021"</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>"모델이 헷갈리는가(uncertainty)"와 "labeled set이 덜 덮었나(representativeness)"를 둘 다 만족하는 sample을 골라.</p>
+      <p><span class="k">문제</span>각 기준만 쓰면 반쪽이야 (해석). uncertainty만 보면 이미 labeled set이 충분히 덮은 곳의 애매한 경계 sample이나 비슷한 sample이 여럿 뽑힐 수 있어. representativeness만 보면(VAAL) 낯설지만 모델이 이미 쉽게 맞히는 sample에도 label을 써. p.31 결론이 이걸 확인해: "Combining uncertainty and representativeness is more effective than using <b>either criterion alone</b>."</p>
+      <p><span class="k">핵심</span>Key Idea (p.23)야.</p>
+      <ul>
+        <li>"<b>Extend VAAL</b> by combining representativeness and uncertainty."</li>
+        <li>"Select samples that are <b>both</b> underrepresented <b>and</b> highly uncertain."</li>
+        <li>"Select samples that are uncertain for the classifier, and underrepresented in the labeled set."</li>
+      </ul>
+      <p>Sample Selection (p.27): Query samples that are "<b>High entropy</b> (uncertain)", "<b>Likely unlabeled</b> / underrepresented" → "<b>Representative + Informative</b> Samples". 여기서 informative는 uncertain 쪽, representative는 D 쪽을 가리켜.</p>
+      <p><span class="k">어떻게</span>큰 흐름이야. 부품은 11-4-2, 학습은 11-4-3, 점수는 11-4-4.</p>
+      <ol>
+        <li>Feature Encoder F, Classifier C, Discriminator D를 둬 (p.24–26).</li>
+        <li>labeled로 F, C를 cross-entropy 학습하고, unlabeled에선 F와 C가 entropy를 두고 minimax를 해 (p.28–29).</li>
+        <li>C의 entropy가 높고 D가 unlabeled라고 보는 sample을 oracle에게 보내 (p.27, 30).</li>
+        <li>label을 받아 labeled set에 넣고 반복해 (그림의 Oracle → Labeled data 점선).</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 두 조건을 다 거는 건 필터를 두 겹 거는 거야. "낯설다"만으론 모델이 이미 맞히는 낯선 sample이 걸리고, "헷갈린다"만으론 이미 덮인 곳의 sample이 걸려. 둘 다 통과한 sample은 "새 영역이면서 모델이 아직 못 푸는 곳"이라 label 하나가 주는 정보가 커.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용이야. A: labeled 고양이 · 개가 잔뜩 있는 곳의 애매한 사진 (entropy 높음, D 높음 = 이미 덮임). B: labeled에 없는 종류지만 모델이 확신하는 사진 (entropy 낮음, D 낮음). C: labeled에 없는 종류이고 모델도 헷갈리는 사진 (entropy 높음, D 낮음). uncertainty만 쓰면 A와 C, VAAL은 B와 C를 고를 수 있고, MAL은 C를 고르려 해.</p></div>
+      <p><span class="k">차이</span>VAAL: representativeness만, D는 β-VAE latent 위. MAL: representativeness + uncertainty, D와 C가 같은 feature encoder F를 공유해 (p.24–26 그림). L10의 uncertainty 방법 · BBB: uncertainty만. p.32 Design Principles의 "combines multiple acquisition criteria"의 대표 예가 MAL이야 (정리).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain MAL in 3 sentences: problem → core idea → difference from VAAL.</span></summary>
+        <p class="en"><b>Summary.</b> Using uncertainty or representativeness alone covers only half of what makes a sample informative. MAL extends VAAL by combining both: it selects samples that are uncertain for the classifier (high entropy) and underrepresented in the labeled set (likely unlabeled according to the discriminator). Unlike VAAL, which uses only a discriminator on a β-VAE latent space, MAL trains a shared feature encoder, a classifier, and a discriminator together with a minimax entropy objective.</p>
+        <p class="en"><b>Definition.</b> "Extend VAAL by combining representativeness and uncertainty." / "Select samples that are both underrepresented and highly uncertain." (p.23) <b>↔ Trap.</b> "MAL replaces uncertainty with representativeness, so it ignores the classifier's entropy when selecting samples." → <b>False.</b> Corrected: "MAL uses <i>both</i> criteria: high entropy from the classifier (uncertainty) and the discriminator score (representativeness)."</p>
+        <p class="en"><b>What is it for?</b> <i>Combining two criteria</i>: it filters out samples that are only uncertain (already covered) or only unfamiliar (already easy); without it, MAL reduces to either uncertainty sampling or VAAL.</p>
+        <ol class="en">
+          <li>Train F and C on labeled samples with cross-entropy.</li>
+          <li>On unlabeled samples, play a minimax game on entropy: C maximizes it, F minimizes it.</li>
+          <li>Train D to distinguish labeled from unlabeled features.</li>
+          <li>Query samples with high entropy and a D score close to 0, then retrain.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: C (entropy) and D (representativeness) / Labels: the oracle / Retrained: F, C, and D.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-4-2"><div><span class="m-name">MAL components: F · C · D</span><span class="m-src">Ebrahimi 2021 · p.24–26</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>feature를 뽑는 F, 그 feature로 class를 맞히는 C, 그 feature가 labeled 출신인지 맞히는 D, 세 부품이 같은 feature를 나눠 써.</p>
+      <p><span class="k">문제</span>uncertainty와 representativeness를 같이 재려면 두 점수가 <b>같은 공간</b>에서 나와야 비교가 자연스러워 (해석). VAAL은 β-VAE latent를 따로 만들어서 task model과 공간이 달랐어.</p>
+      <p><span class="k">핵심</span>Components (p.24–26) 원문이야.</p>
+      <ul>
+        <li><b>Feature Encoder F</b>: "Learn a <b>shared latent space</b> for labeled and unlabeled data." "<b>Reduce the distribution gap</b> between the two domains." 두 domain = labeled set과 unlabeled pool이야.</li>
+        <li><b>Classifier C</b>: "<b>Maximize</b> prediction entropy on unlabeled samples." "Identify informative (uncertain) samples."</li>
+        <li><b>Discriminator D</b>: "Distinguish labeled from unlabeled features." "Measure sample <b>representativeness</b>."</li>
+      </ul>
+      <p>그림 읽는 법 (p.24–26, 빨간 상자 = 그 쪽에서 설명하는 부품): 왼쪽 Labeled data · Unlabeled data → <b>Feature Encoder F</b> → <b>Normalized</b>(feature를 길이 1로 맞춤) → 두 갈래. 위 갈래 <b>Classifier C</b> → Softmax → p → <span class="math">L<sub>CE</sub></span>(labeled), <span class="math">L<sub>Ent</sub></span>(unlabeled). 아래 갈래 <b>Discriminator D</b> → <span class="math">L<sub>BCE</sub></span>(binary cross-entropy, labeled vs unlabeled). 두 갈래가 "<b>High Entropy &amp; Unlabeled</b>" 상자로 모이고 → Oracle → Labeled data로 점선이 돌아가. 밑의 괄호 <span class="math">p(y|x)</span>는 F → Normalized → (C, D) 쪽 전체에 걸려 있어 (그림 기준). 슬라이드는 이 괄호의 뜻을 설명하지 않아. 분류 모델 <span class="math">p(y|x)</span>는 F + C라고 읽는 게 자연스럽지만 (해석), 괄호가 D까지 덮는 점은 그대로 봐 둬.</p>
+      <!--slot:l11-in09-->
+      <p><span class="k">어떻게</span>한 입력이 지나가는 길이야 (그림 기준).</p>
+      <ol>
+        <li>입력 x(labeled든 unlabeled든)를 F에 넣어 feature를 뽑고 정규화해.</li>
+        <li>C가 그 feature로 class 확률 p를 내. labeled면 정답과 <span class="math">L<sub>CE</sub></span>, unlabeled면 <span class="math">L<sub>Ent</sub></span>를 계산해.</li>
+        <li>D가 같은 feature로 "labeled에서 왔나"를 맞히고 <span class="math">L<sub>BCE</sub></span>를 계산해.</li>
+        <li>C의 entropy가 높고 D가 unlabeled로 보는 sample이 oracle에게 가.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) F가 labeled · unlabeled 사이 "distribution gap"을 줄이면 labeled로 배운 C가 unlabeled에도 통해. 그래도 D가 구분해 내는 sample은 F가 아무리 노력해도 labeled와 다른 sample이야. 그리고 C의 entropy는 같은 feature 공간에서 "class를 정하기 어려운 곳"을 알려 줘. 두 점수가 같은 F 위에서 나오니까 한 번의 forward로 둘 다 얻어.</p>
+      <p><span class="k">차이</span>VAAL의 부품: β-VAE(Enc + Dec) + D, 그리고 따로 학습하는 task learner. MAL의 부품: F + C + D, decoder가 그림에 없어. D의 역할은 같지만(labeled vs unlabeled), MAL에선 task를 푸는 F의 feature를 봐 (그림 기준 해석). ⚠️ 역할 짝: C = uncertainty(entropy), D = representativeness. 둘을 바꾼 지문 조심.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">What is each of F, C and D in MAL for? One sentence each.</span></summary>
+        <p class="en"><b>Summary.</b> The feature encoder F learns a shared latent space for labeled and unlabeled data and reduces the distribution gap between the two domains. The classifier C maximizes prediction entropy on unlabeled samples and identifies informative (uncertain) samples. The discriminator D distinguishes labeled from unlabeled features and measures sample representativeness.</p>
+        <p class="en"><b>Definition.</b> "Discriminator D: Distinguish labeled from unlabeled features. Measure sample representativeness." (p.26) <b>↔ Trap.</b> "In MAL, the discriminator measures uncertainty and the classifier measures representativeness." → <b>False.</b> Corrected: "The <i>classifier</i> C gives uncertainty (entropy), and the <i>discriminator</i> D measures representativeness."</p>
+        <p class="en"><b>What is it for?</b> <i>F</i>: a shared feature space for both criteria; without it, the two scores would come from different spaces. <i>C</i>: entropy as the uncertainty score; without it, MAL reduces to a VAAL-like method. <i>D</i>: the representativeness score; without it, MAL reduces to entropy sampling.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-4-3"><div><span class="m-name">MAL minimax optimization</span><span class="m-src">Ebrahimi 2021 · p.28–29</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>labeled로는 평범하게 분류를 배우고, unlabeled에선 C는 entropy를 <b>키우고</b> F는 entropy를 <b>줄이는</b> 줄다리기를 해.</p>
+      <p><span class="k">문제</span>unlabeled data엔 label이 없어서 cross-entropy를 못 걸어. 그래도 unlabeled feature를 학습에 쓰고 싶고, C가 "어디가 불확실한지"를 드러내도록 만들어야 해 (해석).</p>
+      <p><span class="k">핵심</span>두 단계야 (p.28).</p>
+      <p><b>Step 1. Supervised Training</b>: "(1) First F and C are trained on labeled samples by a simple cross entropy loss to achieve good classification results,"<br>
+      <span class="math">𝓛<sub>CE</sub> = −𝔼<sub>(x<sup>l</sup>, y)~𝒳</sub> Σ<sub>k=1</sub><sup>K</sup> 𝟙[k = y] log(σ((1/T) · W<sup>⊤</sup>F(x<sup>l</sup>) / ‖F(x<sup>l</sup>)‖))</span></p>
+      <ul>
+        <li><span class="math">(x<sup>l</sup>, y) ~ 𝒳</span>: labeled set에서 뽑은 입력과 정답 (L10 p.6 표기와 같아).</li>
+        <li><span class="math">𝟙[k = y]</span>: 정답 class k에서만 1이라, 정답 class의 log 확률만 남아. 보통 cross-entropy야.</li>
+        <li><span class="math">F(x<sup>l</sup>) / ‖F(x<sup>l</sup>)‖</span>: feature를 길이 1로 정규화한 것 (그림의 "Normalized"). <span class="math">W<sup>⊤</sup></span>와 곱하면 class마다 점수가 나와. W의 열을 class 대표 벡터로 보면 cosine 비슷한 점수야 (보충, 슬라이드 밖: cosine-similarity 기반 classifier로 읽으면 돼).</li>
+        <li><span class="math">1/T</span>: temperature. ⚠️ 여기 T는 L10 MC Dropout의 forward 횟수 T가 아니야.</li>
+        <li><span class="math">σ</span>: softmax.</li>
+      </ul>
+      <!--slot:l11-in10-->
+      <p><b>Step 2. Minimax Training on Unlabeled Data</b>: "(2) When training on the unlabeled examples, MAL relies on a <b>minimax game</b> setup"<br>
+      <span class="math">𝓛<sub>Ent</sub> = −Σ<sub>k=1</sub><sup>K</sup> p(y = k|u) log p(y = k|u)</span><br>
+      <span class="math">θ<sub>F</sub><sup>*</sup>, θ<sub>C</sub><sup>*</sup> = min<sub>F</sub> max<sub>C</sub> 𝓛<sub>Ent</sub></span><br>
+      <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇𝓛<sub>Ent</sub></span>, <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇𝓛<sub>Ent</sub></span></p>
+      <ul>
+        <li><span class="math">u</span>: unlabeled sample. <span class="math">𝓛<sub>Ent</sub></span>는 L10 Entropy Sampling과 같은 <a href="#t-entropy">entropy</a> 식이야.</li>
+        <li><span class="math">min<sub>F</sub> max<sub>C</sub></span>: C는 entropy를 최대로, F는 최소로 만들려 해. 이런 대결이 <a href="#t-minimax">minimax</a>야.</li>
+        <li>update 부호: F는 <b>−</b>(gradient descent, 줄이기), C는 <b>+</b>(gradient ascent, 키우기). α<sub>1</sub>, α<sub>2</sub>는 learning rate야.</li>
+      </ul>
+      <!--slot:l11-in10b-->
+      <p>Roles (p.29) 원문이야.</p>
+      <ul>
+        <li>Feature Encoder F: "<b>Minimize entropy</b>", "Learn compact and discriminative feature representations.", "Pull similar samples together."</li>
+        <li>Classifier C: "<b>Maximize entropy</b>", "Produce uncertain predictions on unlabeled samples.", "Reveal informative regions."</li>
+      </ul>
+      <p><span class="k">어떻게</span>한 학습 step의 순서야 (해석, 슬라이드엔 두 Step과 식만 있어).</p>
+      <ol>
+        <li>labeled batch로 <span class="math">𝓛<sub>CE</sub></span>를 계산해서 F와 C를 둘 다 줄이는 방향으로 update해 (Step 1).</li>
+        <li>unlabeled batch로 <span class="math">𝓛<sub>Ent</sub></span>를 계산해.</li>
+        <li>C는 <span class="math">+α<sub>2</sub>∇</span>로 entropy를 키우고, F는 <span class="math">−α<sub>1</sub>∇</span>로 entropy를 줄여 (Step 2).</li>
+        <li>D는 labeled vs unlabeled feature를 BCE로 맞히도록 학습돼 (p.26 그림의 <span class="math">L<sub>BCE</sub></span>. minimax 식엔 D가 없어).</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) C가 entropy를 키운다는 건, unlabeled feature들이 어느 class에도 확실히 안 붙게 class 대표 벡터를 움직인다는 뜻이야. 그러면 unlabeled 중 "class가 아직 애매한 영역"이 드러나 ("Reveal informative regions"). F는 반대로 unlabeled feature를 어느 한 class 근처로 모아서 entropy를 낮추려 해 ("Pull similar samples together"). 이 줄다리기 끝에 F의 feature는 비슷한 sample끼리 뭉치고, 그래도 C가 높은 entropy를 만들 수 있는 sample이 진짜로 불확실한 sample로 남아. (보충, 슬라이드 밖) min-max entropy 아이디어는 semi-supervised domain adaptation에서 먼저 쓰였어. F 설명의 "two domains"라는 말도 그 쪽 용어와 이어져 보여 (추측).</p>
+      <p><span class="k">차이</span>Entropy Sampling(L10 p.13)은 학습이 끝난 모델의 entropy를 <b>재기만</b> 해. MAL은 entropy를 <b>학습 목표</b>로 써서 C와 F가 서로 반대로 움직여. VAAL의 adversarial은 VAE ↔ D가 "labeled냐 unlabeled냐"를 두고 겨루고, MAL의 minimax는 F ↔ C가 "entropy"를 두고 겨뤄 (정리). ⚠️ F = min, C = max. 바꾼 지문이 1순위 함정이야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain the two training steps of MAL and the roles of F and C in the minimax game.</span></summary>
+        <p class="en"><b>Summary.</b> In Step 1, F and C are trained on labeled samples with a simple cross-entropy loss to achieve good classification results. In Step 2, on unlabeled samples, MAL plays a minimax game on the prediction entropy 𝓛<sub>Ent</sub>: θ<sub>F</sub>, θ<sub>C</sub> = min<sub>F</sub> max<sub>C</sub> 𝓛<sub>Ent</sub>, so C is updated by gradient ascent and F by gradient descent. The classifier maximizes entropy to produce uncertain predictions and reveal informative regions, while the feature encoder minimizes entropy to learn compact and discriminative features that pull similar samples together.</p>
+        <p class="en"><b>Definition.</b> Roles (p.29): "Feature Encoder F: Minimize entropy … Classifier C: Maximize entropy". <b>↔ Trap.</b> "In MAL, the feature encoder maximizes the entropy on unlabeled samples while the classifier minimizes it." → <b>False.</b> Corrected: "The <i>classifier</i> C maximizes the entropy, and the <i>feature encoder</i> F minimizes it (θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇𝓛<sub>Ent</sub>, θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇𝓛<sub>Ent</sub>)."</p>
+        <p class="en"><b>What is it for?</b> <i>C maximizing entropy</i>: it reveals informative regions where the prediction is uncertain. <i>F minimizing entropy</i>: it makes the features compact and discriminative; without this opposing force, C could make every unlabeled prediction uncertain and the entropy would no longer separate informative samples (해석). <i>T in 𝓛<sub>CE</sub></i>: a temperature that scales the normalized scores.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-4-4"><div><span class="m-name">MAL sampling strategy and results</span><span class="m-src">Ebrahimi 2021 · p.30–31</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>D 점수가 0에 가깝고(낯설고) C의 entropy가 높은(헷갈리는) sample을 골라. 이 조합이 모든 budget에서 가장 좋았고, label이 적을 때 차이가 가장 컸어.</p>
+      <p><span class="k">문제</span>학습을 마친 F · C · D에서 sample 하나당 점수를 어떻게 꺼내 고르나야 (해석).</p>
+      <p><span class="k">핵심</span>"Sampling strategy in MAL considers both <b>diversity</b> and <b>uncertainty</b>:" (p.30)</p>
+      <ul>
+        <li><b>Diversity</b>: "the score of D indicates how similar a sample is to previously seen examples. A score <b>closer to 0</b> is better to select unfamiliar data points."</li>
+        <li><b>Uncertainty</b>: "use the entropy obtained by C. A <b>higher entropy</b> score indicates that the model cannot make a confident prediction yet."</li>
+      </ul>
+      <p>D 점수는 "이미 본 sample(labeled)과 얼마나 닮았나"야. 0에 가까우면 처음 보는 쪽이야 (p.30). 반대로 1에 가까우면 labeled 같다고 읽혀 (해석, 슬라이드엔 0 쪽만 있어). ⚠️ 같은 D를 p.26은 "<b>representativeness</b>", p.30은 "<b>diversity</b>"라고 불러. 둘 다 D 점수 쪽 이름이야.</p>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>unlabeled sample마다 F → C로 entropy를, F → D로 D 점수를 구해.</li>
+        <li>entropy가 높고 D 점수가 0에 가까운 sample을 골라 (p.27: "High entropy", "Likely unlabeled / underrepresented"). 두 점수를 어떤 식으로 합치는지는 슬라이드에 없어.</li>
+        <li>oracle이 label을 달고, labeled set에 넣어 다시 학습해.</li>
+      </ol>
+      <p>Results (p.31)야.</p>
+      <ul>
+        <li>"MAL <b>consistently achieves the best accuracy</b> across all labeling budgets."</li>
+        <li>"Largest improvements are observed in the <b>low-label regime (5–10%)</b>."</li>
+        <li>"Combining uncertainty and representativeness is more effective than using <b>either criterion alone</b>."</li>
+        <li>표 (A) Comparison with other baselines: Random, Entropy, Coreset, BALD, VAAL, MAL (Ours) × 5% · 10% · 15% · 20%. 표 (B) Ablation studies: SL-Unc · SL-Div · SL-Random, SSL-Unc · SSL-Random · SSL-Div · SSL-Div-Unc (MAL-ours). Unc = uncertainty, Div = diversity로 고른 것이고, SSL-Div-Unc가 MAL이야. SL/SSL은 unlabeled data를 학습에 안 쓰나/쓰나(supervised / semi-supervised)로 읽혀 (해석). 숫자는 외우지 마.</li>
+        <li>결론 문장: "Jointly optimizing uncertainty and representativeness leads to more informative sample selection and better label efficiency."</li>
+      </ul>
+      <p><span class="k">왜 돼?</span>(해석) ablation이 요점이야. Unc만, Div만 쓴 줄보다 둘을 같이 쓴 SSL-Div-Unc가 높다는 게 "either criterion alone"보다 낫다는 근거야. 그리고 label이 적을수록 "어디를 덮을지"와 "어디가 헷갈리는지"가 둘 다 중요해서, 5–10%에서 차이가 가장 컸다고 읽을 수 있어.</p>
+      <p><span class="k">차이</span>VAAL의 고르기: D가 unlabeled로 보는 것 하나만. MAL의 고르기: D 점수 0 근처 <b>그리고</b> entropy 높음. L10 Entropy Sampling: entropy 높음 하나만. "low-label regime"에서 강하다는 점은 VAAL("budget is small", p.21)과 같은 방향이야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">How does MAL select samples, and what does each score mean?</span></summary>
+        <p class="en"><b>Summary.</b> MAL's sampling strategy considers both diversity and uncertainty. The score of D indicates how similar a sample is to previously seen examples, so a score closer to 0 means an unfamiliar sample, and a higher entropy from C indicates that the model cannot make a confident prediction yet. MAL queries samples with high entropy and a D score close to 0; it consistently achieves the best accuracy across all labeling budgets, with the largest improvements in the low-label regime (5–10%).</p>
+        <p class="en"><b>Definition.</b> "A score closer to 0 is better to select unfamiliar data points." (p.30) <b>↔ Trap.</b> "MAL selects unlabeled samples whose discriminator score is close to 1 and whose entropy is low." → <b>False.</b> Corrected: "MAL selects samples whose discriminator score is close to <i>0</i> (unfamiliar) and whose entropy is <i>high</i> (uncertain)."</p>
+        <p class="en"><b>What is it for?</b> <i>The D score</i>: it says how familiar a sample is compared with previously seen examples. <i>The entropy from C</i>: it says how unsure the classifier still is. Using both is more effective than either criterion alone (p.31).</p>
+      </details>
+    </div></div>
+  </div>
+
+  <h3 id="l11-p5">Design Principles (p.32)</h3>
+  <p>L10–L11 전체를 세 질문으로 묶는 마지막 슬라이드야.</p>
+  <div class="methods">
+    <div class="m" id="l11-5-1"><div><span class="m-name">Design Principles of active learning</span><span class="m-src">p.32</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>좋은 sample은 "모델이 모르는가 · 분포를 덮는가 · 모델을 많이 바꾸는가" 세 기준으로 고르고, 요즘 방법은 여러 기준을 섞어.</p>
+      <p><span class="k">문제</span>L10–L11에서 점수가 열 개 넘게 나왔어. 시험에서 "이 방법은 무엇을 기준으로 고르나?"에 답하려면 기준별로 묶어 둬야 해 (해석).</p>
+      <p><span class="k">핵심</span>세 원칙 원문이야 (p.32).</p>
+      <ul>
+        <li>✔ <b>Uncertainty</b>: "Which samples is the model <b>least confident</b> about?" ← 원문 "samples is" 그대로.</li>
+        <li>✔ <b>Representativeness</b>: "Which samples <b>best cover the unlabeled distribution</b>?"</li>
+        <li>✔ <b>Learning Impact</b>: "Which samples will <b>improve the model the most</b>?"</li>
+        <li>Takeaway: "Modern active learning <b>combines multiple acquisition criteria</b> rather than relying on a single heuristic."</li>
+      </ul>
+      <p><span class="k">어떻게</span>방법을 기준에 붙이면 이래. ⚠️ 이 매핑은 <b>정리(해석)</b>야. 슬라이드엔 세 질문만 있어.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>기준</th><th>L10 방법</th><th>L11 방법</th></tr></thead>
+        <tbody>
+          <tr><td>Uncertainty</td><td>LC · Margin · Entropy (p.11–13), QBC (p.14–19), MC Dropout + BALD (p.27–31)</td><td>Bayes by Backprop (p.4–9)</td></tr>
+          <tr><td>Representativeness</td><td>Diversity Sampling (p.20)</td><td>VAAL (p.16–22)</td></tr>
+          <tr><td>Learning Impact</td><td>Expected Model Change (p.21)</td><td>Loss Prediction ("Hard samples are expected to provide larger model improvements", p.10)</td></tr>
+          <tr><td>여러 기준</td><td>Hybrid Strategy (p.22)</td><td>MAL: uncertainty + representativeness (p.23–31)</td></tr>
+        </tbody>
+      </table></div>
+      <p>Loss Prediction은 "높은 loss = 모델이 어려워함"이라 uncertainty 쪽으로도 읽혀. 점수가 "얼마나 모델을 바꿀까"를 노린다는 p.10 문장 때문에 Learning Impact 칸에 뒀어 (해석). 시험에서 매핑을 물으면 이유를 같이 써.</p>
+      <p><span class="k">왜 돼?</span>(해석) 세 기준은 서로 다른 실패를 막아. uncertainty만 쓰면 비슷한 애매한 sample이 몰리고 noise 많은 sample에 끌릴 수 있어. representativeness만 쓰면 낯설지만 쉬운 sample에 label을 써. learning impact는 직접 재기 어려워서 loss 같은 대리 점수가 필요해. 그래서 하나에 기대지 않고 섞는 쪽으로 가.</p>
+      <!--slot:l11-in11v-->
+      <p><span class="k">차이</span>L10 p.23의 한계("Hand-crafted", "Computationally expensive", "Separate objectives")와 비교하면, L11 방법들은 점수를 <b>학습</b>하거나(Loss Prediction, VAAL, MAL) 기준을 <b>합쳐</b>(MAL) 그 한계에 답해 (정리). 다음 강의는 MAE야 (p.33은 이름만 나와. self-supervised 쪽이라는 건 보충).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">State the three design principles of active learning and give one method for each.</span></summary>
+        <p class="en"><b>Summary.</b> Active learning methods choose samples by uncertainty (which samples the model is least confident about), representativeness (which samples best cover the unlabeled distribution), or learning impact (which samples will improve the model the most). For example (my own mapping, not on the slide), Bayes by Backprop and MC Dropout target uncertainty, VAAL targets representativeness, and loss prediction can be read as targeting learning impact, since the slide says hard samples are expected to provide larger model improvements (p.10). Modern active learning combines multiple acquisition criteria, as MAL does with uncertainty and representativeness, rather than relying on a single heuristic.</p>
+        <p class="en"><b>Definition.</b> "Modern active learning combines multiple acquisition criteria rather than relying on a single heuristic." (p.32) <b>↔ Trap.</b> "Modern active learning relies on a single heuristic, usually prediction uncertainty." → <b>False.</b> Corrected: "Modern active learning <i>combines multiple acquisition criteria</i> (uncertainty, representativeness, learning impact) rather than relying on a single heuristic."</p>
+        <p class="en"><b>What is it for?</b> <i>Representativeness</i>: it makes the labeled set cover the unlabeled distribution; without it, selected samples can be redundant. <i>Uncertainty</i>: it targets what the model does not know yet. <i>Learning impact</i>: it targets samples that will change the model the most.</p>
+      </details>
+    </div></div>
+  </div>
+
+  <p>L11 네 방법을 한 표로 모으면 이래.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Bayes by Backprop</th><th>Loss Prediction</th><th>VAAL</th><th>MAL</th></tr></thead>
+    <tbody>
+      <tr><td>점수의 출처</td><td>weight 분포에서 뽑은 여러 예측의 갈림</td><td>loss prediction module의 예측 loss</td><td>β-VAE latent 위 discriminator</td><td>C의 entropy + D 점수</td></tr>
+      <tr><td>고르는 쪽</td><td>갈림(epistemic) 큼</td><td>예측 loss 큼 (top-K)</td><td>"unlabeled"로 분류됨</td><td>entropy 높음 + D 점수 0 근처</td></tr>
+      <tr><td>기준 (p.32, 정리)</td><td>Uncertainty</td><td>Learning Impact 쪽</td><td>Representativeness</td><td>Uncertainty + Representativeness</td></tr>
+      <tr><td>학습하는 것</td><td>weight의 μ, ρ (KL 목표)</td><td>module (pairwise ranking loss)</td><td>VAE (rec + adv) ↔ D (BCE)</td><td>F, C (CE + minimax entropy), D</td></tr>
+      <tr><td>비교 대상 (슬라이드)</td><td>MC Dropout (p.9, 개념 비교만 · 실험 비교 아님)</td><td>random · entropy · core-set (p.15)</td><td>MC Dropout · DBAL (p.21)</td><td>Random · Entropy · Coreset · BALD · VAAL (p.31)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유라서 시험 범위가 아니야. 각 줄의 단서까지 같이 봐.</p>
+    <ul>
+      <li>Bayes by Backprop의 weight 분포 ↔ Bootstrapped DQN · ensemble Q의 epistemic uncertainty, 그리고 posterior(Thompson) sampling 탐험. 단 Thompson sampling은 뽑은 parameter 하나로 <b>행동</b>을 정하고, BBB active learning은 여러 번 뽑아 예측이 갈리는 정도로 <b>label 살 sample</b>을 골라.</li>
+      <li>reparameterization trick ↔ SAC의 <code>rsample()</code>. 둘 다 "noise를 먼저 뽑고 평균 + std × noise"로 만들어 sampling을 통과하는 gradient를 얻어. 뽑는 대상이 다를 뿐이야: SAC는 action, BBB는 weight.</li>
+      <li>softplus로 σ 양수 보장 ↔ SAC · PPO의 log_std나 softplus로 std를 양수로 두는 것.</li>
+      <li>Loss Prediction ↔ Prioritized Experience Replay(TD error가 큰 transition부터). 단 PER의 TD error는 reward가 있어서 <b>계산</b>되고, Loss Prediction은 label이 없어서 loss를 <b>예측</b>해. L10의 Expected Model Change ↔ PER 비유와도 이어져.</li>
+      <li>pairwise ranking loss ↔ RLHF reward model의 pairwise preference(Bradley–Terry). 둘 다 "절대값 말고 어느 쪽이 더 큰가"를 배워서 scale 문제를 피해. 단 Bradley–Terry는 logistic loss고, 여기는 margin이 있는 hinge야.</li>
+      <li>VAAL discriminator ↔ GAIL의 discriminator(expert vs policy)와 같은 "출신 맞히기" 구조. 쓰임은 novelty · coverage 탐험(RND, count-based)에 더 가까워: "덜 본 곳"에 점수를 줘.</li>
+      <li>MAL의 min<sub>F</sub> max<sub>C</sub> ↔ GAN · robust RL의 min-max. 단 MAL은 두 player가 같은 entropy 한 값을 두고 반대로 움직이고, D는 그 minimax 식 밖에서 따로 학습돼.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>MC Dropout = sample <b>dropout masks</b>, Approximate Bayesian inference, Simple and efficient ↔ BBB = sample <b>network weights</b>, Explicit Bayesian neural network, More principled but <b>computationally expensive</b> (p.9).</li>
+    <li><span class="math">σ = log(1 + exp(ρ))</span>는 "<b>To ensure non-negativity</b>" (p.7). <span class="math">θ = (μ, ρ)</span>(p.7)와 <span class="math">θ = (μ, σ)</span>(p.5)는 같은 분포의 다른 표기야.</li>
+    <li>BBB 목표의 첫 KL은 q와 <b>true posterior</b> <span class="math">p(w|𝒟)</span> 사이, 풀어 쓴 KL은 q와 <b>prior</b> <span class="math">p(w)</span> 사이 (p.6). prior ↔ posterior, prior ↔ likelihood 정의 바꾸기 조심.</li>
+    <li>BBB inference: multiple weight sets → multiple stochastic forward passes → <b>epistemic</b> uncertainty from prediction variability (p.8).</li>
+    <li>Loss Prediction은 unlabeled sample의 <b>training loss</b>를 예측하고, <b>highest</b> predicted loss를 query해 (p.10). module 입력은 <b>intermediate features from the backbone</b>, 출력은 predicted training loss, "lightweight" (p.11).</li>
+    <li>MSE regression은 "The absolute training loss changes during optimization"이라 <b>unstable</b> → pair <b>ranking</b>: "Predict which sample is harder, <b>not the exact loss value</b>" (p.12–13). ε은 margin이야 (p.7의 noise ε과 다름).</li>
+    <li>Loss Prediction 비교 대상 = random · <b>entropy-based</b> · <b>core-set</b> (p.15). VAAL 비교 대상 = <b>MC Dropout, DBAL</b> (p.21).</li>
+    <li>VAAL: "Learn the <b>data distribution</b> instead of the task uncertainty", <b>β-VAE</b>, "<b>least represented</b>", D가 <b>unlabeled</b>로 분류한 sample을 query (p.16, 19). "Does not rely on prediction confidence or calibrated probabilities" (p.22).</li>
+    <li>VAAL hedge: "<b>can be</b> more effective … <b>especially in the early stages</b>" (p.22), "Particularly effective when the labeling budget is small" (p.21). "always"로 바꾸면 틀려.</li>
+    <li>MAL: "<b>Extend VAAL</b> by combining representativeness and uncertainty" (p.23). <b>F minimizes</b> entropy, <b>C maximizes</b> entropy (p.29). <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇</span>, <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇</span> (p.28). Step 1은 labeled에 CE로 F와 C를 학습해.</li>
+    <li>MAL 부품 역할: C = uncertainty(entropy), D = representativeness (p.25–26). 고르기: D 점수 <b>closer to 0</b>(unfamiliar) + <b>higher entropy</b> (p.30). p.30은 D 쪽을 "diversity"라고 불러.</li>
+    <li>𝓛<sub>CE</sub>의 T는 <b>temperature</b>야. MC Dropout의 forward 횟수 T와 헷갈리지 마 (p.28).</li>
+    <li>MAL: "consistently achieves the best accuracy across all labeling budgets", "Largest improvements … <b>low-label regime (5–10%)</b>" (p.31).</li>
+    <li>Design Principles: Uncertainty = least confident, Representativeness = best cover the unlabeled distribution, Learning Impact = improve the model the most. "combines multiple acquisition criteria rather than relying on a single heuristic" (p.32).</li>
+  </ul></div>
+  <div class="note next"><span class="tag">다음으로</span><p>p.33은 "Next Week.. Masked AutoEncoder (MAE)"로 끝나. 다음 강의는 W14 MAE(12/3)이고, 기말은 W15(12/10)야. active learning은 "어느 sample에 사람 label을 살까"였는데, MAE는 label 없이 입력 일부를 가리고 복원하는 self-supervised 쪽으로 돌아갈 거야. VAAL의 β-VAE처럼 "인코딩했다가 복원하는" 구조가 다시 나올 수 있어. 내용은 그 강의에서 확인해.</p></div>
+  <!--enw:l11-->
+  <div class="enw" id="enw-l11">
+    <p class="quiz-h">영어로 써 보기: pipeline · 답안 템플릿 · 설명 연습</p>
+    <p>중간고사 20문제 중 15개가 <b>영어로 쓰는</b> 문제였고, 교수님이 본 건 "이 방법은 무엇을 위해 이렇게 생겼나"였어 (<code>exam/midterm_recall.md</code> 4장). L11 방법 넷의 순서를 영어로 정리하고, 답안 틀 세 개와 직접 써 볼 질문 여섯 개를 뒀어. 질문은 먼저 써 보고 열어.</p>
+    <p>L10처럼 각 pipeline 밑 회색 줄에 <b>점수를 내는 쪽 / label을 다는 쪽 / 다시 학습되는 쪽</b>을 적었어.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">Bayes by Backprop</span><span class="m-src">p.6–8</span>
+      <ol class="en">
+        <li>Sample ε ~ 𝒩(0, I) and compute w = μ + log(1 + exp(ρ)) ∘ ε.</li>
+        <li>Compute f(w, θ) = log q(w|θ) − log p(w)p(𝒟|w), a Monte Carlo estimate of the KL objective.</li>
+        <li>Calculate the gradient of f with respect to μ and ρ and update θ = (μ, ρ).</li>
+        <li>At inference, sample multiple weight sets and perform multiple stochastic forward passes.</li>
+        <li>Measure epistemic uncertainty from the prediction variability and query the most uncertain samples.</li>
+      </ol>
+      <span class="who"><b>Score:</b> prediction variability over sampled weights · <b>Labels:</b> human annotator · <b>Retrained:</b> the Bayesian network (μ, ρ)</span>
+    </div>
+    <p>1–3번은 p.7 process, 4–5번 앞부분은 p.8 Inference 원문이야. "query the most uncertain samples"는 L10 workflow를 붙인 해석이야.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">Learning Loss (loss prediction)</span><span class="m-src">p.10–14</span>
+      <ol class="en">
+        <li>Attach a lightweight loss prediction module that takes intermediate features from the backbone.</li>
+        <li>On labeled pairs, train it with a ranking loss that predicts which sample has the larger loss.</li>
+        <li>Predict the loss of every sample in the unlabeled pool.</li>
+        <li>Human oracles annotate the top-K samples with the highest predicted loss.</li>
+        <li>Add them to the labeled training set and retrain.</li>
+      </ol>
+      <span class="who"><b>Score:</b> the loss prediction module · <b>Labels:</b> human oracles · <b>Retrained:</b> the target model and the module</span>
+    </div>
+
+    <div class="enw-p">
+      <span class="enw-n">VAAL</span><span class="m-src">p.17–20</span>
+      <ol class="en">
+        <li>Encode both labeled and unlabeled data with a β-VAE into a shared latent space.</li>
+        <li>Train a discriminator to predict whether a latent feature comes from the labeled set or the unlabeled pool, while the VAE tries to fool it.</li>
+        <li>Select the samples the discriminator classifies as unlabeled, because they are poorly represented.</li>
+        <li>Add the newly labeled samples and retrain the task learner.</li>
+      </ol>
+      <span class="who"><b>Score:</b> the discriminator on the β-VAE latent · <b>Labels:</b> oracle · <b>Retrained:</b> the task learner (and VAE · D)</span>
+    </div>
+    <p>2번의 "while the VAE tries to fool it"은 p.17 <span class="math">𝓛<sup>adv</sup><sub>VAE</sub></span> 식에서 읽은 해석이야 (식 해석).</p>
+
+    <div class="enw-p">
+      <span class="enw-n">MAL</span><span class="m-src">p.24–30</span>
+      <ol class="en">
+        <li>Train the feature encoder F and the classifier C on labeled samples with cross-entropy.</li>
+        <li>On unlabeled samples, C maximizes the prediction entropy while F minimizes it (min<sub>F</sub> max<sub>C</sub>).</li>
+        <li>Train the discriminator D to distinguish labeled from unlabeled features.</li>
+        <li>Query samples with high entropy from C and a D score close to 0.</li>
+        <li>Add the labeled samples and repeat.</li>
+      </ol>
+      <span class="who"><b>Score:</b> C (entropy) + D (representativeness) · <b>Labels:</b> oracle · <b>Retrained:</b> F, C and D</span>
+    </div>
+    <p>MAL 3번(D의 학습)은 p.26 그림의 L<sub>BCE</sub>에서 온 거야. minimax 식(p.28)엔 D가 없어.</p>
+
+    <p class="quiz-h">답안 틀 세 개 (L11 예)</p>
+    <div class="enw-t">
+      <p><span class="tpl">T/F True: "True. [Method] [does X] because [mechanism]."</span><span class="en">True. The loss prediction module is trained by comparing sample pairs because the absolute training loss changes during optimization, so a ranking objective that predicts which sample is harder is more stable than regressing the exact loss value with MSE (p.12–13).</span></p>
+      <p><span class="tpl">T/F False: "False. [Method] does not [X]; instead, it [Y]." + Corrected</span>(가정한 틀린 문장: "In MAL, the feature encoder maximizes the entropy on unlabeled data.") <span class="en">False. In MAL, the feature encoder does not maximize the entropy; instead, it minimizes it to learn compact and discriminative features, while the classifier maximizes it to reveal informative regions (p.29). Corrected: In MAL, the classifier maximizes and the feature encoder minimizes the entropy on unlabeled data.</span></p>
+      <p><span class="tpl">Code: "This code implements [step] of [method]. It [step 1], then [step 2]. The blank is [token], which [role]."</span><span class="en">This code implements the weight sampling step of Bayes by Backprop. It samples ε from a standard normal distribution, then computes w = μ + softplus(ρ) · ε, so the gradient can flow to μ and ρ. The blank is <code>softplus</code>, which keeps the standard deviation non-negative.</span> (해석: 슬라이드엔 코드가 없어. 실제 시험 형식(짧은 코드 조각 + 빈칸 1개)을 연습하려고 가정한 PyTorch 조각이야. 예: <code>w = mu + F.softplus(rho) * torch.randn_like(mu)</code>.)</p>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-h">직접 써 볼 질문 6개: 영어 2–3문장</p>
+      <details class="q"><summary><span class="typ">설명</span><span class="qs en">What is the reparameterization trick for in Bayes by Backprop?</span></summary><p class="ans"><span class="en">It lets us sample weights during optimization while still backpropagating to the distribution parameters. We sample ε ~ 𝒩(0, I) and set w = μ + log(1 + exp(ρ)) ∘ ε, so w is a deterministic function of μ and ρ and the gradient of f(w, θ) can be computed with respect to μ and ρ.</span> 근거 p.6–7. softplus가 "To ensure non-negativity"라는 것까지 쓰면 더 좋아.</p></details>
+      <details class="q"><summary><span class="typ">설명</span><span class="qs en">Why is Bayes by Backprop called more principled than MC Dropout, and what is the cost?</span></summary><p class="ans"><span class="en">Bayes by Backprop explicitly models uncertainty in the network parameters by learning a distribution over the weights and sampling the weights themselves, so it is an explicit Bayesian neural network. MC Dropout only samples dropout masks, which is an approximate Bayesian inference. The cost is that Bayes by Backprop is computationally expensive, while MC Dropout is simple and efficient.</span> 근거 p.9 표 세 줄.</p></details>
+      <details class="q"><summary><span class="typ">설명</span><span class="qs en">What is the loss prediction module for, and why is it trained with a ranking loss?</span></summary><p class="ans"><span class="en">It predicts the training loss of an unlabeled sample from intermediate backbone features, so samples that are likely difficult for the current model can be queried without knowing their labels. It is trained to predict which of two samples has the larger loss, because the absolute loss changes during optimization and MSE regression is unstable, while ranking is independent of the scale changes.</span> 근거 p.10–13.</p></details>
+      <details class="q"><summary><span class="typ">설명</span><span class="qs en">What question does VAAL ask instead of "Which sample is most uncertain?", and how does it answer it?</span></summary><p class="ans"><span class="en">VAAL asks "Which sample is least represented by the current labeled set?" It learns a shared latent space with a β-VAE and trains a discriminator to distinguish labeled from unlabeled latent features, then queries the samples that the discriminator classifies as unlabeled, since they are poorly represented.</span> 근거 p.16–19.</p></details>
+      <details class="q"><summary><span class="typ">설명</span><span class="qs en">Explain the roles of the feature encoder and the classifier in MAL's minimax training.</span></summary><p class="ans"><span class="en">On unlabeled samples, the classifier C maximizes the prediction entropy to produce uncertain predictions and reveal informative regions, while the feature encoder F minimizes the same entropy to learn compact and discriminative features that pull similar samples together. This is the minimax game θ<sub>F</sub>, θ<sub>C</sub> = min<sub>F</sub> max<sub>C</sub> 𝓛<sub>Ent</sub>, with gradient descent for F and gradient ascent for C.</span> 근거 p.28–29. Step 1(labeled CE)을 앞에 한 문장 붙이면 완성이야.</p></details>
+      <details class="q"><summary><span class="typ">설명</span><span class="qs en">State the three design principles on p.32 and explain why modern active learning combines them.</span></summary><p class="ans"><span class="en">Uncertainty asks which samples the model is least confident about, representativeness asks which samples best cover the unlabeled distribution, and learning impact asks which samples will improve the model the most. Each single criterion misses part of what makes a sample useful, so modern active learning combines multiple acquisition criteria rather than relying on a single heuristic, as MAL does with uncertainty and representativeness.</span> 원칙과 takeaway는 p.32 원문이고, "Each single criterion misses part…"와 MAL 예는 p.31 결론을 붙인 해석이야.</p></details>
+    </div>
+  </div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <details class="q"><summary><span class="typ">T/F</span><span class="qs en">VAAL selects the unlabeled samples on which the task model is most uncertain, so it relies on calibrated prediction probabilities.</span></summary><p class="ans"><b>False.</b> <span class="en">Why: VAAL learns the data distribution instead of the task uncertainty. A β-VAE and a discriminator are used to find samples that are least represented by the labeled set, and VAAL does not rely on prediction confidence or calibrated probabilities. Corrected: VAAL selects the unlabeled samples that the discriminator classifies as unlabeled, i.e., the least represented ones, without relying on calibrated probabilities.</span> 근거 p.16, 19, 22.</p></details>
+    <details class="q"><summary><span class="typ">MCQ</span><span class="qs en">Why is the loss prediction module trained with a pairwise ranking loss instead of MSE?<br>(A) Because the ground-truth loss of labeled samples cannot be computed.<br>(B) Because the absolute training loss changes during optimization, so MSE regression is unstable, while ranking is independent of the loss scale.<br>(C) Because ranking requires fewer labeled samples than regression.<br>(D) Because the module must output class probabilities.</span></summary><p class="ans"><b>(B)</b> <span class="en">The absolute training loss changes during optimization, so direct regression with MSE is unstable. A good objective should be independent of the scale changes of the target loss, so the module learns to predict which sample of a pair has the larger loss.</span> (A)는 틀려: labeled sample의 진짜 loss는 계산할 수 있어서 pair의 순서를 만들 수 있어. 근거 p.12–13.</p></details>
+    <details class="q"><summary><span class="typ">빈칸</span><span class="qs en">Fill in the blank and explain the process: <code>w = mu + F.______(rho) * torch.randn_like(mu)</code> is computed at every training step of a Bayesian neural network.</span></summary><p class="ans"><b>softplus</b> (accept: <code>log(1 + exp(rho))</code>, <code>torch.log1p(torch.exp(rho))</code>). <span class="en">This is the reparameterization trick of Bayes by Backprop. A standard normal noise ε is sampled and the weight is computed as w = μ + log(1 + exp(ρ)) ∘ ε, where the softplus ensures that the standard deviation is non-negative. Because w is a deterministic function of μ and ρ, the gradient of the objective can be backpropagated to update θ = (μ, ρ).</span> 근거 p.7 (코드는 가정한 조각, 식은 p.7).</p></details>
+  </div>
+  <label class="done"><input type="checkbox" id="done-l11" data-done="l11">다 봤음</label>
+</section>
+
 <!-- ============ 공통 패턴 ============ -->
 <section id="patterns">
-  <h2>공통 패턴: L08–L10에 계속 나오는 부품</h2>
+  <h2>공통 패턴: L08–L11에 계속 나오는 부품</h2>
   <p>방법은 많지만 질문은 두 개야. 이 표 두 개가 잡히면 "이건 어느 방법?" 문제가 거의 풀려. 강의가 늘면 표에 행이 늘어나.</p>
 
   <h3>왜 같은 부품이 계속 나오나</h3>
@@ -2720,13 +3547,43 @@ details.enx .who{display:block;margin-top:.3rem;font:500 .76rem/1.5 var(--f-mono
   <p>정리: "Accuracy: Naïve Ensemble &gt; Efficient Approximations", "Efficiency: Efficient Approximations &gt; Naïve Ensemble" (p.35).</p>
   <div class="note trap"><span class="tag">시험 함정</span><p>점수는 대개 "클수록 먼저 고른다"인데 <b>Margin만 반대</b>야. margin이 <b>작을수록</b> 불확실해서 먼저 골라 (p.12). 또 Consensus Entropy와 BALD의 첫 항은 같은 모양(평균 예측의 entropy)이라서 그것만으론 aleatoric과 epistemic을 구별 못 해. BALD는 둘째 항(모델 각자의 entropy 평균)을 빼서 epistemic 몫만 남겨 (p.29–31). Entropy Sampling(p.13)은 <b>모델 하나</b>의 entropy라서 BALD 첫 항과 달라: Case 2처럼 각 모델이 확신하면 모델 하나의 entropy는 <b>낮고</b>, High인 건 T개를 평균한 예측의 entropy야 (p.31).</p></div>
   <div class="note easy"><span class="tag">쉽게 말하면</span><p>중간 범위는 "<b>label이 없을 때</b> target을 어디서 만드나", L08–L09는 "<b>label이 약할 때</b>"였어. L10은 "<b>label을 몇 개만 달 수 있을 때 어디에 다나</b>"야. 셋 다 annotation 비용을 줄이려는 같은 동기고, L10만 사람에게 다시 묻는 loop가 있어. 재밌는 대비: FixMatch 같은 pseudo label 방법은 모델이 <b>확신하는</b> sample을 골라 그 예측을 label로 쓰고, active learning은 모델이 <b>확신 못 하는</b> sample을 골라 사람에게 물어. 두 표는 슬라이드 수식과 불릿을 모아 정리한 거야.</p></div>
+
+  <h3 id="pat-l11">L11: 고르는 점수를 무엇으로 정하나 (uncertainty · 학습 · 분포)</h3>
+  <p>L10 p.23의 질문 "Can we learn the acquisition function directly using deep neural networks?"에 L11이 답하는 방식이 셋으로 갈려: uncertainty를 더 제대로 재기, 점수 자체를 학습하기, uncertainty 대신 분포를 보기. 마지막 Design Principles(p.32)의 세 기준으로 같이 묶으면 이래.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>기준 (p.32, 정리)</th><th>점수를 만드는 쪽</th><th>쓰는 정보</th><th>고르는 sample</th><th>학습되는 부품</th></tr></thead>
+      <tbody>
+        <tr><td>MC Dropout + BALD <span class="m-src">L10 p.27–29</span></td><td>Uncertainty</td><td>dropout mask를 바꾼 T번 forward</td><td>예측 분포 T개</td><td>BALD가 큰 것</td><td>task model (dropout 켠 채)</td></tr>
+        <tr><td>Bayes by Backprop <span class="m-src">p.4–9</span></td><td>Uncertainty (explicit)</td><td>학습한 weight 분포 <span class="math">q(w|θ)</span>에서 뽑은 weight set 여러 개</td><td>multiple stochastic forward passes의 prediction variability</td><td>prediction variability(epistemic)가 큰 것 (p.8은 측정만 말함, 고르는 규칙은 DBAL처럼 큰 쪽이라는 추정)</td><td>weight마다 μ, ρ</td></tr>
+        <tr><td>Learning Loss <span class="m-src">p.10–15</span></td><td>Learning Impact 쪽 ("Hard samples are expected to provide larger model improvements")</td><td>loss prediction module</td><td>backbone의 intermediate features</td><td>predicted loss가 큰 top-K (p.14)</td><td>target model + module (ranking loss)</td></tr>
+        <tr><td>VAAL <span class="m-src">p.16–22</span></td><td>Representativeness</td><td>discriminator D</td><td>β-VAE latent z (task model의 예측 확률은 안 씀, p.22)</td><td>D가 <b>unlabeled</b>로 판정한 것 (p.19)</td><td>β-VAE + D (adversarial). task learner는 ④에서 다시 학습</td></tr>
+        <tr><td>MAL <span class="m-src">p.23–31</span></td><td>Uncertainty + Representativeness</td><td>C의 entropy + D의 score</td><td>shared latent F(x)</td><td><b>high entropy</b> + D score <b>closer to 0</b> (p.30)</td><td>F(min entropy) · C(max entropy) · D</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>L11: 누가 누구와 싸우나 (adversarial · minimax)</h3>
+  <p>L11 뒤쪽 두 방법은 network 둘이 반대 목표로 학습해. L08의 Concrete DropBlock도 같은 모양이라 같이 보면 헷갈리지 않아.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>줄이는 쪽 (min)</th><th>키우는 쪽 (max) / 구별하는 쪽</th><th>싸우는 대상</th><th>결과로 얻는 것</th></tr></thead>
+      <tbody>
+        <tr><td>Concrete DropBlock <span class="m-src">L08 p.38 (w · θ 역할은 논문 기준)</span></td><td>detector w: loss를 줄임</td><td>DropBlock θ: loss를 키움</td><td>detection loss</td><td>가장 relevant한 부위를 지워도 맞히는 detector</td></tr>
+        <tr><td>VAAL <span class="m-src">p.17–18</span></td><td>β-VAE: <span class="math">L<sup>adv</sup><sub>VAE</sub></span>로 D가 둘 다 "labeled"라고 하게 속임</td><td>D: labeled(1) ↔ unlabeled(0) 구별 (<span class="math">L<sub>D</sub></span>)</td><td>latent z가 어느 집합에서 왔나</td><td>그래도 unlabeled로 잡히는 sample = least represented</td></tr>
+        <tr><td>MAL <span class="m-src">p.28–29</span></td><td>F: <b>minimize</b> entropy (<span class="math">θ<sub>F</sub> − α<sub>1</sub>∇</span>)</td><td>C: <b>maximize</b> entropy (<span class="math">θ<sub>C</sub> + α<sub>2</sub>∇</span>)</td><td>unlabeled 예측의 entropy <span class="math">L<sub>Ent</sub></span></td><td>compact feature + informative region을 드러내는 entropy 점수</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><p>MAL에서 <b>F가 minimize, C가 maximize</b>야 (p.29). update 식에선 C 쪽만 부호가 +야 (p.28). D score는 <b>0에 가까울수록</b> 골라 (p.30), VAAL도 D가 <b>unlabeled</b>로 분류한 sample을 골라 (p.19). VAAL은 prediction confidence나 calibrated probabilities에 <b>기대지 않아</b> (p.22). Loss Prediction은 loss 값을 MSE로 회귀하지 않고 <b>pair ranking</b>으로 배워 (p.12–13). MC Dropout은 dropout <b>mask</b>를, BBB는 network <b>weight</b>를 뽑고, BBB가 더 principled하지만 더 비싸 (p.9).</p></div>
+  <div class="note easy"><span class="tag">쉽게 말하면</span><p>L10의 점수는 전부 사람이 정한 식(LC · Margin · Entropy · BALD)이었어. L11은 그 점수를 network가 <b>배우게</b> 해: loss를 예측하는 module, labeled/unlabeled를 가르는 discriminator. 그리고 "모델이 헷갈리나"만 보던 데서 "labeled set이 이 근처를 덮었나"까지 봐. 결론은 기준 하나로는 모자라고 <b>여러 기준을 섞는다</b>야 (p.32). 표 두 개는 슬라이드 내용을 모아 정리한 거고, 기준 열의 매핑은 슬라이드에 없는 정리야.</p></div>
 </section>
 
 <!-- ============ Pseudo code ============ -->
 <section id="code">
-  <h2>Pseudo code 11개: 핵심 줄만</h2>
-  <p>L08 슬라이드 41장, L09 슬라이드 96장, L10 슬라이드 36장 모두 Algorithm 박스나 코드 박스가 <b>0개</b>야. 그래도 넘어가면 안 돼. 중간고사 코드 문제 4개 중 3개(Rotation, FixMatch, Mean Teacher)가 슬라이드에 코드가 없는 방법이었어. 그래서 슬라이드의 pipeline 문장을 짧은 코드로 옮긴 카드를 만들었어.</p>
-  <p>여기엔 계열 대표 <b>1순위만</b> 있어 (L08 3개 + L09 4개 + L10 4개). 슬라이드 코드가 아니라 <b>설명용으로 쓰고 dummy tensor로 돌려 본 코드</b>야. 전체 카드와 빈칸 · 모범 설명은 repo의 <code>exam/pseudocode_final.md</code>(L08 WS-1–WS-8, L09 WS-9–WS-19, L10 AL-1–AL-6)에 있어. 색이 들어간 줄이 core idea가 박힌 줄이야.</p>
+  <h2>Pseudo code 15개: 핵심 줄만</h2>
+  <p>L08 슬라이드 41장, L09 슬라이드 96장, L10 슬라이드 36장, L11 슬라이드 33장 모두 Algorithm 박스나 코드 박스가 <b>0개</b>야. 그래도 넘어가면 안 돼. 중간고사 코드 문제 4개 중 3개(Rotation, FixMatch, Mean Teacher)가 슬라이드에 코드가 없는 방법이었어. 그래서 슬라이드의 pipeline 문장을 짧은 코드로 옮긴 카드를 만들었어.</p>
+  <p>여기엔 계열 대표 <b>1순위만</b> 있어 (L08 3개 + L09 4개 + L10 4개 + L11 4개). 슬라이드 코드가 아니라 <b>설명용으로 쓰고 dummy tensor로 돌려 본 코드</b>야 (L11은 torch 대신 numpy 미러로만 검증). 전체 카드와 빈칸 · 모범 설명은 repo의 <code>exam/pseudocode_final.md</code>(L08 WS-1–WS-8, L09 WS-9–WS-19, L10 AL-1–AL-6, L11 AL-7–AL-13)에 있어. 색이 들어간 줄이 core idea가 박힌 줄이야.</p>
 
   <h3>먼저: 코드 읽는 법</h3>
   <dl class="gloss">
@@ -3019,6 +3876,104 @@ pick = bald.topk(b).indices                              # highest epistemic unc
     <li><b>Multi-head / Split-head</b> (AL-6): feature extractor는 <b>한 번</b>만 돌리고 head 여러 개를 member로 써. <code>feat = backbone(x_u)</code> → <code>P = torch.stack([h(feat).softmax(dim=1) for h in heads])</code>. "Share one feature extractor" (p.34).</li>
     <li>p.35: 정확도는 naive ensemble이 낫고, 효율은 근사 방법들이 나아. MC Dropout은 "one of the best trade-offs"야.</li>
   </ul>
+<!--code-l11-->
+  <h3>L11 parameter space · loss 예측 가족: 점수를 더 제대로 재거나 학습하기</h3>
+  <p>두 카드는 L10의 "정해진 식으로 점수 계산"에서 한 걸음 더 가. BBB는 uncertainty를 <b>weight 분포</b>에서 직접 재고 (MC Dropout은 dropout mask를 뽑았어, p.9), Loss Prediction은 고르는 점수(예측 loss) 자체를 <b>작은 network로 학습</b>해. L11 카드는 이 PC 정책상 torch가 안 떠서 <b>numpy 미러 + finite difference로만</b> 검증했어 (torch 문법 자체는 미실행).</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Bayes by Backprop: reparameterization + f(w, θ)</span><span class="m-src">AL-7 · p.5–7</span></div>
+    <pre><code>eps = torch.randn_like(mu)                                # 1. sample ε ~ N(0, I) (p.7)
+<span class="hl">sigma = torch.log(1 + torch.exp(rho))</span>                  # σ = log(1 + exp(ρ)): "To ensure non-negativity" (p.7)
+<span class="hl">w = mu + sigma * eps</span>                                      # 2. w = μ + log(1 + exp(ρ)) ∘ ε (p.7)
+log_q = Normal(mu, sigma).log_prob(w).sum()               # log q(w|θ), 3. θ = (μ, ρ) (p.7)
+log_prior = Normal(0., 1.).log_prob(w).sum()              # log p(w): prior (p.6)  # slide 밖: N(0,1) prior 모양
+log_lik = -F.cross_entropy(x @ w, y, reduction='sum')     # log p(D|w): likelihood (p.6)
+<span class="hl">f = log_q - (log_prior + log_lik)</span>                         # 4. f(w, θ) = log q(w|θ) − log p(w)p(D|w) (p.7)
+opt.zero_grad(); f.backward(); opt.step()                 # 5. gradient of f w.r.t. μ and ρ, then update θ (p.7)</code></pre>
+    <div class="m-body">
+      <p><span class="k">한 줄</span>weight를 숫자 하나 대신 분포 <span class="math">q(w|θ)</span>로 두고, noise ε로 weight를 뽑아서 <span class="math">f(w, θ)</span>를 줄이는 쪽으로 <span class="math">θ = (μ, ρ)</span>를 update해.</p>
+      <p><span class="k">입력 → 출력</span>배우는 변수 <code>mu</code>·<code>rho</code>(weight마다 하나씩)와 labeled batch <code>x</code>, <code>y</code>를 받아서 한 step 학습해. 출력은 update된 <span class="math">(μ, ρ)</span>야.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>torch.log(1 + torch.exp(rho))</code>: σ = softplus(ρ). "To ensure non-negativity" (p.7). 양수로 만드는 대상은 weight가 아니라 <b>σ</b>야.</li>
+        <li><code>w = mu + sigma * eps</code>: reparameterization trick. 무작위성은 ε에만 있어서 <code>f.backward()</code>가 μ와 ρ까지 gradient를 보내 (p.7 step 2, 5).</li>
+        <li><code>f = log_q - (log_prior + log_lik)</code>: <span class="math">f(w, θ) = log q(w|θ) − log p(w)p(D|w)</span> (p.7 step 4). p.6의 <span class="math">KL[q(w|θ) ‖ p(w|D)]</span>를 sample 하나로 추정한 값이야 (상수 log p(D)만큼 차이).</li>
+      </ol>
+      <p><span class="k">core idea</span>"Learn a distribution over network weights, instead of a single deterministic weight" (p.5). 학습 target은 data의 label(likelihood 항)과 prior가 같이 정해. KL[q ‖ prior]는 q가 prior에서 너무 멀어지지 않게 잡고, likelihood 항은 data를 잘 설명하게 해. update되는 건 weight 값이 아니라 분포의 parameter <span class="math">(μ, ρ)</span>야.</p>
+      <p><span class="k">알아보는 법</span><code>randn_like</code> + <code>log(1 + exp(...))</code> + <code>mu + sigma * eps</code> 세 줄이 같이 나오면 BBB 학습이야. loss에 <code>log_prior</code>가 따로 있는 것도 표시야.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Loss Prediction: pair ranking loss</span><span class="m-src">AL-9 · p.11–13</span></div>
+    <pre><code>l = F.cross_entropy(model(x), y, reduction='none').detach()   # true target loss l(x) per sample  # slide 밖: detach
+<span class="hl">l_hat = loss_net(feats).squeeze(1)</span>                             # predicted loss l̂(x) from intermediate features (p.11)
+li, lj = l[0::2], l[1::2]; hi, hj = l_hat[0::2], l_hat[1::2]   # pairs (x_i, x_j)  # slide 밖: batch를 둘씩 묶기
+<span class="hl">sign = torch.where(li &gt; lj, 1.0, -1.0)</span>                         # 1(l_i, l_j) = +1 if l_i &gt; l_j, −1 otherwise (p.13)
+<span class="hl">L_loss = torch.clamp(-sign * (hi - hj) + eps, min=0).mean()</span> # max(0, −1(l_i, l_j)·(l̂_i − l̂_j) + ε) (p.13)</code></pre>
+    <div class="m-body">
+      <p><span class="k">한 줄</span>sample 두 개씩 묶어서 "어느 쪽 loss가 더 큰가"만 맞히게 loss prediction module을 학습해. 정확한 loss 값은 안 맞혀.</p>
+      <p><span class="k">입력 → 출력</span>labeled batch <code>x</code>, <code>y</code>와 backbone의 중간 feature <code>feats</code>를 받아서 ranking loss 하나를 돌려줘. 이 loss로 <code>loss_net</code>이 학습돼.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>loss_net(feats)</code>: 입력은 image가 아니라 "intermediate features from the backbone"이야 (p.11).</li>
+        <li><code>torch.where(li &gt; lj, 1.0, -1.0)</code>: <span class="math">𝟙(l<sub>i</sub>, l<sub>j</sub>)</span> = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, −1 otherwise (p.13). 진짜 loss는 <b>부호(순서)</b>만 정해.</li>
+        <li><code>torch.clamp(-sign * (hi - hj) + eps, min=0)</code>: <span class="math">max(0, −𝟙·(l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span> (p.13). 순서가 맞고 차이가 margin ε 이상이면 0이야.</li>
+      </ol>
+      <p><span class="k">core idea</span>"The absolute training loss changes during optimization. Direct regression with MSE is unstable" (p.12). 그래서 "Predict which sample is harder, not the exact loss value" (p.13). target은 모델 자신의 진짜 loss(labeled라 계산 가능)에서 오고, gradient를 받는 건 <code>loss_net</code>이야. 고를 땐 unlabeled에 대해 예측 loss가 큰 top-K를 사람에게 물어 (p.14).</p>
+      <p><span class="k">알아보는 법</span><code>[0::2]</code>·<code>[1::2]</code>로 pair를 만들고, <code>where(… , 1.0, -1.0)</code> 부호와 <code>clamp(…, min=0)</code> hinge가 같이 나와. MSE(<code>(l - l_hat)**2</code>)가 아니야.</p>
+    </div>
+  </div>
+  <h3>L11 adversarial 가족: labeled set이 덜 덮는 곳</h3>
+  <p>두 카드 모두 latent feature 위에 <b>discriminator D</b>(labeled 1 / unlabeled 0)를 둬. VAAL은 D로 representativeness만 보고 (p.16), MAL은 여기에 C의 entropy(uncertainty)를 더해 (p.23). 둘 다 D 점수가 <b>낮은</b> 쪽을 골라 (p.19, p.30).</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">VAAL: discriminator로 labeled vs unlabeled</span><span class="m-src">AL-11 · p.16–19</span></div>
+    <pre><code>z_l, z_u = enc(x_l), enc(x_u)                                  # β-VAE encoder q_φ(z|x): one shared latent space (p.17)
+d_l, d_u = D(z_l.detach()), D(z_u.detach())                    # D(z) = probability that z comes from the labeled set (p.18)
+<span class="hl">L_D = bce(d_l, torch.ones_like(d_l)) + bce(d_u, torch.zeros_like(d_u))</span>   # −E[log D(z^l)] − E[log(1 − D(z^u))] (p.18)
+<span class="hl">L_adv = bce(D(z_l), torch.ones_like(d_l)) + bce(D(z_u), torch.ones_like(d_u))</span>  # VAE fools D: −E[log D(z^l)] − E[log D(z^u)] (p.17)
+with torch.no_grad(): score = D(enc(x_pool)).squeeze(1)        # selection time; D returns [n, 1] probabilities
+<span class="hl">pick = score.topk(b, largest=False).indices</span>                    # lowest "labeled" probability = least represented (p.19)</code></pre>
+    <div class="m-body">
+      <p><span class="k">한 줄</span>β-VAE latent에서 D가 labeled(1)와 unlabeled(0)를 가르게 학습하고, D가 "unlabeled 같다"고 보는(점수가 낮은) sample을 골라.</p>
+      <p><span class="k">입력 → 출력</span>labeled <code>x_l</code>, unlabeled <code>x_u</code>, pool <code>x_pool</code>을 받아서 D의 loss, VAE의 adversarial loss, 고른 index <code>pick</code>(b개)을 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>bce(d_u, torch.zeros_like(d_u))</code>: unlabeled 정답 = 0. 식으로 <span class="math">L<sub>D</sub> = −E[log D(z<sup>l</sup>)] − E[log(1 − D(z<sup>u</sup>))]</span> (p.18). <code>detach</code>라서 이 loss는 D만 학습시켜.</li>
+        <li><code>L_adv</code>: 둘 다 정답을 1로 둬. <span class="math">L<sup>adv</sup><sub>VAE</sub> = −E[log D(z<sup>l</sup>)] − E[log D(z<sup>u</sup>)]</span> (p.17). VAE가 D를 속이려는 쪽이야 (식 해석).</li>
+        <li><code>score.topk(b, largest=False)</code>: "Samples classified as unlabeled are poorly represented. Query these samples" (p.19). 작은 점수부터 골라.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Instead of asking 'Which sample is most uncertain?' VAAL asks 'Which sample is least represented by the current labeled set?'" (p.16). target은 class label이 아니라 <b>labeled/unlabeled 소속</b>에서 와. 그래서 "Does not rely on prediction confidence or calibrated probabilities" (p.22). D와 VAE가 번갈아 update되고, task learner는 고른 sample에 label이 달린 뒤 다시 학습돼 (p.20).</p>
+      <p><span class="k">알아보는 법</span><code>ones_like</code>/<code>zeros_like</code> BCE가 두 줄(D용·VAE용)이고, 고를 때 <code>largest=False</code>야. entropy나 softmax 확률은 안 나와.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAL: entropy minimax (F min, C max)</span><span class="m-src">AL-12 · p.28–29</span></div>
+    <pre><code>f_l = F.normalize(Fenc(x_l), dim=1)                            # Step 1: normalized feature F(x^l)/||F(x^l)|| (p.28)
+L_ce = F.cross_entropy(C(f_l) / T, y_l)                        # L_CE with σ((1/T) Wᵀ F(x)/||F(x)||): F and C on labeled data (p.28)
+logp = (C(F.normalize(Fenc(u), dim=1)) / T).log_softmax(dim=1) # Step 2: log p(y = k | u) on unlabeled data (p.28)  # slide 밖: log_softmax = 안정한 log
+<span class="hl">L_ent = -(logp.exp() * logp).sum(dim=1).mean()</span>                 # L_Ent = −Σ_k p log p (p.28)
+gF = torch.autograd.grad(L_ent, list(Fenc.parameters()), retain_graph=True); gC = torch.autograd.grad(L_ent, list(C.parameters()))
+with torch.no_grad():
+    <span class="hl">for w, g in zip(Fenc.parameters(), gF): w -= a1 * g</span>        # θ_F ← θ_F − α1 ∇L_Ent: F minimizes entropy (p.28–29)
+    <span class="hl">for w, g in zip(C.parameters(), gC): w += a2 * g</span>       # θ_C ← θ_C + α2 ∇L_Ent: C maximizes entropy (p.28–29)</code></pre>
+    <div class="m-body">
+      <p><span class="k">한 줄</span>labeled에선 F와 C가 CE로 같이 배우고, unlabeled에선 같은 entropy를 두고 F는 줄이고 C는 키워 싸워.</p>
+      <p><span class="k">입력 → 출력</span>labeled <code>x_l</code>, <code>y_l</code>, unlabeled <code>u</code>, encoder <code>Fenc</code>, classifier <code>C</code>, temperature <code>T</code>, step 크기 <code>a1</code>·<code>a2</code>를 받아서 F와 C의 parameter를 한 번씩 update해.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>L_ent = -(logp.exp() * logp).sum(dim=1).mean()</code>: <span class="math">L<sub>Ent</sub> = −Σ<sub>k</sub> p(y = k|u) log p(y = k|u)</span> (p.28).</li>
+        <li><code>w -= a1 * g</code> (F): <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>. F는 entropy를 <b>줄여</b>: "Learn compact and discriminative feature representations" (p.29).</li>
+        <li><code>w += a2 * g</code> (C): <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span>. C는 entropy를 <b>키워</b>: "Produce uncertain predictions on unlabeled samples. Reveal informative regions" (p.29).</li>
+      </ol>
+      <p><span class="k">core idea</span><span class="math">θ<sub>F</sub><sup>*</sup>, θ<sub>C</sub><sup>*</sup> = min<sub>F</sub> max<sub>C</sub> L<sub>Ent</sub></span> (p.28). Step 1의 CE는 cosine 꼴 classifier <span class="math">σ((1/T) W<sup>⊤</sup>F(x)/‖F(x)‖)</span>를 써 (p.28). target은 Step 1에선 사람 label, Step 2에선 label 없이 entropy 자체야. 부호를 바꿔 쓰면(C도 <code>-=</code>) 둘이 같은 방향으로 가서 싸움이 없어져.</p>
+      <p><span class="k">알아보는 법</span>같은 <code>L_ent</code>의 gradient를 두 번(<code>gF</code>, <code>gC</code>) 받고, update 부호가 <code>-=</code>와 <code>+=</code>로 갈려. <code>F.normalize</code>와 <code>/ T</code>도 MAL 표시야.</p>
+    </div>
+  </div>
+  <p><span class="k">2순위</span>핵심 줄만 기억해. 전체 카드는 <code>exam/pseudocode_final.md</code>에 있어.</p>
+  <ul>
+    <li><b>BBB inference</b> (AL-8): pass마다 <b>새</b> ε로 weight를 뽑아 T번 예측하고 흔들림을 재. <code>mu + sigma * torch.randn_like(mu)</code> → <code>P.var(dim=0)</code>. "Sample multiple weight sets … Measure epistemic uncertainty from prediction variability" (p.8).</li>
+    <li><b>Learning Loss top-K</b> (AL-10): <code>l_hat = loss_net(feats)</code> → <code>unlabeled[l_hat.topk(K).indices]</code>. "Human oracles annotate top-K data points" (p.14). 고를 땐 <code>eval()</code> + <code>no_grad</code>.</li>
+    <li><b>MAL selection</b> (AL-13): D 점수가 0에 가까운 것(<code>topk(…, largest=False)</code>) + C의 entropy가 높은 것 (p.30). 두 점수를 합치는 방식(여기선 2b 후보 → entropy 상위 b)은 <b>슬라이드에 없는 가정</b>이야.</li>
+  </ul>
 </section>
 
 <!-- ============ Physical AI ============ -->
@@ -3071,16 +4026,36 @@ pick = bald.topk(b).indices                              # highest epistemic unc
       <p><span class="k">한 줄</span>큰 model을 통째로 여러 번 학습하기 어려우면, dropout을 켠 채 여러 번 forward하거나 head만 여러 개 둬서 불확실성을 싸게 잴 수 있어.</p>
       <p><span class="k">수업과 연결</span>VLA처럼 큰 model에선 backbone은 공유하고 action head만 여러 개 두는 쪽이 현실적인 선택지가 될 수 있어 (내 해석, p.34의 4번 그림과 같은 모양). 다만 p.35대로 efficient approximation은 naïve ensemble보다 uncertainty 품질이 낮을 수 있어.</p>
     </div></div>
+    <div class="m" id="bridge-l11"><div><span class="m-name">weight 분포 = posterior sampling</span><span class="m-src">L11 p.4–9</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>RL의 Thompson sampling · PSRL은 "가능한 모델들의 분포"에서 하나를 뽑아 그대로 행동해. BBB가 weight 분포에서 network를 뽑는 것과 같은 동작이야.</p>
+      <p><span class="k">수업과 연결</span>Bootstrapped DQN의 head 여러 개는 이 posterior를 싸게 흉내 낸 거라 L10의 ensemble · multi-head 쪽이야. p.9대로 BBB는 "More principled but computationally expensive"라서, VLA처럼 큰 model에선 dropout · head ensemble 같은 근사가 더 현실적인 선택일 수 있어 (내 해석).</p>
+    </div></div>
+    <div class="m"><div><span class="m-name">reparameterization = rsample · flow matching의 noise</span><span class="m-src">L11 p.7</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>SAC의 <code>rsample()</code>은 <span class="math">a = tanh(μ + σ·ε)</span>로 action을 만들어 Q의 gradient를 policy까지 보내. BBB의 <span class="math">w = μ + log(1 + exp ρ) ∘ ε</span>와 같은 trick이야.</p>
+      <p><span class="k">수업과 연결</span>flow matching · diffusion policy도 noise <span class="math">ε ~ N(0, I)</span>를 밖에서 뽑고, sampling할 때는 이 noise에서 시작해 network가 결정적으로 변환해. "무작위성은 입력 noise로, 학습은 결정적 경로로"라는 모양이 같아 (비유). std를 softplus나 <code>log_std</code>로 양수로 두는 건 SAC · BBB 쪽 이야기야.</p>
+    </div></div>
+    <div class="m"><div><span class="m-name">loss prediction = 어디서 실패할지 미리 알기</span><span class="m-src">L11 p.10–14</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>로봇 policy도 "이 상황에서 실패할 것 같나"를 미리 예측할 수 있으면, 그 상황의 시연만 골라 사람에게 받을 수 있어.</p>
+      <p><span class="k">수업과 연결</span>PER은 이미 계산한 TD error로 replay 우선순위를 정하고, Learning Loss는 label이 없어서 loss를 <b>예측</b>해. 실패 예측기를 policy feature 위에 작은 head로 붙이는 건 p.11의 "lightweight module on intermediate features"와 같은 모양이야.</p>
+    </div></div>
+    <div class="m"><div><span class="m-name">pairwise ranking = preference learning</span><span class="m-src">L11 p.12–13</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>RLHF와 preference-based reward learning은 사람에게 "A와 B 중 어느 쪽이 낫나"를 물어. 절대 점수는 사람마다 · 시점마다 흔들리지만 순서는 덜 흔들리니까.</p>
+      <p><span class="k">수업과 연결</span>Loss Prediction이 MSE 대신 ranking을 쓴 이유("The absolute training loss changes during optimization", p.12)와 같은 논리야. 고를 때 필요한 건 top-K, 즉 순서뿐이야.</p>
+    </div></div>
+    <div class="m"><div><span class="m-name">discriminator = coverage 감지기</span><span class="m-src">L11 p.16–20 · p.30</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>로봇 dataset도 비슷한 장면만 잔뜩 모이기 쉬워. "지금 모은 data와 다른 장면"을 찾아 거기서 시연을 더 받는 게 VAAL의 발상이야.</p>
+      <p><span class="k">수업과 연결</span>GAIL의 discriminator(expert vs policy), RND · count-based exploration(덜 가 본 state)과 같은 신호야. MAL처럼 uncertainty(policy가 헷갈림)와 coverage(처음 보는 장면)를 같이 보면 "헷갈리면서 새로운 상황"에서만 사람을 부를 수 있어 (내 해석).</p>
+    </div></div>
   </div>
 </section>
 
 <!-- ============ 마지막 체크 ============ -->
 <section id="last">
-  <h2>마지막 체크: 이 39줄은 영어로 바로 나와야 해</h2>
-  <p>시험 전날 이것만 다시 봐. 지금은 L08–L10 몫이고, 강의가 늘면 줄이 늘어나. 읽는 법은 이래.</p>
+  <h2>마지막 체크: 이 54줄은 영어로 바로 나와야 해</h2>
+  <p>시험 전날 이것만 다시 봐. 지금은 L08–L11 몫이고, 강의가 늘면 줄이 늘어나. 읽는 법은 이래.</p>
   <ul>
     <li>영어 문장을 소리 내서 말해 보고, 막히면 밑의 한국어 풀이를 봐.</li>
-    <li>굵은 단어는 T/F 함정이나 빈칸으로 나오기 좋은 자리야. 그 단어가 짝꿍 단어로 바뀐 문장(train ↔ test, bags ↔ instances, most ↔ least, high ↔ low, random ↔ most discriminative, equivariant ↔ invariant, aleatoric ↔ epistemic, small ↔ large margin 등)이 나오면 False일 가능성이 커.</li>
+    <li>굵은 단어는 T/F 함정이나 빈칸으로 나오기 좋은 자리야. 그 단어가 짝꿍 단어로 바뀐 문장(train ↔ test, bags ↔ instances, most ↔ least, high ↔ low, random ↔ most discriminative, equivariant ↔ invariant, aleatoric ↔ epistemic, small ↔ large margin, dropout masks ↔ network weights, prior ↔ posterior, MSE ↔ ranking, labeled ↔ unlabeled, minimize ↔ maximize 등)이 나오면 False일 가능성이 커.</li>
   </ul>
   <h3>L08 Weakly-Supervised Learning I</h3>
   <ol class="check en">
@@ -3130,14 +4105,33 @@ pick = bald.topk(b).indices                              # highest epistemic unc
     <li>BALD = <b>entropy of the mean prediction</b> − <b>mean entropy of the predictions</b>; it is near zero for aleatoric samples and large for epistemic samples.<span class="s-why">label y와 parameter θ의 mutual information이야. DBAL은 MC Dropout으로 BALD를 계산하고, random sampling보다 일관되게 좋아. p.28–32</span></li>
     <li>Naïve ensembles give the most <b>reliable</b> uncertainty but are expensive; MC Dropout is one of the best <b>trade-offs</b> between uncertainty quality and computational cost.<span class="s-why">효율 근사: Snapshot(cyclic LR checkpoints) · DEE(shared backbone + dropout) · Multi-head(shared feature extractor). p.33–35</span></li>
   </ol>
+  <h3 id="last-l11">L11 Active Learning II</h3>
+  <ol class="check en" start="40">
+    <li>Bayes by Backprop learns a <b>distribution over network weights</b>, <span class="math">w ~ q(w|θ)</span>, instead of a single deterministic weight; BNNs can be viewed as learning the <b>mean and variance</b> of the weights.<span class="s-why">"Measures weight uncertainty in neural networks directly". posterior는 variational inference로 근사해. p.4–5</span></li>
+    <li>Training minimizes <span class="math">KL[q(w|θ) ‖ p(w|D)]</span> to the <b>true posterior</b>, which expands to <span class="math">KL[q(w|θ) ‖ p(w)] − E<sub>q</sub>[log p(D|w)]</span>.<span class="s-why">p(w) = prior, p(D|w) = likelihood, p(w|D) = posterior, p(D) = evidence(normalization term). 전개 후엔 KL의 오른쪽이 <b>prior</b>야. p.6</span></li>
+    <li>Reparameterization: sample <span class="math">ε ~ N(0, I)</span>, then <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span>; the softplus ensures <b>non-negativity</b>, and <span class="math">θ = (μ, ρ)</span> is updated by gradients w.r.t. μ and ρ.<span class="s-why">무작위성을 ε로 빼야 sampling을 지나 gradient가 흘러. p.7</span></li>
+    <li>At inference, BBB samples <b>multiple weight sets</b>, performs multiple stochastic forward passes, and measures <b>epistemic</b> uncertainty from prediction variability.<span class="s-why">MC Dropout과 같은 "여러 번 forward" 구조지만, 바뀌는 게 mask가 아니라 weight야. p.8</span></li>
+    <li>MC Dropout samples <b>dropout masks</b> (approximate, simple and efficient); BBB samples <b>network weights</b> (explicit BNN, more principled but <b>computationally expensive</b>).<span class="s-why">"Bayes by Backprop explicitly models uncertainty in network parameters, leading to more principled uncertainty estimation than MC Dropout". p.9</span></li>
+    <li>Loss prediction predicts the <b>training loss</b> of an unlabeled sample and queries the samples with the <b>highest</b> predicted loss (top-K).<span class="s-why">High predicted loss → likely difficult. Hard samples are <b>expected</b> to provide larger model improvements. p.10, p.14</span></li>
+    <li>The loss prediction module is <b>lightweight</b>; its input is <b>intermediate features from the backbone</b>, and its output is the predicted training loss.<span class="s-why">사진을 직접 받지 않고 target model의 중간 feature를 받아. p.11</span></li>
+    <li>Direct MSE regression of the loss is <b>unstable</b> because the absolute loss changes during optimization, so the module learns a <b>pairwise ranking</b>: predict which sample is harder, not the exact loss value.<span class="s-why"><span class="math">L<sub>loss</sub> = max(0, −𝟙(l<sub>i</sub>, l<sub>j</sub>) · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>, 𝟙 = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>. p.12–13</span></li>
+    <li>Learning to predict loss <b>consistently</b> outperforms random sampling, beats entropy-based uncertainty sampling, and also surpasses core-set selection <b>across multiple vision tasks</b>.<span class="s-why">"Learning to predict loss leads to better sample selection than <b>hand-crafted</b> acquisition functions". classification · detection · pose estimation에서. p.15</span></li>
+    <li>VAAL learns the <b>data distribution</b> instead of the task uncertainty, using a <b>β-VAE</b> latent space and a discriminator that separates <b>labeled</b> from <b>unlabeled</b> features.<span class="s-why">"Which sample is least represented by the current labeled set?" p.16–18</span></li>
+    <li>VAAL queries the samples the discriminator classifies as <b>unlabeled</b> (poorly represented) and does <b>not</b> rely on prediction confidence or calibrated probabilities.<span class="s-why">"Representative samples are selected by distribution coverage, not prediction uncertainty". ④ 새 label을 더하고 task learner를 다시 학습해. p.19–20, p.22</span></li>
+    <li>Distribution-aware acquisition <b>can be</b> more effective than uncertainty-based sampling, <b>especially in the early stages</b> of active learning.<span class="s-why">VAAL은 MC Dropout · DBAL을 이기고, 특히 labeling budget이 <b>small</b>일 때 좋아. hedge("can be", "especially")를 지운 지문은 의심해. p.21–22</span></li>
+    <li>MAL extends VAAL by combining <b>representativeness</b> and <b>uncertainty</b>: query samples with <b>high entropy</b> from C and a D score <b>closer to 0</b>.<span class="s-why">Representative + Informative Samples. 효과는 low-label regime(5–10%)에서 가장 커. p.23, p.27, p.30–31</span></li>
+    <li>MAL minimax on unlabeled data: the feature encoder F <b>minimizes</b> entropy and the classifier C <b>maximizes</b> entropy (<span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>, <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span>).<span class="s-why">그 전에 Step 1에서 F와 C를 labeled sample의 cross entropy로 학습해. p.28–29</span></li>
+    <li>Design principles: <b>Uncertainty</b> (least confident), <b>Representativeness</b> (best cover the unlabeled distribution), <b>Learning Impact</b> (improve the model the most); modern active learning <b>combines multiple acquisition criteria</b>.<span class="s-why">"rather than relying on a single heuristic". p.32</span></li>
+  </ol>
   <h3>다음 할 일</h3>
   <p>이 페이지로 흐름을 잡았으면 repo에서 이 순서로 가면 돼.</p>
   <ol class="check">
-    <li><code>exam/pseudocode_final.md</code>의 "한눈에 보기" + L08 · L09 · L10 1순위 카드<span class="s-why">코드를 보고 빈칸을 채운 뒤, 과정 설명을 영어 2–3문장으로 직접 써 봐.</span></li>
+    <li><code>exam/pseudocode_final.md</code>의 "한눈에 보기" + L08 · L09 · L10 · L11 1순위 카드<span class="s-why">코드를 보고 빈칸을 채운 뒤, 과정 설명을 영어 2–3문장으로 직접 써 봐.</span></li>
     <li><code>exam/_parts/08_Weakly_Supervised_Learning_I.md</code>로 T/F 이유 쓰기 연습<span class="s-why">L08 문제 pool이야. 답을 고르는 데서 멈추지 말고 이유까지 영어로 써.</span></li>
     <li><code>exam/_parts/09_Weakly_Supervised_Learning_II.md</code>로 T/F 이유 쓰기 연습<span class="s-why">L09 문제 pool이야. CAM · seed · SEC · SEAM · 가리기와 지우기가 핵심이야.</span></li>
     <li><code>exam/_parts/10_Active_Learning_I.md</code>로 T/F 이유 쓰기 연습<span class="s-why">L10 문제 pool이야. LC · Margin · Entropy의 점수 방향, QBC의 세 측정, aleatoric vs epistemic, BALD가 핵심이야.</span></li>
-    <li><code>exam/mock_quiz_final_L08.md</code> · <code>exam/mock_quiz_final_L09.md</code> · <code>exam/mock_quiz_final_L10.md</code> 단원 미니 모의고사<span class="s-why">답을 영어로 직접 써서 채점해. 맞았어도 헷갈린 문제는 해당 카드로 돌아가.</span></li>
+    <li><code>exam/_parts/11_Active_Learning_II.md</code>로 T/F 이유 쓰기 연습<span class="s-why">L11 문제 pool이야. BBB(KL · reparameterization · softplus), MC Dropout vs BBB, ranking loss, VAAL의 discriminator, MAL의 F min / C max가 핵심이야.</span></li>
+    <li><code>exam/mock_quiz_final_L08.md</code> · <code>exam/mock_quiz_final_L09.md</code> · <code>exam/mock_quiz_final_L10.md</code> · <code>exam/mock_quiz_final_L11.md</code> 단원 미니 모의고사<span class="s-why">답을 영어로 직접 써서 채점해. 맞았어도 헷갈린 문제는 해당 카드로 돌아가.</span></li>
     <li>개념이 흔들리면 <code>exam/core_ideas_final.md</code>에서 그 방법만 다시 보기<span class="s-why">방법마다 Problem → Core idea → vs. previous 순서로 영어 정리가 돼 있어.</span></li>
   </ol>
 </section>

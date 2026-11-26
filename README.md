@@ -27,6 +27,7 @@
 | 08 | Weakly-Supervised Learning I | 41p | ☑ | ☑ | ☐ | ☑ |
 | 09 | Weakly-Supervised Learning II | 96p | ☑ | ☑ | ☐ | ☑ |
 | 10 | Active Learning I | 36p | ☑ | ☑ | ☐ | ☑ |
+| 11 | Active Learning II | 33p | ☑ | ☑ | ☐ | ☑ |
 
 ## 평가 구조
 

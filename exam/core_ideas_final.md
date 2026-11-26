@@ -10,6 +10,7 @@
 - [08. Weakly-Supervised Learning I](#08)
 - [09. Weakly-Supervised Learning II](#09)
 - [10. Active Learning I](#10)
+- [11. Active Learning II](#11)
 
 ---
 
@@ -601,3 +602,152 @@
 - **BALD case 1 vs case 2**: aleatoric, all models equally uncertain → High − High ≈ 0 / epistemic, models disagree but each confident → High − Low = Large (p.30–31).
 - **Naïve ensemble vs efficient approximations**: more accurate vs more efficient; MC Dropout = "one of the best trade-offs" (p.33–35).
 - **Snapshot vs DEE vs multi-head**: one run with cyclic LR, checkpoints at different local minima / models initialized from a shared backbone, diversity with dropout / one shared feature extractor, multiple heads (p.34).
+
+---
+
+<a id="11"></a>
+
+## 11. Active Learning II
+
+### Core ideas
+
+#### Bayesian Neural Network: Bayes by Backprop — key idea (Blundell et al., ICML 2015, p.4–5)
+- **Problem**: (보충, L10 이어서) A normal network has one fixed value per weight, so it cannot say how unsure it is about its own parameters. MC Dropout (L10 p.27) only approximates this with dropout masks.
+- **Core idea**: "Measures weight uncertainty in neural networks directly." / "Learn a distribution over network weights, instead of a single deterministic weight." / "Approximate the Bayesian posterior using variational inference." $w\sim q(w|\theta),\ \theta=(\mu,\sigma)$; "Bayesian NNs can be viewed as learning the mean and variance of the weights." Figure 1: "Left: each weight has a fixed value, as provided by classical backpropagation. Right: each weight is assigned a distribution, as provided by Bayes by Backprop." (p.4–5, p.4와 p.5는 같은 슬라이드)
+- **vs. previous / key difference**: The uncertainty lives in the **parameter space** (each weight has a mean and a variance), not in dropout masks or in a committee of separately trained networks (L10 p.14, 26–27).
+- **Keywords**: weight uncertainty, distribution over network weights, single deterministic weight, Bayesian posterior, variational inference, $q(w|\theta)$, $\theta=(\mu,\sigma)$, mean and variance of the weights
+- **Definition ↔ trap**: "Bayes by Backprop learns a distribution over network weights instead of a single deterministic weight." ↔ "Bayes by Backprop learns a single deterministic weight and adds noise only to the input."
+- 한 줄: weight 하나하나를 숫자 하나가 아니라 **분포(평균 μ, 표준편차 σ)**로 배워. 이 분포의 퍼짐이 곧 "모델이 자기 parameter를 얼마나 모르나"야.
+
+#### Bayes by Backprop — training objective (p.6)
+- **Problem**: The true posterior $p(w|\mathcal D)$ ("Updated distribution over the weights after observing the data", "The target distribution we want to estimate") cannot be computed directly, because the evidence $p(\mathcal D)$ is a normalization term over all weights. (보충: 왜 직접 못 구하나는 해석)
+- **Core idea**: "Learn the weight distribution by minimizing" $\mathcal L(\theta)=\mathrm{KL}[q(w|\theta)\,\|\,p(w|\mathcal D)]$ (the boxed term = "true posterior") $=\int q(w|\theta)\log\frac{q(w|\theta)}{p(w)p(\mathcal D|w)}dw=\mathrm{KL}[q(w|\theta)\|p(w)]-\mathbb E_{q(w|\theta)}[\log p(\mathcal D|w)]\approx\log q(w|\theta)-\log p(w)p(\mathcal D|w)$, "monte carlo sampling; $q(w|\theta)$ & $p(w)$ are close." Terms (p.6 box): $p(w)$ Prior "Prior belief about the network weights", "Before observing any training data"; $p(D|w)$ Likelihood "Probability of the observed data given the weights", "Measures how well the weights explain the training data"; $p(w|D)$ Posterior; $p(D)$ Evidence "Normalization term", "Ensures the posterior is a valid probability distribution".
+- **vs. previous / key difference**: (보충) The two terms pull in opposite directions: the KL-to-prior term keeps $q$ close to the prior (a regularizer), and the likelihood term makes the sampled weights explain the data (a fitting term, like the usual cross-entropy).
+- **Keywords**: KL divergence, true posterior, prior, likelihood, evidence, normalization constant, KL[q‖prior] − E[log likelihood], Monte Carlo sampling, reparameterization trick
+- **Definition ↔ trap**: "The objective is the KL divergence between $q(w|\theta)$ and the true posterior $p(w|\mathcal D)$, which equals KL to the prior minus the expected log-likelihood." ↔ "The objective is the KL divergence between $q(w|\theta)$ and the prior only, so the data likelihood is not used."
+- 한 줄: 진짜 posterior와 내 분포 $q$의 KL을 줄여. 풀면 "prior에서 너무 멀어지지 마(KL)" + "data는 잘 설명해(log likelihood)" 두 항이 돼.
+
+#### Bayes by Backprop — reparameterization and the 6-step process (p.6–7)
+- **Problem**: Weights are sampled during optimization, and we need gradients with respect to the distribution parameters through that sampling ("Sample weights during optimization (reparameterization trick)", p.6).
+- **Core idea**: "1. Sample $\epsilon\sim\mathcal N(0,I)$ / 2. Let $w=\mu+\log(1+\exp(\rho))\circ\epsilon$ / 3. Let $\theta=(\mu,\rho)$ / 4. Let $f(w,\theta)=\log q(w|\theta)-\log p(w)p(\mathcal D|w)$ / 5. Calculate the gradient of $f(w,\theta)$ w.r.t. to $\mu$ and $\rho$ and then update $\theta$. / 6. Uncertainty is measured by sampling different model weights during inference." The boxed $\log(1+\exp(\rho))$ is annotated "To ensure non-negativity" (p.7).
+- **vs. previous / key difference**: The randomness is moved into $\epsilon$, which has no parameters, so $w$ is a deterministic function of $(\mu,\rho)$ and ordinary backprop works. Note the notation change: $\theta=(\mu,\sigma)$ on p.5, $\theta=(\mu,\rho)$ on p.7 with $\sigma=\log(1+\exp\rho)$ (= softplus, 보충 이름).
+- **Keywords**: $\epsilon\sim\mathcal N(0,I)$, $w=\mu+\log(1+\exp\rho)\circ\epsilon$, non-negativity, $\theta=(\mu,\rho)$, $f(w,\theta)$, gradient w.r.t. $\mu$ and $\rho$, element-wise product $\circ$
+- **Definition ↔ trap**: "$\epsilon$ is sampled from $\mathcal N(0,I)$, and $\log(1+\exp\rho)$ keeps the standard deviation non-negative; the gradient is taken w.r.t. $\mu$ and $\rho$." ↔ "$\epsilon$ is a learnable parameter updated together with $\mu$ and $\rho$."
+- 한 줄: 무작위는 $\epsilon$이 다 맡고, $w=\mu+\sigma\epsilon$으로 써서 μ·ρ로 gradient가 흘러. σ는 $\log(1+e^\rho)$라 음수가 안 돼.
+
+#### Bayes by Backprop — inference and MC Dropout vs BBB (p.8–9)
+- **Problem**: After training we have a distribution, not one network. How do we turn it into an uncertainty score for active learning?
+- **Core idea**: "Sample multiple weight sets from the learned distribution." / "Perform multiple stochastic forward passes." / "Measure epistemic uncertainty from prediction variability." (p.8) "Bayes by Backprop explicitly models uncertainty in network parameters, leading to more principled uncertainty estimation than MC Dropout." Table (p.9): MC Dropout "Sample dropout masks" / "Approximate Bayesian inference" / "Simple and efficient" ↔ Bayes by Backprop "Sample network weights" / "Explicit Bayesian neural network" / "More principled but computationally expensive".
+- **vs. previous / key difference**: Same inference pattern as MC Dropout (many stochastic passes, spread = epistemic uncertainty, L10 p.27), but what is sampled differs: dropout masks vs network weights. BBB is more principled but more expensive. (보충) BBB needs two parameters (μ, ρ) per weight, and the KL term must be computed during training.
+- **Keywords**: multiple weight sets, multiple stochastic forward passes, epistemic uncertainty, prediction variability, explicit vs approximate, principled vs efficient, sample dropout masks vs sample network weights
+- **Definition ↔ trap**: "MC Dropout samples dropout masks and is simple and efficient; Bayes by Backprop samples network weights and is more principled but computationally expensive." ↔ "MC Dropout samples network weights and is an explicit Bayesian neural network; Bayes by Backprop samples dropout masks."
+- 한 줄: 추론 때 weight를 여러 번 뽑아 여러 번 forward하고, 예측이 흔들리는 정도를 epistemic uncertainty로 써. MC Dropout보다 원리적이지만 비싸.
+
+#### Learning Loss for Active Learning — key idea, pipeline, results (Yoo & Kweon, CVPR 2019, p.10, 14–15)
+- **Problem**: (L10 p.23 이어서) Classic acquisition functions are hand-crafted. "Can we learn the acquisition function directly using deep neural networks?"
+- **Core idea**: "Predict the training loss of an unlabeled sample." / "High predicted loss → the sample is likely difficult for the current model." / "Query labels for samples with the highest predicted loss." / "Hard samples are expected to provide larger model improvements." (p.10) Pipeline (p.14): Unlabeled pool → model + loss prediction module → Predicted losses → "Human oracles annotate top-K data points" → Labeled training set. Observation (p.15): "Consistently outperforms random sampling." / "Achieves better performance than entropy-based uncertainty sampling." / "Also surpasses core-set selection across multiple vision tasks." (보충, p.15 그림: 가장 작은 budget(1k)에선 baseline과 차이가 거의 없거나 낮은 곳도 있어. "every budget"으로 바꾼 지문은 F.) (image classification CIFAR-10, object detection PASCAL VOC 2007+2012, human pose estimation MPII). "Learning to predict loss leads to better sample selection than hand-crafted acquisition functions."
+- **vs. previous / key difference**: The score is **learned** by a network (predicted loss), not computed by a fixed formula from softmax probabilities (LC, margin, entropy) or from several models (QBC, BALD). (보충) It needs no softmax output, which is why it can be used for detection and pose estimation too.
+- **Keywords**: predict the training loss, high predicted loss, difficult sample, top-K, human oracles, random, entropy-based, core-set, hand-crafted acquisition functions
+- **Definition ↔ trap**: "Loss prediction queries labels for the unlabeled samples with the highest predicted loss." ↔ "Loss prediction queries labels for the unlabeled samples with the lowest predicted loss, because they are easy to learn."
+- 한 줄: label 없는 sample에 대해 "이걸 학습하면 loss가 얼마나 클까"를 예측해. 예측 loss가 큰 top-K(어려운 것)를 사람에게 보내.
+
+#### Loss Prediction Module (p.11)
+- **Problem**: The true loss of an unlabeled sample cannot be computed, because it has no label.
+- **Core idea**: "Add a lightweight Loss Prediction Network." / "Input: intermediate features from the backbone." / "Output: predicted training loss". Figure: Input → Model → Target prediction, and the Loss prediction module attached under the model → Loss prediction ("(a) A model with a loss prediction module").
+- **vs. previous / key difference**: One extra small head on the same model, trained together with the target task. No committee and no repeated stochastic passes (contrast L10 QBC, MC Dropout). (보충) On labeled data the real loss is known, so it is the training target for the module.
+- **Keywords**: lightweight, loss prediction network, intermediate features, backbone, predicted training loss, target prediction
+- **Definition ↔ trap**: "The loss prediction module takes intermediate features from the backbone and outputs the predicted training loss." ↔ "The loss prediction module takes the raw input image and outputs the class label."
+- 한 줄: backbone 중간 feature를 받아 loss 숫자 하나를 내는 작은 head를 붙여.
+
+#### Training the loss prediction module — ranking loss instead of MSE (p.12–13)
+- **Problem**: "The absolute training loss changes during optimization." / "Direct regression with MSE is unstable." ($\text{MSE loss}=(l-\hat l)^2$) / "A good learning objective should be independent of the scale changes of the target loss." (p.12)
+- **Core idea**: "Learn the relative difficulty between sample pairs." / "Compare two samples" / "Predict which sample has the larger loss." / "Ranking is more stable than predicting the exact loss value." $\mathcal L_{loss}(\mathbf x_i,\mathbf x_j)=\max\big(0,\,-\mathbb 1(l(\mathbf x_i),l(\mathbf x_j))\cdot(\hat l(\mathbf x_i)-\hat l(\mathbf x_j))+\epsilon\big)$, where $\mathbb 1(l_i,l_j)=+1$ if $l_i>l_j$, $-1$ otherwise. "They instead rely on the comparison of sample pairs → Predict which sample is harder, not the exact loss value." (p.13)
+- **vs. previous / key difference**: Regression target = exact loss value (scale drifts as training goes on) ↔ ranking target = only the **order** of two losses (unchanged when all losses shrink together). The loss is zero once the predicted gap has the right sign and is at least the margin $\epsilon$.
+- **Keywords**: absolute loss changes, MSE unstable, scale changes, relative difficulty, sample pairs, larger loss, ranking, margin $\epsilon$, hinge $\max(0,\cdot)$
+- **Definition ↔ trap**: "The module is trained to predict which of two samples has the larger loss, because ranking is more stable than predicting the exact loss value." ↔ "The module is trained with MSE to predict the exact loss value, because the absolute loss stays constant during training."
+- 한 줄: loss의 절대 크기는 학습하면서 계속 줄어들어. 그래서 정확한 값 대신 "둘 중 누가 더 어렵나"(순위)만 맞히게 해.
+
+#### VAAL: Variational Adversarial Active Learning — key idea (Sinha, Ebrahimi & Darrell, ICCV 2019, p.16)
+- **Problem**: (보충) The methods so far score a sample by the task model's uncertainty or predicted loss. They ask how hard a sample is, not whether the labeled set already covers it.
+- **Core idea**: "Learn the data distribution instead of the task uncertainty." / "Learn a latent representation using a β-VAE." / "Train a discriminator to distinguish labeled samples / unlabeled samples." / "Select unlabeled samples that are most different from the labeled set." Acquisition strategy: "Instead of asking 'Which sample is most uncertain?' VAAL asks 'Which sample is least represented by the current labeled set?'" (p.16)
+- **vs. previous / key difference**: Uncertainty-based (BBB, MC Dropout, BALD) and loss-based (Learning Loss) selection use the task model's view of a sample. VAAL uses **representativeness**: a discriminator in a learned latent space finds regions the labeled set does not cover (L10 p.20 diversity sampling의 learned version, 보충).
+- **Keywords**: data distribution, task uncertainty, latent representation, β-VAE, discriminator, labeled vs unlabeled, most different from the labeled set, least represented
+- **Definition ↔ trap**: "VAAL asks which sample is least represented by the current labeled set." ↔ "VAAL asks which sample is most uncertain for the task model."
+- 한 줄: "제일 헷갈리는 것" 대신 "지금 labeled set이 제일 덜 덮는 것"을 골라. β-VAE latent space에서 labeled/unlabeled를 구별하는 discriminator로 찾아.
+
+#### VAAL — four steps and losses (p.17–20)
+- **Problem**: How to turn "least represented" into a score that can be computed for every unlabeled sample.
+- **Core idea**: "① Learn a shared latent space: Encode both labeled and unlabeled data using a β-VAE. Similar samples are mapped to nearby latent features." $\mathcal L_{VAE}=\lambda_1\mathcal L^{rec}_{VAE}+\lambda_2\mathcal L^{adv}_{VAE}$, $\mathcal L^{rec}_{VAE}=\mathbb E[\log p_\theta(\mathbf x^l|\mathbf z^l)]-\beta\mathrm{KL}(q_\phi(\mathbf z^l|\mathbf x^l)\|p(\tilde{\mathbf z}))+\mathbb E[\log p_\theta(\mathbf u|\mathbf z^u)]-\beta\mathrm{KL}(q_\phi(\mathbf z^u|\mathbf u)\|p(\tilde{\mathbf z}))$, $\mathcal L^{adv}_{VAE}=-\mathbb E[\log D(q_\phi(\mathbf z^l|\mathbf x^l))]-\mathbb E[\log D(q_\phi(\mathbf z^u|\mathbf u))]$ (p.17). "② Train a discriminator: Input: latent feature z. Predict whether the feature comes from labeled set / unlabeled pool." $\mathcal L_D=-\mathbb E[\log D(q_\phi(\mathbf z^l|\mathbf x^l))]-\mathbb E[\log(1-D(q_\phi(\mathbf z^u|\mathbf u)))]$ (p.18). "③ Select informative samples: Samples classified as unlabeled are poorly represented. Query these samples for annotation." (p.19) "④ Update the labeled set: Add newly labeled samples. Retrain the task learner." (p.20) "Representative samples are selected by distribution coverage, not prediction uncertainty." (p.20)
+- **vs. previous / key difference**: (보충, 식 해석) $\mathcal L_D$ trains $D$ to output 1 for labeled and 0 for unlabeled latents. $\mathcal L^{adv}_{VAE}$ trains the encoder so that **both** look "labeled" to $D$ (fool the discriminator), so only the unlabeled samples that still cannot be made to look labeled keep a low $D$ score, and those are queried. The task learner is a separate network, trained only on the labeled set (figure: Task learner ← $(x_L, y_L)$).
+- **Keywords**: shared latent space, β-VAE, reconstruction, KL to prior $p(\tilde{\mathbf z})$, $\mathcal L_{VAE}=\lambda_1\mathcal L^{rec}+\lambda_2\mathcal L^{adv}$, discriminator $D$, $\mathcal L_D$, classified as unlabeled, poorly represented, oracle, budget, retrain the task learner, distribution coverage
+- **Definition ↔ trap**: "Samples that the discriminator classifies as unlabeled are poorly represented and are queried for annotation." ↔ "Samples that the discriminator classifies as labeled are queried, because they are most similar to the labeled set."
+- 한 줄: ① β-VAE로 labeled+unlabeled를 같은 latent space에 → ② D가 labeled/unlabeled 구별 → ③ D가 "unlabeled"라고 보는 것 query → ④ labeled set에 넣고 task learner 다시 학습.
+
+#### VAAL — observation, why, takeaway (p.21–22)
+- **Problem**: Does selecting by distribution coverage actually beat uncertainty-based selection?
+- **Core idea**: Observation (p.21): "VAAL consistently outperforms uncertainty-based methods (MC Dropout, DBAL)." / "Particularly effective when the labeling budget is small." / "Works consistently across CIFAR-10, CIFAR-100, Caltech-256, and ImageNet." Why (p.22): "Selects underrepresented samples rather than merely uncertain ones." / "Does not rely on prediction confidence or calibrated probabilities." / "Learns the overall data distribution in the latent space." Takeaway: "Distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning."
+- **vs. previous / key difference**: Uncertainty scores need a model whose probabilities can be trusted (calibrated). VAAL's score comes from $D$ on the latent space, so it does not depend on the task model's confidence. The takeaway is hedged ("can be", "especially in the early stages").
+- **Keywords**: outperforms MC Dropout and DBAL, small labeling budget, underrepresented, calibrated probabilities, overall data distribution, distribution-aware acquisition, early stages
+- **Definition ↔ trap**: "Distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning." ↔ "Distribution-aware acquisition is always more effective than uncertainty-based sampling, especially in the late stages when the labeled set is large."
+- 한 줄: VAAL은 MC Dropout·DBAL을 이겼고, 특히 label이 적은 초기에 좋아. 모델 확률(calibration)에 기대지 않아서야.
+
+#### MAL: Minimax Active Learning — key idea (Ebrahimi et al., 2021, p.23, 27)
+- **Problem**: (보충) VAAL uses representativeness only; uncertainty methods use uncertainty only. Each alone misses what the other sees.
+- **Core idea**: "Extend VAAL by combining representativeness and uncertainty." / "Select samples that are both underrepresented and highly uncertain." / "Select samples that are uncertain for the classifier, and underrepresented in the labeled set." (p.23) Sample selection: "Query samples that are High entropy (uncertain) / Likely unlabeled / underrepresented" → "Representative + Informative Samples" (p.27).
+- **vs. previous / key difference**: VAAL = representativeness only (discriminator). MAL adds the classifier's entropy, so a sample must pass **both** tests. It is a hybrid strategy (L10 p.22 "Uncertain and representative") with learned scores.
+- **Keywords**: extend VAAL, representativeness + uncertainty, underrepresented, highly uncertain, high entropy, likely unlabeled, representative + informative
+- **Definition ↔ trap**: "MAL selects samples that are both uncertain for the classifier and underrepresented in the labeled set." ↔ "MAL selects samples that are either uncertain or underrepresented, using only the discriminator score."
+- 한 줄: VAAL(덜 대표된 것)에 uncertainty(entropy 높은 것)를 더해, 둘 다 해당하는 sample을 골라.
+
+#### MAL — components F, C, D (p.24–26)
+- **Problem**: Which networks are needed to compute both scores on one shared representation?
+- **Core idea**: "Feature Encoder F: Learn a shared latent space for labeled and unlabeled data. Reduce the distribution gap between the two domains." (p.24) "Classifier C: Maximize prediction entropy on unlabeled samples. Identify informative (uncertain) samples." (p.25) "Discriminator D: Distinguish labeled from unlabeled features. Measure sample representativeness." (p.26) Figure: Labeled/Unlabeled data → Feature Encoder F → Normalized → C (Softmax → p → $L_{CE}$, $L_{Ent}$) and D ($L_{BCE}$) → "High Entropy & Unlabeled" → Oracle → labeled data.
+- **vs. previous / key difference**: In VAAL the latent space comes from a separate β-VAE and the task learner is a separate network. In MAL, one encoder F feeds both the classifier C and the discriminator D. (보충, 그림 해석)
+- **Keywords**: feature encoder F, shared latent space, distribution gap, classifier C, maximize entropy, discriminator D, representativeness, normalized features, $L_{CE}$, $L_{Ent}$, $L_{BCE}$
+- **Definition ↔ trap**: "The classifier C maximizes prediction entropy on unlabeled samples, and the discriminator D distinguishes labeled from unlabeled features." ↔ "The discriminator D maximizes prediction entropy, and the classifier C distinguishes labeled from unlabeled features."
+- 한 줄: F = 공유 feature, C = entropy(uncertainty) 담당, D = labeled/unlabeled 구별(representativeness) 담당.
+
+#### MAL — minimax optimization (p.28–29)
+- **Problem**: How should F and C be trained on unlabeled data, which has no labels?
+- **Core idea**: "Step 1. Supervised Training: (1) First F and C are trained on labeled samples by a simple cross entropy loss to achieve good classification results," $\mathcal L_{CE}=-\mathbb E_{(\mathbf x^l,y)\sim\mathcal X}\sum_{k=1}^{K}\mathbb 1[k=y]\log\Big(\sigma\big(\tfrac1T\tfrac{\mathbf W^\top F(\mathbf x^l)}{\|F(\mathbf x^l)\|}\big)\Big)$. "Step 2. Minimax Training on Unlabeled Data: (2) When training on the unlabeled examples, MAL relies on a minimax game setup" $\mathcal L_{Ent}=-\sum_{k=1}^{K}p(y=k|\mathbf u)\log p(y=k|\mathbf u)$, $\theta^*_F,\theta^*_C=\min_F\max_C\mathcal L_{Ent}$, $\theta_F\leftarrow\theta_F-\alpha_1\nabla\mathcal L_{Ent}$, $\theta_C\leftarrow\theta_C+\alpha_2\nabla\mathcal L_{Ent}$ (p.28). Roles (p.29): F "Minimize entropy", "Learn compact and discriminative feature representations.", "Pull similar samples together."; C "Maximize entropy", "Produce uncertain predictions on unlabeled samples.", "Reveal informative regions."
+- **vs. previous / key difference**: Same entropy, opposite goals: F does gradient **descent** on $\mathcal L_{Ent}$, C does gradient **ascent**. (보충) $\mathbf W$ = classifier weights, $T$ = temperature; the feature is L2-normalized, so the logit is a scaled cosine similarity (figure의 "Normalized" 블록). VAAL's minimax is between the VAE and D; MAL's entropy minimax is between F and C.
+- **Keywords**: supervised CE on labeled, temperature $T$, normalized feature, $\mathbf W^\top F(\mathbf x)/\|F(\mathbf x)\|$, entropy $\mathcal L_{Ent}$, $\min_F\max_C$, gradient descent for F, gradient ascent for C, compact and discriminative, reveal informative regions
+- **Definition ↔ trap**: "In MAL's minimax game, the feature encoder F minimizes the entropy and the classifier C maximizes it." ↔ "In MAL's minimax game, F maximizes the entropy and C minimizes it."
+- 한 줄: labeled엔 그냥 CE. unlabeled엔 같은 entropy를 F는 줄이고(뭉치게) C는 키워(헷갈리는 곳 드러내기). update 부호가 −/+로 달라.
+
+#### MAL — sampling strategy and results (p.30–31)
+- **Problem**: How to combine the two learned signals into one selection rule.
+- **Core idea**: "Sampling strategy in MAL considers both diversity and uncertainty: Diversity: the score of D indicates how similar a sample is to previously seen examples. A score closer to 0 is better to select unfamiliar data points. Uncertainty: use the entropy obtained by C. A higher entropy score indicates that the model cannot make a confident prediction yet." (p.30) Results (p.31): "MAL consistently achieves the best accuracy across all labeling budgets." / "Largest improvements are observed in the low-label regime (5–10%)." / "Combining uncertainty and representativeness is more effective than using either criterion alone." (ablation: SSL-Div-Unc (MAL-ours) best). "Jointly optimizing uncertainty and representativeness leads to more informative sample selection and better label efficiency."
+- **vs. previous / key difference**: VAAL: low D score only. MAL: low D score (unfamiliar) **and** high entropy (uncertain). Note the slide calls the D-based criterion "Diversity" on p.30 and "representativeness" on p.23–26.
+- **Keywords**: diversity = D score, closer to 0, unfamiliar data points, uncertainty = entropy of C, higher entropy, best accuracy across all budgets, low-label regime 5–10%, either criterion alone, label efficiency
+- **Definition ↔ trap**: "A D score closer to 0 and a higher entropy from C indicate a sample worth querying." ↔ "A D score closer to 1 and a lower entropy from C indicate a sample worth querying."
+- 한 줄: D 점수가 0에 가깝고(낯선 것) C의 entropy가 높은(헷갈리는 것) sample을 골라. 둘을 같이 쓰는 게 하나만 쓰는 것보다 나아.
+
+#### Design principles of modern active learning (p.32)
+- **Problem**: L10–L11 showed many acquisition criteria. What should a selection rule look at?
+- **Core idea**: "✔ Uncertainty: Which samples is the model least confident about?" / "✔ Representativeness: Which samples best cover the unlabeled distribution?" / "✔ Learning Impact: Which samples will improve the model the most?" Takeaway: "Modern active learning combines multiple acquisition criteria rather than relying on a single heuristic."
+- **vs. previous / key difference**: (보충, 매핑은 정리) Uncertainty ↔ LC/margin/entropy, QBC, MC Dropout/BALD, BBB, MAL's C entropy. Representativeness ↔ diversity sampling (L10 p.20), VAAL, MAL's D. Learning impact ↔ expected model change (L10 p.21), loss prediction ("Hard samples are expected to provide larger model improvements", p.10). MAL combines the first two.
+- **Keywords**: uncertainty, representativeness, learning impact, least confident, cover the unlabeled distribution, improve the model the most, multiple acquisition criteria, single heuristic
+- **Definition ↔ trap**: "Modern active learning combines multiple acquisition criteria rather than relying on a single heuristic." ↔ "Modern active learning relies on a single best heuristic, usually uncertainty."
+- 한 줄: 요즘 AL은 uncertainty · representativeness · learning impact를 섞어 써. 기준 하나에 기대지 않아.
+
+### Must-know definitions & distinctions
+- **Bayes by Backprop (BBB)**: "Learn a distribution over network weights, instead of a single deterministic weight"; "Approximate the Bayesian posterior using variational inference"; $w\sim q(w|\theta)$, $\theta=(\mu,\sigma)$ (p.4–5).
+- **Prior / likelihood / posterior / evidence**: $p(w)$ "Prior belief about the network weights", before data / $p(D|w)$ "Probability of the observed data given the weights" / $p(w|D)$ "Updated distribution over the weights after observing the data", "The target distribution we want to estimate" / $p(D)$ "Normalization term" (p.6).
+- **BBB objective**: $\mathrm{KL}[q(w|\theta)\|p(w|\mathcal D)]=\mathrm{KL}[q(w|\theta)\|p(w)]-\mathbb E_{q(w|\theta)}[\log p(\mathcal D|w)]$ (p.6).
+- **Reparameterization**: $\epsilon\sim\mathcal N(0,I)$, $w=\mu+\log(1+\exp\rho)\circ\epsilon$, $\theta=(\mu,\rho)$, gradient w.r.t. $\mu$ and $\rho$; $\log(1+\exp\rho)$ "To ensure non-negativity" (p.7).
+- **BBB inference**: multiple weight sets → multiple stochastic forward passes → epistemic uncertainty from prediction variability (p.8).
+- **MC Dropout vs BBB**: dropout masks / approximate / simple and efficient ↔ network weights / explicit BNN / more principled but computationally expensive (p.9).
+- **Learning loss (loss prediction)**: predict the training loss of an unlabeled sample; query the highest predicted loss; hard samples are *expected to* provide larger model improvements (hedged, p.10); top-K annotated by human oracles (p.14).
+- **Loss prediction module**: lightweight; input = intermediate features from the backbone; output = predicted training loss (p.11).
+- **Why not MSE**: absolute loss changes during optimization → MSE unstable → objective must be independent of the scale (p.12).
+- **Ranking loss**: $\max(0,-\mathbb 1(l_i,l_j)(\hat l_i-\hat l_j)+\epsilon)$, $\mathbb 1=+1$ if $l_i>l_j$ else $-1$; predict which sample is harder (p.13).
+- **Learning loss results**: beats random, entropy-based, core-set; "better sample selection than hand-crafted acquisition functions" (p.15).
+- **VAAL**: learn the data distribution, not task uncertainty; β-VAE latent; discriminator labeled vs unlabeled; "least represented by the current labeled set" (p.16).
+- **VAAL selection**: samples classified as **unlabeled** are poorly represented → query (p.19); "distribution coverage, not prediction uncertainty" (p.20).
+- **VAAL why**: underrepresented, not merely uncertain; no reliance on confidence or calibrated probabilities (p.22); particularly effective when the labeling budget is small (p.21); takeaway hedged: "can be more effective … especially in the early stages" (p.22).
+- **MAL**: extend VAAL; uncertain for the classifier **and** underrepresented in the labeled set (p.23).
+- **MAL F / C / D**: shared latent space, reduce distribution gap / maximize entropy on unlabeled, identify uncertain samples / distinguish labeled vs unlabeled, measure representativeness (p.24–26).
+- **MAL minimax**: Step 1 CE on labeled (F, C); Step 2 $\min_F\max_C\mathcal L_{Ent}$, F descent, C ascent (p.28); F minimizes (compact, pull together), C maximizes (reveal informative regions) (p.29).
+- **MAL sampling**: D score closer to 0 → unfamiliar; higher entropy → not confident (p.30); best across all budgets, biggest gain at 5–10% (p.31).
+- **Design principles**: Uncertainty / Representativeness / Learning Impact; combine multiple criteria (p.32).

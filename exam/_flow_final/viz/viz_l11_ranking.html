@@ -1,0 +1,59 @@
+<figure class="viz" id="viz-l11-ranking">
+  <div class="viz-head"><span class="viz-tag">인터랙티브</span><p class="viz-title">학습이 진행되면 loss 크기는 줄어도 순위(= ranking target)는 그대로: MSE target은 흔들리고 ranking target은 안 흔들려</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 680 350" role="img" aria-label="true training loss of five samples shrinking over training while their ranking stays the same, with MSE error and ranking loss of a fixed loss predictor">
+    <line class="ax" x1="40" y1="250" x2="420" y2="250"/>
+    <line class="ax" x1="40" y1="40" x2="40" y2="250"/>
+    <text class="t t-m" x="44" y="34">실제 loss l(x)</text>
+    <g data-bars></g>
+    <text class="t b" x="450" y="56">순위 (큰 loss부터)</text>
+    <g data-rank></g>
+    <text class="t mono" data-mse x="40" y="288" style="font-size:14px"></text>
+    <text class="t mono" data-rk x="40" y="312" style="font-size:14px"></text>
+    <text class="t t-trap" x="40" y="340">가정: 모든 loss가 같은 비율로 줄고, predictor l̂는 epoch 0 값에 고정</text>
+  </svg>
+  </div>
+  <div class="viz-ctrl">
+    <label for="viz-l11-ranking-t">학습 진행 (0 = 처음 · 1 = 끝) <input type="range" id="viz-l11-ranking-t" min="0" max="1" step="0.05" value="0.5"></label><output data-out>0.50</output>
+  </div>
+  <figcaption>sample A–E 다섯 개의 <b>실제</b> training loss를 파란 막대로, 처음(epoch 0) 값을 회색 점선 테두리로 그렸어. 슬라이더를 올리면 model이 좋아져서 막대가 전부 같이 줄어들어 (p.12 "The absolute training loss changes during optimization"). 여기서는 <b>모든 loss가 같은 비율로 줄고 순위는 유지된다고 가정</b>했고, loss prediction module은 epoch 0 값에 고정된 상태야 (실제 학습에선 순위도 조금씩 바뀌고 predictor도 계속 다시 맞춰). 그러면 <b>MSE 오차는 target이 움직인 만큼 커지고</b> — 정답(target) 자체가 움직이니까 회귀가 불안정해 — 순위 C &gt; A &gt; E &gt; B &gt; D는 그대로라 <b>pair ranking loss는 0이야</b>. 안 흔들리는 건 <b>ranking target</b>(어느 쪽이 더 큰가 = 부호 𝟙(l<sub>i</sub>, l<sub>j</sub>))이지 hinge loss 값 자체가 아니야: ε 마진은 고정이라 예측 차이가 ε보다 작아지면 hinge는 다시 켜져. 그래서 p.13은 "Predict which sample is harder, not the exact loss value"를 택해. 실제 AL에선 이 순위로 top-K를 고르니까 순위만 맞으면 충분해. 숫자는 설명용이야 (개념 그림, L11 p.12–13).</figcaption>
+  <script>
+  (function(){
+    var root=document.getElementById('viz-l11-ranking'); if(!root) return;
+    var inp=root.querySelector('input'), out=root.querySelector('[data-out]');
+    var gb=root.querySelector('[data-bars]'), gr=root.querySelector('[data-rank]');
+    var tm=root.querySelector('[data-mse]'), tr=root.querySelector('[data-rk]');
+    var N=['A','B','C','D','E'], L0=[1.6,0.7,2.0,0.4,1.1], EPS=0.1, SC=95;
+    function draw(){
+      var t=parseFloat(inp.value); out.textContent=t.toFixed(2);
+      var s=1-0.8*t, h='', mse=0;
+      for(var i=0;i<5;i++){
+        var x=70+i*70, l=L0[i]*s, h0=L0[i]*SC, h1=l*SC;
+        mse+=Math.pow(l-L0[i],2)/5;
+        h+='<rect class="ln-m dash" x="'+x+'" y="'+(250-h0).toFixed(1)+'" width="40" height="'+h0.toFixed(1)+'" fill="none" stroke-width="1.4"/>';
+        h+='<rect class="f-acc" x="'+(x+4)+'" y="'+(250-h1).toFixed(1)+'" width="32" height="'+h1.toFixed(1)+'" rx="3"/>';
+        h+='<text class="t mono" x="'+(x+20)+'" y="'+(244-h1).toFixed(1)+'" text-anchor="middle">'+l.toFixed(2)+'</text>';
+        h+='<text class="t b" x="'+(x+20)+'" y="268" text-anchor="middle">'+N[i]+'</text>';
+      }
+      gb.innerHTML=h;
+      var idx=[0,1,2,3,4].sort(function(a,b){return L0[b]-L0[a];}), r='';
+      for(var k=0;k<5;k++){
+        var j=idx[k], y=86+k*34;
+        r+='<rect class="f-surf ln-acc" x="450" y="'+(y-20)+'" width="200" height="28" rx="6" stroke-width="1.2"/>';
+        r+='<text class="t mono t-m" x="462" y="'+(y-1)+'">'+(k+1)+'위</text>';
+        r+='<text class="t b" x="512" y="'+(y-1)+'">'+N[j]+'</text>';
+        r+='<text class="t mono" x="560" y="'+(y-1)+'">'+(L0[j]*s).toFixed(2)+'</text>';
+      }
+      gr.innerHTML=r;
+      var rk=0;
+      for(var a=0;a<5;a++) for(var b=a+1;b<5;b++){
+        var sg=(L0[a]*s>L0[b]*s)?1:-1; rk+=Math.max(0,-sg*(L0[a]-L0[b])+EPS)/10;
+      }
+      tm.textContent='MSE (l − l̂)²  평균 = '+mse.toFixed(3)+(t===0?'   ← 아직 target이 안 움직임':'   ← target이 움직여서 커짐');
+      tr.textContent='ranking loss (ε = '+EPS+')  평균 = '+rk.toFixed(3)+'   ← 순위가 그대로라 0';
+    }
+    inp.addEventListener('input',draw);
+    draw();
+  })();
+  </script>
+</figure>

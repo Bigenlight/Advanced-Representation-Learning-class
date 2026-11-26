@@ -1,0 +1,106 @@
+[
+ {
+  "slot": "l11-in01",
+  "src": "assets/lecture11/p005_bbb_weights.png",
+  "alt": "Figure 1 from Blundell et al.: left network has a fixed number on every weight (classical backprop), right network has a small distribution curve on every weight (Bayes by Backprop)",
+  "caption": "왼쪽과 오른쪽은 <b>같은 network</b>(입력 X → hidden H<sub>1</sub>–H<sub>3</sub> → 출력 Y)야. 왼쪽은 보통 backprop이라 weight마다 보라색 <b>숫자 하나</b>(0.5, 1.3 …)가 붙어 있어. 오른쪽은 Bayes by Backprop이라 같은 자리에 주황색 <b>작은 종 모양 분포</b>가 붙어 있어. 분포 하나는 평균 μ와 폭 σ로 정해져. <b>그래서 \"weight를 배운다\"가 \"weight마다 μ와 σ를 배운다\"로 바뀌어</b> (\"Bayesian NNs can be viewed as learning the mean and variance of the weights\").",
+  "page": "L11 p.5",
+  "width": 380
+ },
+ {
+  "slot": "l11-in02",
+  "src": "assets/lecture11/p006_bbb_objective.png",
+  "alt": "Bayes by Backprop training objective: KL between q(w|theta) and the true posterior p(w|D), expanded into KL to the prior minus expected log-likelihood, then a Monte Carlo approximation",
+  "caption": "위에서 아래로 한 줄씩 읽어. 첫 줄은 q(w|θ)를 <b>빨간 상자 = true posterior</b> p(w|𝒟)에 가깝게 하라는 KL이야. 둘째 줄은 posterior 자리에 prior × likelihood p(w)p(𝒟|w)를 넣어 쓴 거야 (evidence p(𝒟)는 슬라이드 박스에 normalization term으로만 나오고 식엔 안 들어가 — <i>θ와 상관없는 상수라 빠진다는 건 보충</i>). 셋째 줄이 핵심이야: <b>KL[q ‖ prior] − 𝔼<sub>q</sub>[log likelihood]</b> = \"prior에서 너무 멀어지지 말고, data는 잘 설명해\". 넷째 줄은 w 하나를 뽑아 기댓값을 근사한 Monte Carlo 식이야. KL 안의 짝이 첫 줄은 <b>posterior</b>, 셋째 줄은 <b>prior</b>라는 점을 헷갈리지 마.",
+  "page": "L11 p.6",
+  "width": 420
+ },
+ {
+  "slot": "l11-in02b",
+  "src": "assets/lecture11/p006_bbb_terms.png",
+  "alt": "Definition box from the slide: p(w) prior, p(D|w) likelihood, p(w|D) posterior, p(D) evidence or normalization constant, each with a one-line meaning",
+  "caption": "같은 p.6 오른쪽 정의 상자야. 위에서부터 네 용어: <b>p(w) Prior</b> = data를 보기 전 weight에 대한 믿음, <b>p(D|w) Likelihood</b> = 이 weight가 training data를 얼마나 잘 설명하나, <b>p(w|D) Posterior</b> = data를 본 뒤의 weight 분포(\"The target distribution we want to estimate\"), <b>p(D) Evidence</b> = posterior가 확률분포가 되게 하는 normalization term이야. 굵은 줄이 정의, 얇은 줄이 풀이야. T/F에선 prior와 posterior의 설명을 맞바꾼 문장이 함정이야.",
+  "page": "L11 p.6",
+  "width": 380
+ },
+ {
+  "slot": "l11-in03",
+  "src": "assets/lecture11/p007_bbb_process.png",
+  "alt": "Six-step summary of Bayes by Backprop: sample epsilon, form w as mu plus softplus of rho times epsilon, theta equals mu and rho, define f, take gradients w.r.t. mu and rho, and sample weights at inference",
+  "caption": "1번부터 6번까지 순서대로 읽어. 1–2번이 <b>reparameterization trick</b>이야: 무작위성은 ε ~ 𝒩(0, I) 쪽에만 두고, w = μ + σ ∘ ε로 만들어서 μ와 ρ까지 gradient가 흘러가게 해. <b>빨간 상자 log(1 + exp(ρ)) = softplus</b>가 σ야. 화살표 설명대로 \"To ensure non-negativity\", 즉 ρ가 음수여도 σ가 항상 양수가 되게 해. 그래서 3번에서 학습 변수는 θ = (μ, ρ)야 (p.5의 θ = (μ, σ)와 표기만 달라). 4–5번이 loss f와 gradient update, 6번이 inference 때 weight를 여러 번 뽑아 uncertainty를 재는 단계야.",
+  "page": "L11 p.7",
+  "width": 500
+ },
+ {
+  "slot": "l11-in04",
+  "src": "assets/lecture11/p009_mcdropout_vs_bbb.png",
+  "alt": "Comparison table: MC Dropout samples dropout masks, is approximate Bayesian inference, simple and efficient; Bayes by Backprop samples network weights, is an explicit Bayesian neural network, more principled but computationally expensive",
+  "caption": "왼쪽 열이 MC Dropout(L10 p.27), 오른쪽 열이 Bayes by Backprop이고 행마다 한 축씩 비교해. 1행은 <b>무엇을 뽑나</b>: dropout masks ↔ network weights. 2행은 <b>얼마나 Bayesian인가</b>: Approximate ↔ Explicit. 3행은 <b>대가</b>: Simple and efficient ↔ \"More principled but computationally expensive\". T/F에선 두 열의 칸을 맞바꾼 문장이 함정이야.",
+  "page": "L11 p.9",
+  "width": 420
+ },
+ {
+  "slot": "l11-in05",
+  "src": "assets/lecture11/p014_ll4al_pipeline.png",
+  "alt": "Learning loss pipeline: unlabeled pool goes through the model with its loss prediction module, producing a column of predicted losses, and human oracles annotate the top-K data points into the labeled training set",
+  "caption": "왼쪽에서 오른쪽으로 읽어. Unlabeled pool의 sample을 전부 model(겹친 두 직사각형 = model + loss prediction module)에 넣으면, sample마다 <b>predicted loss</b> 칸이 하나씩 쌓여. 그중 값이 큰 <b>top-K</b>만 사람(Human oracles)이 label을 달아서 Labeled training set에 넣어. <b>acquisition score가 손으로 짠 식(entropy 등)이 아니라 학습한 module의 출력</b>이라는 게 L10과 다른 점이야.",
+  "page": "L11 p.14",
+  "width": 440
+ },
+ {
+  "slot": "l11-in06",
+  "src": "assets/lecture11/p011_loss_module.png",
+  "alt": "A model with a loss prediction module: input goes into the model, which outputs the target prediction, while a small loss prediction module attached under the model outputs a loss prediction",
+  "caption": "위 큰 상자가 원래 task model이고 출력이 Target prediction(분류 결과 등)이야. 밑에 붙은 작은 상자가 <b>loss prediction module</b>이고 출력이 Loss prediction(숫자 하나)이야. 작은 상자가 model 밑에 <b>붙어 있는</b> 모양이 \"Input: intermediate features from the backbone\"을 뜻해. 입력 사진을 따로 받는 게 아니라 model 중간 feature를 받아. \"lightweight\"라 추가 비용이 작아.",
+  "page": "L11 p.11",
+  "width": 440
+ },
+ {
+  "slot": "l11-in07",
+  "src": "assets/lecture11/p013_ranking_loss.png",
+  "alt": "Pairwise ranking loss for the loss prediction module: max of zero and negative sign times the difference of predicted losses plus margin epsilon, where the sign is +1 if l_i is greater than l_j and -1 otherwise",
+  "caption": "sample 두 개 x<sub>i</sub>, x<sub>j</sub>를 한 쌍으로 봐. l은 <b>실제</b> loss, l̂(햇)은 module이 <b>예측한</b> loss야. 𝟙(l<sub>i</sub>, l<sub>j</sub>)은 실제로 i가 더 어려우면 +1, 아니면 −1인 <b>부호</b>야. 예측 차이 l̂<sub>i</sub> − l̂<sub>j</sub>가 그 부호 방향으로 margin ε 넘게 벌어져 있으면 max(0, ·) = 0이라 loss가 없어. 순서가 틀렸거나 차이가 ε보다 작을 때만 벌을 줘. <b>그래서 l̂의 절대값은 몰라도 되고 \"어느 쪽이 더 어려운가\"만 맞히면 돼</b> (p.12 MSE와의 차이).",
+  "page": "L11 p.13",
+  "width": 480
+ },
+ {
+  "slot": "l11-in08",
+  "src": "assets/lecture11/p017_vaal_overview.png",
+  "alt": "VAAL architecture: labeled and unlabeled images go through a shared beta-VAE encoder into a latent space and decoder; a discriminator on the latent predicts labeled or unlabeled; samples judged unlabeled go to the oracle within budget and join the labeled set used by the task learner",
+  "caption": "<b>빨간 상자 안(① 단계)</b>을 먼저 봐: labeled set의 x<sub>L</sub>과 unlabeled set의 x<sub>U</sub>가 <b>같은</b> β-VAE Enc를 지나 latent space로 가 (Dec는 상자 밖 오른쪽에서 복원만 해). 오른쪽 위 분홍 Discriminator가 latent를 보고 \"labeled? / unlabeled?\"를 맞혀 (② p.18). \"unlabeled?\"로 판정된 x<sub>U</sub>가 화살표를 따라 Budget → Oracle로 가서 label (x<sub>U</sub>, y)를 받고 labeled set에 합쳐져 (③–④ p.19–20). 왼쪽 위 노란 Task learner는 labeled set (x<sub>L</sub>, y<sub>L</sub>)으로만 학습하고 <b>고르는 데는 안 끼어</b>.",
+  "page": "L11 p.17",
+  "width": 480
+ },
+ {
+  "slot": "l11-in08b",
+  "src": "assets/lecture11/p017_vaal_losses.png",
+  "alt": "VAE loss equations of VAAL: L_VAE equals lambda1 times the rec term plus lambda2 times the adv term; the rec term has reconstruction and beta-KL parts for labeled and unlabeled data; the adv term is minus log D for both labeled and unlabeled latents",
+  "caption": "p.17 아래 VAE 쪽 식 세 줄이야. 첫 줄: ℒ<sub>VAE</sub> = λ<sub>1</sub>·ℒ<sup>rec</sup> + λ<sub>2</sub>·ℒ<sup>adv</sup>. 둘째 줄 ℒ<sup>rec</sup>은 labeled x<sup>l</sup>과 unlabeled u <b>둘 다</b> 복원(log p<sub>θ</sub>) − β·KL(latent ‖ prior)이야 — β-VAE의 β가 여기 있어 (부호는 슬라이드 그대로). 셋째 줄 ℒ<sup>adv</sup>는 −log D를 labeled·unlabeled <b>둘 다</b>에 걸어서, VAE가 unlabeled도 \"labeled\"처럼 보이게 discriminator를 속이게 해. discriminator 쪽 식 ℒ<sub>D</sub>는 p.18에 있어.",
+  "page": "L11 p.17",
+  "width": 500
+ },
+ {
+  "slot": "l11-in09",
+  "src": "assets/lecture11/p024_mal_architecture.png",
+  "alt": "MAL architecture: labeled and unlabeled data go through a shared feature encoder F, a normalization layer, then a classifier C producing softmax p with cross-entropy and entropy losses, and a discriminator D with a BCE loss; high-entropy and unlabeled samples go to the oracle",
+  "caption": "왼쪽에서 오른쪽으로 읽어. Labeled · Unlabeled data가 <b>같은 Feature Encoder F</b>(빨간 상자, p.24 강조)를 지나 Normalized feature가 돼. 거기서 두 갈래야: 위는 <b>Classifier C</b> → softmax p → labeled엔 ℒ<sub>CE</sub>, unlabeled엔 ℒ<sub>Ent</sub>(entropy). 아래는 <b>Discriminator D</b> → ℒ<sub>BCE</sub>(labeled인가 unlabeled인가). 두 점수가 오른쪽 <b>\"High Entropy & Unlabeled\"</b> 상자에서 합쳐져 Oracle에게 갈 sample을 정해 (점선 = label을 받아 Labeled data로 돌아감). p.25·26 그림은 같은 구조에서 빨간 상자만 C, D로 옮긴 거야.",
+  "page": "L11 p.24",
+  "width": 500
+ },
+ {
+  "slot": "l11-in10",
+  "src": "assets/lecture11/p028_mal_ce.png",
+  "alt": "MAL step 1 cross-entropy loss on labeled samples with a temperature-scaled classifier over the normalized feature W transpose F(x) divided by the norm of F(x)",
+  "caption": "<b>Step 1. Supervised Training</b> 식이야: labeled sample (x<sup>l</sup>, y)로 F와 C를 <b>보통 cross entropy</b>로 학습해 (𝟙[k = y]가 정답 class만 남겨). 식 안의 W<sup>⊤</sup>F(x)/‖F(x)‖는 feature를 길이 1로 normalize한 뒤 class weight W와 내적한 값(cosine 유사도와 비슷한 꼴)이고, 1/T는 temperature 역할의 scale이야 (<i>T의 이름은 슬라이드에 없는 보충</i>). σ는 softmax야.",
+  "page": "L11 p.28",
+  "width": 460
+ },
+ {
+  "slot": "l11-in10b",
+  "src": "assets/lecture11/p028_mal_minimax.png",
+  "alt": "MAL step 2 minimax on unlabeled data: entropy loss, min over F max over C, F updated by gradient descent and C by gradient ascent",
+  "caption": "<b>Step 2. Minimax Training on Unlabeled Data</b> 식이야. 위에서 아래로: 첫 줄은 unlabeled u의 예측 entropy ℒ<sub>Ent</sub>, 둘째 줄은 <b>min over F, max over C</b>야. 아래 두 줄이 그 뜻이야: θ<sub>F</sub>는 <b>−</b>α<sub>1</sub>∇(entropy를 내림), θ<sub>C</sub>는 <b>+</b>α<sub>2</sub>∇(entropy를 올림). <b>부호 하나로 F와 C의 역할이 갈려</b>. 둘을 바꾼 문장이 대표 함정이야.",
+  "page": "L11 p.28",
+  "width": 400
+ }
+]

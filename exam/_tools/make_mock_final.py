@@ -17,6 +17,9 @@ CONFIG = {
     '10': dict(TITLE='Active Learning I', STEM='10_Active_Learning_I',
                TF=['Q2', 'Q6', 'Q8', 'Q10', 'Q12'], MC=['Q16', 'Q20', 'Q22'], PC=['AL-2', 'AL-4'],
                DATE='2026-11-19', REVIEW='작성자와 다른 Sonnet이 정답을 가리고 먼저 푼 뒤 대조함 (code card는 독립 테스트)'),
+    '11': dict(TITLE='Active Learning II', STEM='11_Active_Learning_II',
+               TF=['Q3', 'Q5', 'Q11', 'Q12', 'Q15'], MC=['Q19', 'Q21', 'Q22'], PC=['AL-9', 'AL-12'],
+               DATE='2026-11-26', REVIEW='작성자와 다른 Sonnet이 정답을 가리고 먼저 푼 뒤 대조함 (code card는 numpy 미러 테스트 + 독립 검수)'),
 }
 NUM = sys.argv[1] if len(sys.argv) > 1 else sorted(CONFIG)[-1]
 _c = CONFIG[NUM]
