@@ -6,5 +6,17 @@
  {
   "slot": "l10-in07c",
   "file": "viz_l10_bald.html"
+ },
+ {
+  "slot": "l10-vz01",
+  "file": "viz_l10_measures.html"
+ },
+ {
+  "slot": "l10-vz02",
+  "file": "viz_l10_qbc3.html"
+ },
+ {
+  "slot": "l10-vz03",
+  "file": "viz_l10_diversity.html"
  }
 ]

@@ -1,0 +1,57 @@
+<figure class="viz" id="viz-l11-games">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">VAAL과 MAL은 누가 누구와 무엇을 두고 겨루나</p></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 720 388" role="img" aria-label="top row VAAL: labeled and unlabeled images go through a beta-VAE encoder into latent z, a discriminator predicts 1 for labeled and 0 for unlabeled while the VAE tries to make both look labeled; select samples the discriminator calls unlabeled. bottom row MAL: a shared encoder F feeds a classifier C and a discriminator D; F minimizes entropy and C maximizes it on unlabeled data; D is trained separately with BCE; select samples with high entropy and D score near 0">
+<defs><marker id="viz-l11-games-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker><marker id="viz-l11-games-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--accent)"/></marker><marker id="viz-l11-games-at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--trap)"/></marker></defs>
+<text class="t b" x="12" y="22" style="font-size:15px">VAAL — β-VAE ↔ D: "labeled 출신이냐"를 두고 겨뤄</text>
+<text class="t t-trap" x="244" y="52" text-anchor="middle">VAE: 둘 다 "labeled(1)"로 보이게 속여 (ℒ<tspan baseline-shift="sub" font-size="10">adv</tspan>, p.17)</text>
+<path class="ln-trap" stroke-width="1.4" fill="none" d="M138 92 C 165 58, 320 58, 346 96" stroke-dasharray="5 4" marker-end="url(#viz-l11-games-at)"/>
+<rect class="box-data" x="12" y="82" width="40" height="28" rx="5"/><text class="t b mono" x="32" y="100.5" text-anchor="middle">x<tspan baseline-shift="sub" font-size="10">L</tspan></text>
+<rect class="box-data" x="12" y="126" width="40" height="28" rx="5"/><text class="t b mono" x="32" y="144.5" text-anchor="middle">x<tspan baseline-shift="sub" font-size="10">U</tspan></text>
+<line class="ln-ink" stroke-width="1.4" x1="52" y1="96" x2="84" y2="110" marker-end="url(#viz-l11-games-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="52" y1="140" x2="84" y2="126" marker-end="url(#viz-l11-games-ar)"/>
+<rect class="box-train" x="86" y="94" width="104" height="48" rx="5"/><text class="t b" x="138" y="122.5" text-anchor="middle">β-VAE Enc</text>
+<line class="ln-ink" stroke-width="1.4" x1="190" y1="118" x2="222" y2="118" marker-end="url(#viz-l11-games-ar)"/>
+<rect class="box-data" x="224" y="104" width="40" height="28" rx="5"/><text class="t b mono" x="244" y="122.5" text-anchor="middle">z</text>
+<line class="ln-ink" stroke-width="1.4" x1="264" y1="118" x2="300" y2="118" marker-end="url(#viz-l11-games-ar)"/>
+<rect class="box-train" x="302" y="98" width="92" height="40" rx="5"/><text class="t b" x="348" y="122.5" text-anchor="middle">D</text>
+<text class="t b mono" x="404" y="112">z<tspan baseline-shift="sub" font-size="10">L</tspan> → 1</text>
+<text class="t b mono" x="404" y="132">z<tspan baseline-shift="sub" font-size="10">U</tspan> → 0</text>
+<text class="t t-m" x="404" y="152">ℒ<tspan baseline-shift="sub" font-size="10">D</tspan>: BCE (p.18)</text>
+<text class="t t-m" x="86" y="166">task learner는 (x<tspan baseline-shift="sub" font-size="10">L</tspan>, y<tspan baseline-shift="sub" font-size="10">L</tspan>)로 따로 학습 · 점수엔 안 낌</text>
+<line class="ln-ink" stroke-width="1.4" x1="486" y1="120" x2="554" y2="120" marker-end="url(#viz-l11-games-ar)"/>
+<rect class="f-accs ln-acc" x="556" y="84" width="156" height="74" rx="8"/>
+<text class="t b t-acc" x="634" y="106" text-anchor="middle">고르기 (p.19)</text>
+<text class="t " x="634" y="126" text-anchor="middle">D가 "unlabeled"로 본 것</text>
+<text class="t t-m" x="634" y="147" text-anchor="middle">representativeness만</text>
+<line class="grid" x1="0" y1="182" x2="720" y2="182"/>
+<text class="t b" x="12" y="208" style="font-size:15px">MAL — F ↔ C: "entropy"를 두고 겨루고, D는 옆에서 따로</text>
+<rect class="box-data" x="12" y="268" width="40" height="28" rx="5"/><text class="t b mono" x="32" y="286.5" text-anchor="middle">x<tspan baseline-shift="sub" font-size="10">L</tspan></text>
+<rect class="box-data" x="12" y="312" width="40" height="28" rx="5"/><text class="t b mono" x="32" y="330.5" text-anchor="middle">x<tspan baseline-shift="sub" font-size="10">U</tspan></text>
+<line class="ln-ink" stroke-width="1.4" x1="52" y1="282" x2="84" y2="296" marker-end="url(#viz-l11-games-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="52" y1="326" x2="84" y2="312" marker-end="url(#viz-l11-games-ar)"/>
+<rect class="box-train" x="86" y="280" width="104" height="48" rx="5"/><text class="t b" x="138" y="308.5" text-anchor="middle">F (encoder)</text>
+<text class="t b t-acc" x="138" y="348" text-anchor="middle">min ℒ<tspan baseline-shift="sub" font-size="10">Ent</tspan></text>
+<text class="t mono t-acc" x="138" y="368" text-anchor="middle">θ<tspan baseline-shift="sub" font-size="10">F</tspan> − α<tspan baseline-shift="sub" font-size="10">1</tspan>∇ℒ<tspan baseline-shift="sub" font-size="10">Ent</tspan></text>
+<path class="ln-ink" stroke-width="1.4" fill="none" d="M190 294 L240 262 L300 262" marker-end="url(#viz-l11-games-ar)"/>
+<path class="ln-ink" stroke-width="1.4" fill="none" d="M190 314 L240 346 L300 346" marker-end="url(#viz-l11-games-ar)"/>
+<rect class="box-train" x="302" y="244" width="92" height="36" rx="5"/><text class="t b" x="348" y="266.5" text-anchor="middle">C</text>
+<rect class="box-train" x="302" y="328" width="92" height="36" rx="5"/><text class="t b" x="348" y="350.5" text-anchor="middle">D</text>
+<text class="t b t-acc" x="404" y="252">max ℒ<tspan baseline-shift="sub" font-size="10">Ent</tspan></text>
+<text class="t t-acc mono" x="404" y="272">θ<tspan baseline-shift="sub" font-size="10">C</tspan> + α<tspan baseline-shift="sub" font-size="10">2</tspan>∇ℒ<tspan baseline-shift="sub" font-size="10">Ent</tspan></text>
+<text class="t t-m" x="404" y="292">(x<tspan baseline-shift="sub" font-size="10">L</tspan>엔 ℒ<tspan baseline-shift="sub" font-size="10">CE</tspan>)</text>
+<text class="t " x="404" y="342">ℒ<tspan baseline-shift="sub" font-size="10">BCE</tspan> (p.26)</text>
+<text class="t t-m" x="404" y="362">minimax 식 밖</text>
+<path class="ln-trap" stroke-width="1.6" fill="none" d="M150 278 C 165 236, 250 230, 300 250" stroke-dasharray="5 4" marker-start="url(#viz-l11-games-at)" marker-end="url(#viz-l11-games-at)"/>
+<text class="t t-trap b" x="206" y="234" text-anchor="middle">ℒ<tspan baseline-shift="sub" font-size="10">Ent</tspan> 줄다리기 (p.28–29)</text>
+<rect class="f-accs ln-acc" x="556" y="260" width="156" height="96" rx="8"/>
+<text class="t b t-acc" x="634" y="282" text-anchor="middle">고르기 (p.30)</text>
+<text class="t " x="634" y="303" text-anchor="middle">C의 entropy 높음</text>
+<text class="t " x="634" y="323" text-anchor="middle">그리고 D 점수 ≈ 0</text>
+<text class="t t-m" x="634" y="344" text-anchor="middle">uncertainty + rep.</text>
+<path class="ln-ink" stroke-width="1.4" fill="none" d="M538 256 L554 284" marker-end="url(#viz-l11-games-ar)"/>
+<path class="ln-ink" stroke-width="1.4" fill="none" d="M538 348 L554 332" marker-end="url(#viz-l11-games-ar)"/>
+  </svg>
+  </div>
+  <figcaption>위 줄이 VAAL, 아래 줄이 MAL이고 둘 다 왼쪽에서 오른쪽으로 읽어. 파란 상자는 gradient로 학습되는 network, 주황 점선은 서로 반대 방향으로 미는 "겨루기"야. <b>VAAL</b>은 β-VAE가 D를 속여 x<sub>L</sub>, x<sub>U</sub> 둘 다 labeled(1)처럼 보이게 하고 (ℒ<sup>adv</sup><sub>VAE</sub>, p.17), D는 z<sub>L</sub> → 1, z<sub>U</sub> → 0을 맞혀 (ℒ<sub>D</sub>, p.18). 그래도 "unlabeled"로 구분되는 sample을 골라 (p.19). 겨루는 대상은 "출신"이고, task learner는 점수에 안 껴. <b>MAL</b>은 같은 F 위에 C와 D가 붙어. F와 C는 <b>entropy 하나</b>를 두고 반대로 움직여: F는 min (θ<sub>F</sub> − α<sub>1</sub>∇ℒ<sub>Ent</sub>), C는 max (θ<sub>C</sub> + α<sub>2</sub>∇ℒ<sub>Ent</sub>) (p.28–29). D는 그 minimax 식에 없고 BCE로 따로 학습돼 (p.26 그림). 고를 땐 C의 entropy가 높고 D 점수가 0에 가까운 sample을 골라 (p.30). <b>VAAL의 겨루기 = VAE ↔ D, MAL의 minimax = F ↔ C</b>. 짝을 바꾼 지문, F = min · C = max를 바꾼 지문이 함정이야. 두 점수를 합치는 식은 슬라이드에 없어. 개념 그림, L11 p.17–19 · p.24–30.</figcaption>
+</figure>

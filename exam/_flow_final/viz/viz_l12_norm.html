@@ -1,0 +1,119 @@
+<figure class="viz" id="viz-l12-norm">
+  <div class="viz-head"><span class="viz-tag">개념 그림</span><p class="viz-title">per-patch normalization: 밝기·대비가 달라도 무늬가 같으면 같은 target</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 374" role="img" aria-label="two patches with the same edge pattern but different brightness become the same target after per-patch normalization">
+<defs><marker id="viz-l12-norm-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
+<text class="t b" x="20" y="24">밝은 patch A</text>
+<rect class="f-surf" x="20" y="34" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="54" text-anchor="middle">180</text>
+<rect class="f-surf" x="50" y="34" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="54" text-anchor="middle">180</text>
+<rect class="f-surf" x="80" y="34" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="54" text-anchor="middle">180</text>
+<rect class="f-accs" x="110" y="34" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="54" text-anchor="middle">240</text>
+<rect class="f-surf" x="20" y="64" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="84" text-anchor="middle">180</text>
+<rect class="f-surf" x="50" y="64" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="84" text-anchor="middle">180</text>
+<rect class="f-accs" x="80" y="64" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="84" text-anchor="middle">240</text>
+<rect class="f-accs" x="110" y="64" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="84" text-anchor="middle">240</text>
+<rect class="f-surf" x="20" y="94" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="114" text-anchor="middle">180</text>
+<rect class="f-accs" x="50" y="94" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="114" text-anchor="middle">240</text>
+<rect class="f-accs" x="80" y="94" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="114" text-anchor="middle">240</text>
+<rect class="f-accs" x="110" y="94" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="114" text-anchor="middle">240</text>
+<rect class="f-accs" x="20" y="124" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="144" text-anchor="middle">240</text>
+<rect class="f-accs" x="50" y="124" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="144" text-anchor="middle">240</text>
+<rect class="f-accs" x="80" y="124" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="144" text-anchor="middle">240</text>
+<rect class="f-accs" x="110" y="124" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="144" text-anchor="middle">240</text>
+<text class="t mono" x="162" y="80">μ = 217.5</text>
+<text class="t mono" x="162" y="102">σ = 29.0</text>
+<text class="t b" x="20" y="182">어두운 patch B</text>
+<rect class="f-surf" x="20" y="192" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="212" text-anchor="middle">30</text>
+<rect class="f-surf" x="50" y="192" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="212" text-anchor="middle">30</text>
+<rect class="f-surf" x="80" y="192" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="212" text-anchor="middle">30</text>
+<rect class="f-accs" x="110" y="192" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="212" text-anchor="middle">70</text>
+<rect class="f-surf" x="20" y="222" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="242" text-anchor="middle">30</text>
+<rect class="f-surf" x="50" y="222" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="242" text-anchor="middle">30</text>
+<rect class="f-accs" x="80" y="222" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="242" text-anchor="middle">70</text>
+<rect class="f-accs" x="110" y="222" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="242" text-anchor="middle">70</text>
+<rect class="f-surf" x="20" y="252" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="272" text-anchor="middle">30</text>
+<rect class="f-accs" x="50" y="252" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="272" text-anchor="middle">70</text>
+<rect class="f-accs" x="80" y="252" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="272" text-anchor="middle">70</text>
+<rect class="f-accs" x="110" y="252" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="272" text-anchor="middle">70</text>
+<rect class="f-accs" x="20" y="282" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="35" y="302" text-anchor="middle">70</text>
+<rect class="f-accs" x="50" y="282" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="65" y="302" text-anchor="middle">70</text>
+<rect class="f-accs" x="80" y="282" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="95" y="302" text-anchor="middle">70</text>
+<rect class="f-accs" x="110" y="282" width="30" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="125" y="302" text-anchor="middle">70</text>
+<text class="t mono" x="162" y="238">μ = 55.0</text>
+<text class="t mono" x="162" y="260">σ = 19.4</text>
+<polyline class="ln-ink" stroke-width="1.4" fill="none" points="262,94 300,94 300,172"/>
+<polyline class="ln-ink" stroke-width="1.4" fill="none" points="262,252 300,252 300,172"/>
+<line class="ln-ink" stroke-width="1.4" x1="300" y1="172" x2="446" y2="172" marker-end="url(#viz-l12-norm-ar)"/>
+<text class="t b mono" x="374" y="160" text-anchor="middle">(x − μ) / σ</text>
+<text class="t t-acc b" x="374" y="194" text-anchor="middle">patch마다 따로</text>
+<text class="t t-ok b" x="450" y="104">A·B 둘 다 같은 target</text>
+<rect class="f-surf" x="450" y="112" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="472" y="132" text-anchor="middle">−1.3</text>
+<rect class="f-surf" x="494" y="112" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="516" y="132" text-anchor="middle">−1.3</text>
+<rect class="f-surf" x="538" y="112" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="560" y="132" text-anchor="middle">−1.3</text>
+<rect class="f-accs" x="582" y="112" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="604" y="132" text-anchor="middle">+0.8</text>
+<rect class="f-surf" x="450" y="142" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="472" y="162" text-anchor="middle">−1.3</text>
+<rect class="f-surf" x="494" y="142" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="516" y="162" text-anchor="middle">−1.3</text>
+<rect class="f-accs" x="538" y="142" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="560" y="162" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="582" y="142" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="604" y="162" text-anchor="middle">+0.8</text>
+<rect class="f-surf" x="450" y="172" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="472" y="192" text-anchor="middle">−1.3</text>
+<rect class="f-accs" x="494" y="172" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="516" y="192" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="538" y="172" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="560" y="192" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="582" y="172" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="604" y="192" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="450" y="202" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="472" y="222" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="494" y="202" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="516" y="222" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="538" y="202" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="560" y="222" text-anchor="middle">+0.8</text>
+<rect class="f-accs" x="582" y="202" width="44" height="30" style="stroke:var(--line);stroke-width:1"/>
+<text class="t mono" x="604" y="222" text-anchor="middle">+0.8</text>
+<text class="t" x="20" y="340">밝기(μ)·대비(σ)는 target에서 빠지고, patch 안의 무늬(edge)만 맞히면 돼.</text>
+<text class="t t-trap" x="20" y="362">함정: 사진 전체·dataset 평균으로 나누는 게 아니야 → 그러면 A·B의 밝기 차이가 그대로 남아.</text>
+  </svg>
+  </div>
+  <figcaption>왼쪽 두 patch(4×4 pixel, 설명용 숫자, σ는 N으로 나눈 값)는 무늬가 같고 밝기·대비만 달라. 각 patch <b>자기 자신의</b> 평균 μ와 표준편차 σ로 "minus mean, divide by std"를 하면 (p.32 "per-patch") 오른쪽처럼 둘이 똑같은 target이 돼. 파란 칸은 밝은 쪽 pixel이야. p.32에선 이 normalized pixel target이 ft · lin 둘 다 가장 좋아. 밝기 같은 쉬운 부분이 빠지고 국소 무늬를 맞혀야 해서 더 좋은 feature를 배운다는 건 해석이야 (원 논문은 local contrast를 키운다고 설명, 논문 보충) (개념 그림, L12 p.32).</figcaption>
+</figure>

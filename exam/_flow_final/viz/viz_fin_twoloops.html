@@ -1,0 +1,67 @@
+<figure class="viz" id="viz-fin-twoloops">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">같은 "점수 매겨서 고르기" 고리, 고르는 방향과 target 주인이 반대: pseudo label 쪽 vs active learning</p></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 432" role="img" aria-label="two loops with the same four steps. Left loop: model scores candidates, picks the most confident ones, and its own prediction becomes the target for re-training, which risks locking or confirmation bias. Right loop: model scores unlabeled samples, picks the most uncertain or least represented ones, a human labels them, and the model is re-trained. Below each loop, example methods from L07 to L11">
+    <defs><marker id="viz-fin-twoloops-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
+    <line class="grid" x1="350" y1="8" x2="350" y2="372"/>
+    <!-- ===== A: self-made target ===== -->
+    <text class="t b" x="10" y="22">A. 모델이 만든 target으로 다시 학습</text>
+    <text class="t t-m" x="10" y="42">pseudo label · self-training 꼴</text>
+    <rect class="box-train" x="10" y="58" width="120" height="44" rx="6"/>
+    <text class="t b" x="70" y="85" text-anchor="middle">model</text>
+    <rect class="box" x="200" y="58" width="140" height="44" rx="6"/>
+    <text class="t" x="270" y="85" text-anchor="middle">후보마다 점수</text>
+    <rect class="box" x="200" y="140" width="140" height="48" rx="6" stroke-width="2"/>
+    <text class="t b" x="270" y="160" text-anchor="middle">확신하는 것</text>
+    <text class="t b" x="270" y="179" text-anchor="middle">고르기 (점수 ↑)</text>
+    <rect class="box" x="10" y="140" width="120" height="48" rx="6" stroke-width="2"/>
+    <text class="t" x="70" y="160" text-anchor="middle">target =</text>
+    <text class="t b" x="70" y="179" text-anchor="middle">모델 자기 예측</text>
+    <line class="ln-ink" x1="132" y1="80" x2="196" y2="80" stroke-width="1.3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <line class="ln-ink" x1="270" y1="104" x2="270" y2="136" stroke-width="1.3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <line class="ln-ink" x1="198" y1="164" x2="134" y2="164" stroke-width="1.3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <line class="ln-trap" x1="70" y1="138" x2="70" y2="106" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <text class="t" x="78" y="126">다시 학습</text>
+    <text class="t t-trap b" x="10" y="214">⚠ 틀린 target이 자기 강화돼</text>
+    <text class="t t-trap" x="10" y="233">locking (L08 p.16 · 23) = confirmation bias (L07 p.20)</text>
+    <text class="t b" x="10" y="262">예</text>
+    <text class="t" x="10" y="284">Standard MIL: 사진마다 1등 window (L08 p.20)</text>
+    <text class="t" x="10" y="304">OICR: 1등 proposal + 주변 (L08 p.36–37)</text>
+    <text class="t" x="10" y="324">CAM seed: 점수 높은 pixel (L09 p.27)</text>
+    <text class="t" x="10" y="344">Boxly: 예측 전체 재사용 (p.56, 고르기 없음)</text>
+    <text class="t t-m" x="10" y="364">FixMatch (중간): confidence ≥ τ (L07 p.45)</text>
+    <!-- ===== B: ask a human ===== -->
+    <text class="t b" x="360" y="22">B. 고른 sample을 사람에게 묻기</text>
+    <text class="t t-m" x="360" y="42">active learning 꼴 (L10 p.5)</text>
+    <rect class="box-train" x="360" y="58" width="120" height="44" rx="6"/>
+    <text class="t b" x="420" y="85" text-anchor="middle">model</text>
+    <rect class="box" x="550" y="58" width="140" height="44" rx="6"/>
+    <text class="t" x="620" y="78" text-anchor="middle">unlabeled마다</text>
+    <text class="t" x="620" y="95" text-anchor="middle">점수 U(x)</text>
+    <rect class="box" x="550" y="140" width="140" height="48" rx="6" stroke-width="2"/>
+    <text class="t b" x="620" y="160" text-anchor="middle">정보 큰 것</text>
+    <text class="t b" x="620" y="179" text-anchor="middle">고르기 (budget B)</text>
+    <rect class="box" x="360" y="140" width="120" height="48" rx="6" stroke-width="2"/>
+    <text class="t" x="420" y="160" text-anchor="middle">target =</text>
+    <text class="t b" x="420" y="179" text-anchor="middle">사람이 단 label</text>
+    <line class="ln-ink" x1="482" y1="80" x2="546" y2="80" stroke-width="1.3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <line class="ln-ink" x1="620" y1="104" x2="620" y2="136" stroke-width="1.3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <line class="ln-ink" x1="548" y1="164" x2="484" y2="164" stroke-width="1.3" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <line class="ln-ok" x1="420" y1="138" x2="420" y2="106" stroke-width="1.6" marker-end="url(#viz-fin-twoloops-ar)"/>
+    <text class="t" x="428" y="126">다시 학습</text>
+    <text class="t t-ok b" x="360" y="214">target은 사람이 줘</text>
+    <text class="t t-m" x="360" y="233">대가는 annotation 비용 → 적게 · 골라서</text>
+    <text class="t b" x="360" y="262">예 (고르는 sample)</text>
+    <text class="t" x="360" y="284">LC · Entropy · BALD: U 큰 것 (L10)</text>
+    <text class="t t-trap" x="360" y="304">Margin: U 작은 것 ← 방향 반대 (p.12)</text>
+    <text class="t" x="360" y="324">Loss Pred.: 예측 loss top-K (L11 p.14)</text>
+    <text class="t" x="360" y="344">VAAL: D가 unlabeled로 본 것 (L11 p.19)</text>
+    <text class="t" x="360" y="364">MAL: entropy ↑ + D score ≈ 0 (L11 p.30)</text>
+    <!-- bottom -->
+    <line class="grid" x1="10" y1="380" x2="690" y2="380"/>
+    <text class="t b" x="10" y="400">고르는 방향: A = 확신하는 것 ↔ B = 헷갈리는 · loss 큰 · 덜 덮인 것</text>
+    <text class="t b" x="10" y="420">target 주인: A = 모델 ↔ B = 사람</text>
+  </svg>
+  </div>
+  <figcaption>두 고리 모두 왼쪽 위 <b>model</b>에서 시작해 시계 방향으로 돌아: 점수 매기기 → 고르기 → target 정하기 → 다시 학습. 파란 박스가 gradient로 학습되는 model이고, 아래 줄의 굵은 테두리 박스 두 개(고르기 · target)가 두 고리에서 <b>반대</b>인 단계야. A(왼쪽)는 모델이 <b>제일 확신하는</b> 후보를 골라 그 예측을 그대로 target으로 써. 그래서 주황 점선(다시 학습)에서 틀린 target이 계속 다시 뽑히는 위험이 있어: L08은 이걸 locking, L07은 confirmation bias라고 불러. B(오른쪽)는 정보가 큰 sample, 곧 모델이 <b>제일 헷갈리는</b>(L11 Loss Pred.는 loss가 <b>큰</b>, VAAL · MAL은 labeled set이 <b>덜 덮은</b>) sample을 골라 <b>사람</b>에게 label을 받아: "Select informative samples → Human annotation → Retrain the model → Repeat" (L10 p.5). 주황 글씨 Margin만 점수가 <b>작을수록</b> 먼저 골라. Boxly는 확신으로 거르지 않고 직전 round 예측 전체를 다시 target으로 써서 "고르기" 단계가 없는 예외야. A 쪽 L08–L09 방법은 대개 sample이 아니라 한 사진 안의 window · proposal · pixel을 골라. 두 고리를 한 그림 문법으로 묶은 건 정리용 해석이야 (슬라이드 밖 보충; 근거 페이지는 그림 안 각 줄).</figcaption>
+</figure>

@@ -1,0 +1,66 @@
+<figure class="viz" id="viz-l08-locking">
+  <div class="viz-head"><span class="viz-tag">흐름</span><p class="viz-title">번갈아 고치기와 locking: 한 번 틀린 box가 계속 다시 뽑혀</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 320" role="img" aria-label="left: loop of initialize, re-train with the box fixed, and re-localize with the detector fixed. Right: three iterations on a person image where the face box is picked at t equals 1 and its score keeps rising, so it is picked again at t equals 2 and 3">
+    <defs><marker id="viz-l08-locking-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
+    <!-- loop -->
+    <rect class="box-data" x="20" y="34" width="180" height="36" rx="4"/>
+    <text class="t b" x="110" y="57" text-anchor="middle">Initialize (첫 box)</text>
+    <line class="ln-ink" x1="110" y1="70" x2="110" y2="104" stroke-width="1.3" marker-end="url(#viz-l08-locking-ar)"/>
+    <rect class="box-train" x="20" y="106" width="180" height="54" rx="6"/>
+    <text class="t b" x="110" y="128" text-anchor="middle">Re-train</text>
+    <text class="t" x="110" y="149" text-anchor="middle">box 고정 → detector 학습</text>
+    <line class="ln-ink" x1="80" y1="160" x2="80" y2="204" stroke-width="1.3" marker-end="url(#viz-l08-locking-ar)"/>
+    <text class="t t-m" x="88" y="187">detector</text>
+    <rect class="box" x="20" y="206" width="180" height="54" rx="6"/>
+    <text class="t b" x="110" y="228" text-anchor="middle">Re-localize</text>
+    <text class="t" x="110" y="249" text-anchor="middle">detector 고정 → argmax box</text>
+    <path class="ln-ink" d="M200 233 H222 V133 H204" stroke-width="1.3" marker-end="url(#viz-l08-locking-ar)"/>
+    <text class="t t-m" x="228" y="187">box</text>
+    <!-- iterations -->
+    <text class="t b" x="275" y="22" style="font-size:14px">같은 사진에서 t = 1, 2, 3</text>
+    <g transform="translate(275,0)">
+      <text class="t b mono" x="60" y="50" text-anchor="middle">t = 1</text>
+      <rect class="f-surf ln-m" x="0" y="60" width="120" height="140" rx="4"/>
+      <circle class="f-m" style="fill-opacity:.45" cx="60" cy="96" r="11"/>
+      <rect class="f-m" style="fill-opacity:.45" x="44" y="110" width="32" height="76" rx="6"/>
+      <rect class="ln-m dash" x="36" y="80" width="48" height="112" stroke-width="1.5"/>
+      <rect class="ln-trap" x="45" y="81" width="30" height="30" stroke-width="2.6"/>
+      <text class="t mono" x="0" y="222">face  <tspan class="b t-trap">0.55</tspan></text>
+      <text class="t mono t-m" x="0" y="242">whole 0.50</text>
+      <text class="t t-trap b" x="0" y="264">→ face 선택</text>
+    </g>
+    <g transform="translate(420,0)">
+      <text class="t b mono" x="60" y="50" text-anchor="middle">t = 2</text>
+      <rect class="f-surf ln-m" x="0" y="60" width="120" height="140" rx="4"/>
+      <circle class="f-m" style="fill-opacity:.45" cx="60" cy="96" r="11"/>
+      <rect class="f-m" style="fill-opacity:.45" x="44" y="110" width="32" height="76" rx="6"/>
+      <rect class="ln-m dash" x="36" y="80" width="48" height="112" stroke-width="1.5"/>
+      <rect class="ln-trap" x="45" y="81" width="30" height="30" stroke-width="2.6"/>
+      <text class="t mono" x="0" y="222">face  <tspan class="b t-trap">0.74</tspan> ↑</text>
+      <text class="t mono t-m" x="0" y="242">whole 0.47</text>
+      <text class="t t-trap b" x="0" y="264">→ face 또 선택</text>
+    </g>
+    <g transform="translate(565,0)">
+      <text class="t b mono" x="60" y="50" text-anchor="middle">t = 3</text>
+      <rect class="f-surf ln-m" x="0" y="60" width="120" height="140" rx="4"/>
+      <circle class="f-m" style="fill-opacity:.45" cx="60" cy="96" r="11"/>
+      <rect class="f-m" style="fill-opacity:.45" x="44" y="110" width="32" height="76" rx="6"/>
+      <rect class="ln-m dash" x="36" y="80" width="48" height="112" stroke-width="1.5"/>
+      <rect class="ln-trap" x="45" y="81" width="30" height="30" stroke-width="2.6"/>
+      <text class="t mono" x="0" y="222">face  <tspan class="b t-trap">0.90</tspan> ↑</text>
+      <text class="t mono t-m" x="0" y="242">whole 0.44</text>
+      <text class="t t-trap b" x="0" y="264">→ locking</text>
+    </g>
+    <line class="ln-ink" x1="397" y1="130" x2="418" y2="130" stroke-width="1.3" marker-end="url(#viz-l08-locking-ar)"/>
+    <line class="ln-ink" x1="542" y1="130" x2="563" y2="130" stroke-width="1.3" marker-end="url(#viz-l08-locking-ar)"/>
+    <!-- legend -->
+    <g transform="translate(20,300)">
+      <rect class="ln-trap" x="0" y="-11" width="22" height="13" stroke-width="2.4"/><text class="t" x="30" y="0">고른 box (face = part)</text>
+      <rect class="ln-m dash" x="200" y="-11" width="22" height="13" stroke-width="1.5"/><text class="t" x="230" y="0">못 뽑힌 box (whole = 정답)</text>
+      <text class="t t-m" x="430" y="0">점수는 설명용</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>왼쪽이 standard MIL의 고리야. Initialize로 첫 box를 잡고, Re-train은 <b>box를 고정</b>하고 detector를 바꾸고, Re-localize는 <b>detector를 고정</b>하고 argmax로 box를 바꿔 (p.16, p.20). 오른쪽은 그 고리를 같은 사진에서 세 번 돈 모습이야. 굵은 주황 테두리가 고른 box, 회색 점선이 못 뽑힌 box야. t = 1에 얼굴(part)이 근소하게 이겨서 뽑히면, 그 box로 학습하니까 얼굴 점수만 올라가서 t = 2, 3에도 또 뽑혀. 이게 "Overfitting (locking) to predicted windows"고, 시작이 나쁘면 못 빠져나오는 게 "Sensitive to initialization (local minimum)"이야 (p.16, p.23). 점수는 설명용이야 (개념 그림, L08 p.16 · p.20 · p.23).</figcaption>
+</figure>

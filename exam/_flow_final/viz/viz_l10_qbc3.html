@@ -1,0 +1,70 @@
+<figure class="viz" id="viz-l10-qbc3">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">같은 committee, 세 가지 갈림 점수: Voter · Consensus · KL은 서로 다른 걸 써</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+<svg viewBox="0 0 720 358" role="img" aria-label="Four committee members all predict cat 0.55 dog 0.45. Voter entropy: argmax votes cat 4 dog 0, entropy 0. Consensus entropy: average (0.55, 0.45), entropy about 0.69, high. KL divergence: each member equals the average, mean KL 0.">
+<defs><marker id="viz-l10-qbc-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--ink)"/></marker></defs>
+<text class="t b" x="12" y="22" style="font-size:14px">경우 X: committee 4개가 전부 (cat .55, dog .45)로 똑같이 살짝 헷갈림</text>
+<text class="t b t-acc" x="12" y="52">committee</text>
+<rect class="box-train" x="12" y="66" width="134" height="40" rx="5"/>
+<text class="t mono" x="79" y="91" text-anchor="middle">θ₁: (.55, .45)</text>
+<rect class="box-train" x="12" y="120" width="134" height="40" rx="5"/>
+<text class="t mono" x="79" y="145" text-anchor="middle">θ₂: (.55, .45)</text>
+<rect class="box-train" x="12" y="174" width="134" height="40" rx="5"/>
+<text class="t mono" x="79" y="199" text-anchor="middle">θ₃: (.55, .45)</text>
+<rect class="box-train" x="12" y="228" width="134" height="40" rx="5"/>
+<text class="t mono" x="79" y="253" text-anchor="middle">θ₄: (.55, .45)</text>
+<line class="ln-ink" x1="146" y1="86" x2="162" y2="86" stroke-width="1.2"/>
+<line class="ln-ink" x1="146" y1="248" x2="162" y2="248" stroke-width="1.2"/>
+<line class="ln-ink" x1="146" y1="140" x2="162" y2="140" stroke-width="1.2"/>
+<line class="ln-ink" x1="146" y1="194" x2="162" y2="194" stroke-width="1.2"/>
+<line class="ln-ink" x1="162" y1="86" x2="162" y2="278" stroke-width="1.2"/>
+<text class="t b" x="184" y="48">Voter Entropy (p.16)</text>
+<text class="t t-m" x="380" y="48">Uses: Final class labels only</text>
+<line class="ln-ink" x1="162" y1="80" x2="182" y2="80" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box" x="184" y="58" width="128" height="44" rx="5"/>
+<text class="t " x="248" y="85" text-anchor="middle">argmax → 표 1장</text>
+<line class="ln-ink" x1="312" y1="80" x2="330" y2="80" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box-data" x="332" y="58" width="150" height="44" rx="5"/>
+<text class="t mono" x="407" y="77" text-anchor="middle">cat 4 · dog 0</text>
+<text class="t t-m" x="407" y="95" text-anchor="middle">V/C = (1, 0)</text>
+<line class="ln-ink" x1="482" y1="80" x2="500" y2="80" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box-loss" x="502" y="58" width="96" height="44" rx="12"/>
+<text class="t mono" x="550" y="85" text-anchor="middle">H(V/C)</text>
+<line class="ln-ink" x1="598" y1="80" x2="614" y2="80" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<text class="t mono b t-m" x="618" y="86" style="font-size:15px">U = 0</text>
+<text class="t t-m" x="184" y="120">확률 크기를 버려서 '전원 cat'으로 봄</text>
+<text class="t b" x="184" y="146">Consensus Entropy (p.17)</text>
+<text class="t t-m" x="380" y="146">Uses: Full probability distributions</text>
+<line class="ln-ink" x1="162" y1="178" x2="182" y2="178" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box" x="184" y="156" width="128" height="44" rx="5"/>
+<text class="t " x="248" y="183" text-anchor="middle">class별 평균</text>
+<line class="ln-ink" x1="312" y1="178" x2="330" y2="178" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box-data" x="332" y="156" width="150" height="44" rx="5"/>
+<text class="t mono" x="407" y="175" text-anchor="middle">P_C = (.55, .45)</text>
+<text class="t t-m" x="407" y="193" text-anchor="middle">평평한 평균</text>
+<line class="ln-ink" x1="482" y1="178" x2="500" y2="178" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box-loss" x="502" y="156" width="96" height="44" rx="12"/>
+<text class="t mono" x="550" y="183" text-anchor="middle">H(P_C)</text>
+<line class="ln-ink" x1="598" y1="178" x2="614" y2="178" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<text class="t mono b t-trap" x="618" y="184" style="font-size:15px">U ≈ 0.69</text>
+<text class="t t-trap" x="184" y="218">평균만 봐서 '같이 헷갈림'도 높게 침</text>
+<text class="t b" x="184" y="244">KL Divergence (p.18)</text>
+<text class="t t-m" x="380" y="244">Uses: Distance between distributions</text>
+<line class="ln-ink" x1="162" y1="276" x2="182" y2="276" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box" x="184" y="254" width="128" height="44" rx="5"/>
+<text class="t " x="248" y="281" text-anchor="middle">각 θ_c vs P_C</text>
+<line class="ln-ink" x1="312" y1="276" x2="330" y2="276" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box-data" x="332" y="254" width="150" height="44" rx="5"/>
+<text class="t mono" x="407" y="273" text-anchor="middle">KL = 0, 0, 0, 0</text>
+<text class="t t-m" x="407" y="291" text-anchor="middle">다들 평균과 같음</text>
+<line class="ln-ink" x1="482" y1="276" x2="500" y2="276" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<rect class="box-loss" x="502" y="254" width="96" height="44" rx="12"/>
+<text class="t mono" x="550" y="281" text-anchor="middle">(1/C)Σ KL</text>
+<line class="ln-ink" x1="598" y1="276" x2="614" y2="276" stroke-width="1.2" marker-end="url(#viz-l10-qbc-ar)"/>
+<text class="t mono b t-m" x="618" y="282" style="font-size:15px">U = 0</text>
+<text class="t t-m" x="184" y="316">서로 다른가만 봄 → 0</text>
+<text class="t t-m" x="12" y="346">Y(둘은 .9 : .1, 둘은 .1 : .9)면 셋 다 높고, Z(넷 다 .9 : .1)면 Consensus만 ≈ 0.33 → 바로 위 표(Y, Z행)</text>
+</svg>
+</div>
+  <figcaption>왼쪽 committee 4개의 예측이 세 갈래로 들어가. 위 줄이 Voter, 가운데가 Consensus, 아래가 KL이고, 각 줄을 왼쪽에서 오른쪽으로 읽어 (개념 그림, 위 표의 경우 X). 회색 칸은 중간 결과, 주황 둥근 칸이 마지막 점수 식이야. 줄 오른쪽 위 "Uses"는 p.19 표 문구 그대로야. Voter는 argmax로 표만 세서 4 : 0 → <b>0</b>, Consensus는 평균 분포 (.55, .45)의 entropy라 <b>≈ 0.69로 높아</b>, KL은 모두가 평균과 같아서 <b>0</b>이야. <b>같은 committee라도 "무엇을 쓰나"(label만 / 평균 분포 / 평균과의 거리)에 따라 갈림 점수가 완전히 달라져.</b> X에서 Consensus만 높은 이유("같이 헷갈림"을 못 거름)는 해석이고, 이걸 거르는 게 BALD의 둘째 항이야 (L10 p.16–19).</figcaption>
+</figure>

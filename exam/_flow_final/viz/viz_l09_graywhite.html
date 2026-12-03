@@ -1,0 +1,48 @@
+<figure class="viz" id="viz-l09-graywhite">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">Gray box vs White box: map을 backward로 얻나, forward 값으로 얻나</p></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 366" role="img" aria-label="gray box keeps the classifier and back-propagates the score to the input pixels; white box CAM replaces FC with GAP and a 1x1 conv and reuses the class weights on the feature maps in the forward pass">
+<defs><marker id="viz-l09-graywhite-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker><marker id="viz-l09-graywhite-art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--trap)"/></marker></defs>
+<text class="t b" x="12" y="22" style="font-size:15px">Gray box — gradient saliency · SmoothGrad (p.20–22)</text>
+<rect class="box-data" x="14" y="48" width="40" height="34" rx="4"/><text class="t b mono" x="34" y="70" text-anchor="middle">I</text>
+<line class="ln-ink" x1="56" y1="65" x2="80" y2="65" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box" x="82" y="48" width="92" height="34" rx="5"/><text class="t b" x="128" y="69.5" text-anchor="middle">conv layers</text>
+<line class="ln-ink" x1="176" y1="65" x2="200" y2="65" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box" x="202" y="48" width="140" height="34" rx="5"/><text class="t b" x="272" y="69.5" text-anchor="middle">FC (그대로 둠)</text>
+<line class="ln-ink" x1="344" y1="65" x2="368" y2="65" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<text class="t b mono" x="372" y="70" style="font-size:15px">S<tspan dy="4" style="font-size:12.5px">c</tspan><tspan dy="-4"></tspan></text>
+<polyline class="ln-trap" points="386,86 386,108 34,108 34,88" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#viz-l09-graywhite-art)"/>
+<text class="t t-trap b" x="210" y="126" text-anchor="middle">backward: ∂S<tspan dy="4" style="font-size:12.5px">c</tspan><tspan dy="-4">/∂I (map마다 따로 계산)</tspan></text>
+<text class="t b" x="430" y="60">map = 입력 pixel 해상도</text>
+<text class="t t-trap" x="430" y="80">→ vanilla는 salt-and-pepper (p.21)</text>
+<text class="t t-m" x="430" y="100">구조는 안 바꿈</text>
+<line class="grid" x1="0" y1="150" x2="700" y2="150"/>
+<text class="t b t-acc" x="12" y="176" style="font-size:15px">White box — CAM (p.24–25)</text>
+<rect class="box-data" x="14" y="196" width="40" height="34" rx="4"/><text class="t b mono" x="34" y="218" text-anchor="middle">I</text>
+<line class="ln-ink" x1="56" y1="213" x2="80" y2="213" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box" x="82" y="196" width="92" height="34" rx="5"/><text class="t b" x="128" y="217.5" text-anchor="middle">conv layers</text>
+<line class="ln-ink" x1="176" y1="213" x2="200" y2="213" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box-data" x="202" y="192" width="40" height="34" rx="2"/>
+<rect class="box-data" x="208" y="198" width="40" height="34" rx="2"/>
+<rect class="box-data" x="214" y="204" width="40" height="34" rx="2"/>
+<text class="t mono t-m" x="234" y="252" text-anchor="middle">f<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"> (14×14)</tspan></text>
+<line class="ln-ink" x1="256" y1="213" x2="278" y2="213" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box" x="280" y="196" width="52" height="34" rx="5"/><text class="t b" x="306" y="217.5" text-anchor="middle">GAP</text>
+<line class="ln-ink" x1="334" y1="213" x2="354" y2="213" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box-train" x="356" y="196" width="96" height="34" rx="5"/><text class="t b" x="404" y="217.5" text-anchor="middle">1×1 conv w</text>
+<line class="ln-ink" x1="454" y1="213" x2="476" y2="213" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<text class="t b mono" x="480" y="218" style="font-size:15px">S<tspan dy="4" style="font-size:12.5px">c</tspan><tspan dy="-4"></tspan></text>
+<polyline class="ln-ink" points="222,260 222,288 300,288" stroke-width="1.4" fill="none" marker-end="url(#viz-l09-graywhite-ar)"/>
+<rect class="box" x="302" y="270" width="150" height="36" rx="5"/><text class="t mono b" x="377" y="292.5" text-anchor="middle">Σ<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"> w<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"> f<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"></tspan></tspan></tspan></text>
+<line class="ln-acc" x1="404" y1="232" x2="404" y2="268" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text class="t t-acc" x="410" y="254">같은 w 재사용</text>
+<line class="ln-ink" x1="454" y1="288" x2="478" y2="288" stroke-width="1.4" marker-end="url(#viz-l09-graywhite-ar)"/>
+<text class="t b" x="482" y="284">CAM: forward만, gradient 계산 X</text>
+<text class="t t-trap" x="482" y="304">map = conv 해상도 → 뭉개짐 (p.29)</text>
+<text class="t t-m" x="530" y="218">FC 빼고 GAP + 1×1 conv</text>
+<line class="grid" x1="0" y1="330" x2="700" y2="330"/>
+<text class="t t-m" x="12" y="354">공통 한계: 둘 다 분류에 필요한 부분만 밝혀 — "Asking apples from the oranges tree" (p.23)</text>
+  </svg>
+  </div>
+  <figcaption>위 줄이 gray box, 아래 줄이 white box야. 둘 다 왼쪽에서 오른쪽으로 읽어. 파란 박스는 CAM에서 class weight를 가진 layer, 주황 점선은 backward 계산이야. Gray box는 classifier 구조를 그대로 두고 점수 S<sub>c</sub>에서 입력 사진까지 <b>거꾸로 미분</b>해서 map을 얻어. 그래서 map이 입력 pixel 단위야. vanilla는 salt-and-pepper고 SmoothGrad는 평균해서 줄여 (p.21–22). White box(CAM)는 FC를 빼고 GAP + 1×1 conv로 바꿔서, 분류에 쓴 <b>같은 w</b>를 feature map에 곱하기만 하면 map이 나와 (backward 불필요, p.25). 대신 map이 마지막 conv 크기(14×14)라 경계가 뭉개져. 주의: gray box 정의는 "activations <b>or</b> gradients"라서 gradient만 쓰는 건 아니야 (p.20). 그림은 슬라이드 예시(gradient)만 그렸어. 두 방법 모두 classifier 학습엔 backprop을 써 (L09 p.20–25, p.29).</figcaption>
+</figure>

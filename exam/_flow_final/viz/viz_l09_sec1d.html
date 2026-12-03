@@ -1,0 +1,36 @@
+<figure class="viz" id="viz-l09-sec1d">
+  <div class="viz-head"><span class="viz-tag">개념 그림</span><p class="viz-title">SEC를 pixel 한 줄로: seed는 좁게, expansion은 넓게, CRF는 경계에서 멈춤</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 372" role="img" aria-label="a CAM curve along one pixel row peaks only on the head; thresholds give narrow foreground seeds; the seeding loss keeps them, expansion via GWRP widens the prediction possibly past the edge, and the CRF constrain loss cuts it at the color edge">
+<defs><marker id="viz-l09-sec1d-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker><marker id="viz-l09-sec1d-art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--trap)"/></marker></defs>
+<text class="t b" x="12" y="20" style="font-size:15px">① CAM 한 줄 (pixel row) → seed</text>
+<rect class="f-accs" x="250" y="30" width="252" height="120" rx="0" style="fill-opacity:.55"/>
+<text class="t t-acc" x="494" y="46" text-anchor="end">실제 물체 (모름)</text>
+<line class="ax" x1="70" y1="150" x2="670" y2="150"/>
+<text class="t t-m mono" x="64" y="154" text-anchor="end">0</text>
+<polyline class="ln-ink" points="70.0,147.6 75.0,147.6 80.0,147.6 85.0,147.5 90.0,147.5 95.0,147.5 100.0,147.4 105.0,147.3 110.0,147.3 115.0,147.2 120.0,147.1 125.0,147.0 130.0,146.9 135.0,146.8 140.0,146.7 145.0,146.6 150.0,146.5 155.0,146.3 160.0,146.1 165.0,146.0 170.0,145.8 175.0,145.6 180.0,145.4 185.0,145.1 190.0,144.9 195.0,144.6 200.0,144.3 205.0,144.0 210.0,143.6 215.0,143.2 220.0,142.6 225.0,141.9 230.0,140.9 235.0,139.6 240.0,137.7 245.0,135.1 250.0,131.5 255.0,126.8 260.0,120.8 265.0,113.3 270.0,104.4 275.0,94.3 280.0,83.2 285.0,71.8 290.0,60.8 295.0,50.9 300.0,42.9 305.0,37.6 310.0,35.2 315.0,35.9 320.0,39.7 325.0,45.9 330.0,53.9 335.0,62.9 340.0,72.1 345.0,80.8 350.0,88.4 355.0,94.6 360.0,99.2 365.0,102.3 370.0,104.1 375.0,104.8 380.0,104.8 385.0,104.3 390.0,103.6 395.0,103.0 400.0,102.6 405.0,102.6 410.0,103.0 415.0,104.0 420.0,105.4 425.0,107.2 430.0,109.4 435.0,111.8 440.0,114.5 445.0,117.2 450.0,120.0 455.0,122.6 460.0,125.2 465.0,127.5 470.0,129.7 475.0,131.6 480.0,133.3 485.0,134.8 490.0,136.1 495.0,137.3 500.0,138.2 505.0,139.1 510.0,139.8 515.0,140.4 520.0,141.0 525.0,141.5 530.0,142.0 535.0,142.4 540.0,142.8 545.0,143.2 550.0,143.5 555.0,143.8 560.0,144.1 565.0,144.4 570.0,144.7 575.0,145.0 580.0,145.2 585.0,145.4 590.0,145.6 595.0,145.8 600.0,146.0 605.0,146.2 610.0,146.3 615.0,146.5 620.0,146.6 625.0,146.7 630.0,146.9 635.0,147.0 640.0,147.1 645.0,147.1 650.0,147.2 655.0,147.3 660.0,147.4 665.0,147.4 670.0,147.5" stroke-width="2" fill="none"/>
+<line class="ln-trap" x1="70" y1="83.0" x2="670" y2="83.0" stroke-width="1.2" stroke-dasharray="6 4"/>
+<line class="ln-m" x1="70" y1="143.5" x2="670" y2="143.5" stroke-width="1.2" stroke-dasharray="2 3"/>
+<text class="t t-trap" x="666" y="78.04" text-anchor="end">high → foreground</text>
+<text class="t t-m" x="666" y="138.52" text-anchor="end">low → background</text>
+<text class="t b" x="332" y="70">head (discriminative)</text>
+<text class="t b" x="12" y="186">seed</text>
+<rect class="f-m" x="70" y="172" width="142" height="20" rx="0" style="fill-opacity:.45"/><rect class="box-data" x="212" y="172" width="69" height="20" rx="0" stroke-dasharray="3 3"/><rect class="f-acc" x="281" y="172" width="65" height="20" rx="0"/><rect class="box-data" x="346" y="172" width="204" height="20" rx="0" stroke-dasharray="3 3"/><rect class="f-m" x="550" y="172" width="120" height="20" rx="0" style="fill-opacity:.45"/><line class="ln-ink" x1="250.0" y1="166" x2="250.0" y2="198" stroke-width="2.4"/><line class="ln-ink" x1="502.0" y1="166" x2="502.0" y2="198" stroke-width="2.4"/>
+<text class="t t-acc b" x="310" y="210" text-anchor="middle">FG seed</text>
+<text class="t t-m" x="406" y="210" text-anchor="middle">ignore (보충)</text>
+<text class="t t-m" x="141" y="210" text-anchor="middle">BG seed</text>
+<text class="t b" x="508" y="164">색 경계 (image edge)</text>
+<text class="t b t-trap" x="12" y="234">② Seeding loss</text>
+<text class="t t-m" x="240" y="230" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px">seed pixel에서만 CE → 좁지만 거의 맞음</text>
+<rect class="f-m" x="70" y="240" width="211" height="18" rx="0" style="fill-opacity:.45"/><rect class="f-acc" x="281" y="240" width="65" height="18" rx="0"/><rect class="f-m" x="346" y="240" width="324" height="18" rx="0" style="fill-opacity:.45"/><line class="ln-ink" x1="250.0" y1="234" x2="250.0" y2="264" stroke-width="2.4"/><line class="ln-ink" x1="502.0" y1="234" x2="502.0" y2="264" stroke-width="2.4"/>
+<text class="t b t-trap" x="12" y="284">③ Expansion (GWRP)</text>
+<text class="t t-m" x="240" y="280" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px">"image 점수가 높으려면 꽤 넓어야" → 넓힘</text>
+<rect class="f-m" x="70" y="290" width="148" height="18" rx="0" style="fill-opacity:.45"/><rect class="f-traps" x="218" y="290" width="32" height="18" rx="0" style="stroke:var(--trap)" stroke-dasharray="4 3"/><rect class="f-acc" x="250" y="290" width="252" height="18" rx="0"/><rect class="f-traps" x="502" y="290" width="42" height="18" rx="0" style="stroke:var(--trap)" stroke-dasharray="4 3"/><rect class="f-m" x="544" y="290" width="126" height="18" rx="0" style="fill-opacity:.45"/><line class="ln-ink" x1="250.0" y1="284" x2="250.0" y2="314" stroke-width="2.4"/><line class="ln-ink" x1="502.0" y1="284" x2="502.0" y2="314" stroke-width="2.4"/>
+<text class="t b t-trap" x="12" y="334">④ Constrain (CRF)</text>
+<text class="t t-m" x="240" y="330" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px">넓힌 걸 색 경계에서 자름 → 물체에 맞춤</text>
+<rect class="f-m" x="70" y="340" width="180" height="18" rx="0" style="fill-opacity:.45"/><rect class="f-acc" x="250" y="340" width="252" height="18" rx="0"/><rect class="f-m" x="502" y="340" width="168" height="18" rx="0" style="fill-opacity:.45"/><line class="ln-ink" x1="250.0" y1="334" x2="250.0" y2="364" stroke-width="2.4"/><line class="ln-ink" x1="502.0" y1="334" x2="502.0" y2="364" stroke-width="2.4"/>
+<text class="t t-trap" x="526" y="329" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px">경계를 넘음</text>
+  </svg>
+  </div>
+  <figcaption>사진의 pixel 한 줄을 옆으로 펴 놓은 그림이야. 위에서 아래로 읽어. 파란 칠 = foreground 예측, 회색 = background, 점선 빈칸 = label 없음(ignore), 굵은 세로선 = 물체 경계와 겹치는 색 경계(image edge)야. ① CAM은 머리(discriminative part)에서만 높아서, threshold로 high → foreground, low → background seed를 정하면 FG seed가 좁아 (p.27). ② Seeding loss는 그 확실한 seed만 학습해. ③ Expansion loss는 GWRP로 "꽤 많은 pixel이 높아야 점수가 높다"는 압력을 줘서 넓혀. 이때 경계를 넘을 수도 있어(주황). ④ Constrain loss는 CRF로 다듬은 출력을 따라가게 해서 넓힌 예측을 색 경계에 맞춰 (p.31). SEC = 좁게 확실히(Seed) → 넓히고(Expand) → 경계에서 멈추기(Constrain)야. BG seed를 CAM의 low 구간에서 잡은 건 p.27 그대로고, 논문에선 BG seed가 별도 saliency에서 와 (보충). 두 개의 threshold와 ignore 구간, ②–④를 순서대로 그린 건 설명용이야. 실제론 세 loss를 <b>동시에</b> 더해서 학습해 (개념 그림, L09 p.27, p.30–31).</figcaption>
+</figure>

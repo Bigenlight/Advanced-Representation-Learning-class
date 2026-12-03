@@ -6,5 +6,21 @@
  {
   "slot": "l12-in14v",
   "file": "viz_l12_tokenflow.html"
+ },
+ {
+  "slot": "l12-vz01",
+  "file": "viz_l12_target.html"
+ },
+ {
+  "slot": "l12-vz02",
+  "file": "viz_l12_redund.html"
+ },
+ {
+  "slot": "l12-vz03",
+  "file": "viz_l12_proto.html"
+ },
+ {
+  "slot": "l12-vz04",
+  "file": "viz_l12_norm.html"
  }
 ]

@@ -1,0 +1,14 @@
+[
+ {
+  "slot": "fin-vz01",
+  "file": "viz_fin_supmap.html"
+ },
+ {
+  "slot": "fin-vz02",
+  "file": "viz_fin_tasks.html"
+ },
+ {
+  "slot": "fin-vz03",
+  "file": "viz_fin_twoloops.html"
+ }
+]

@@ -1,0 +1,46 @@
+<figure class="viz" id="viz-l08-lse">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">hard max vs log-sum-exp: gradient가 window 몇 개로 가나</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 680 290" role="img" aria-label="three bar charts for windows w1 w2 w3 with scores 3, 2.9 and minus 1. Hard max gradient is 1, 0, 0. Log-sum-exp gradient is 0.52, 0.47, 0.01">
+    <text class="t b" x="20" y="22" style="font-size:14px">① 점수 A(x_b)</text>
+    <text class="t b" x="250" y="22" style="font-size:14px">② hard max의 gradient</text>
+    <text class="t b" x="480" y="22" style="font-size:14px">③ LSE의 gradient = softmax(A)</text>
+    <!-- panel 1: zero at y=150, 30px per unit -->
+    <line class="ax" x1="20" y1="150" x2="200" y2="150"/>
+    <rect class="f-m" style="fill-opacity:.5" x="34" y="60" width="38" height="90"/>
+    <rect class="f-m" style="fill-opacity:.5" x="92" y="63" width="38" height="87"/>
+    <rect class="f-m" style="fill-opacity:.5" x="150" y="150" width="38" height="30"/>
+    <text class="t mono" x="53" y="52" text-anchor="middle">3</text>
+    <text class="t mono" x="111" y="55" text-anchor="middle">2.9</text>
+    <text class="t mono" x="169" y="142" text-anchor="middle">−1</text>
+    <!-- panel 2: 90px per unit -->
+    <line class="ax" x1="250" y1="150" x2="430" y2="150"/>
+    <rect class="f-acc" x="264" y="60" width="38" height="90"/>
+    <rect class="f-m" style="fill-opacity:.5" x="322" y="148" width="38" height="2"/>
+    <rect class="f-m" style="fill-opacity:.5" x="380" y="148" width="38" height="2"/>
+    <text class="t mono" x="283" y="52" text-anchor="middle">1</text>
+    <text class="t mono t-trap b" x="341" y="140" text-anchor="middle">0</text>
+    <text class="t mono" x="399" y="140" text-anchor="middle">0</text>
+    <text class="t t-trap" x="341" y="104" text-anchor="middle">신호</text>
+    <text class="t t-trap" x="341" y="122" text-anchor="middle">없음</text>
+    <!-- panel 3 -->
+    <line class="ax" x1="480" y1="150" x2="660" y2="150"/>
+    <rect class="f-acc" x="494" y="103" width="38" height="47"/>
+    <rect class="f-acc" x="552" y="108" width="38" height="42"/>
+    <rect class="f-m" style="fill-opacity:.5" x="610" y="149" width="38" height="1"/>
+    <text class="t mono" x="513" y="95" text-anchor="middle">0.52</text>
+    <text class="t mono t-ok b" x="571" y="100" text-anchor="middle">0.47</text>
+    <text class="t mono" x="629" y="140" text-anchor="middle">0.01</text>
+    <!-- x labels -->
+    <g>
+      <text class="t t-m mono" x="53" y="200" text-anchor="middle">w1</text><text class="t t-m mono" x="111" y="200" text-anchor="middle">w2</text><text class="t t-m mono" x="169" y="200" text-anchor="middle">w3</text>
+      <text class="t t-m mono" x="283" y="200" text-anchor="middle">w1</text><text class="t t-m mono" x="341" y="200" text-anchor="middle">w2</text><text class="t t-m mono" x="399" y="200" text-anchor="middle">w3</text>
+      <text class="t t-m mono" x="513" y="200" text-anchor="middle">w1</text><text class="t t-m mono" x="571" y="200" text-anchor="middle">w2</text><text class="t t-m mono" x="629" y="200" text-anchor="middle">w3</text>
+    </g>
+    <text class="t" x="20" y="236">값: <tspan class="mono">max = 3 ≤ LSE = 3.65 ≤ max + log 3 = 4.10</tspan>  (window 3개)</text>
+    <text class="t" x="20" y="260">w2는 w1과 거의 같은 점수인데 max에선 <tspan class="t-trap b">0</tspan>, LSE에선 <tspan class="t-ok b">0.47</tspan>을 받아</text>
+    <text class="t t-m" x="20" y="282">→ 1등이 틀려도 2등이 같이 배워서 initialization에 덜 민감 (p.22)</text>
+  </svg>
+  </div>
+  <figcaption>세 칸을 왼쪽에서 오른쪽으로 읽어. ①이 window 세 개의 점수 A = [3, 2.9, −1]이고, ②·③은 그 점수 하나하나를 조금 올렸을 때 Re-train 조건의 값(max 또는 LSE)이 얼마나 오르나, 즉 gradient야. 파란 막대가 gradient를 받는 window야. hard max는 1등 w1에만 1을 주고, 거의 같은 점수인 w2엔 <b>0</b>을 줘. log-sum-exp는 softmax 비율대로 나눠서 w1 · w2가 둘 다 배워 ("Hedge your bets on multiple proposals", "Leverages multiple positive samples", p.22). 식 <span class="math">log Σ<sub>b</sub> exp A(x<sub>b</sub>)</span>는 슬라이드에 있고, gradient · 부등식 풀이와 숫자는 슬라이드 밖 보충이야 (개념 그림, L08 p.22).</figcaption>
+</figure>

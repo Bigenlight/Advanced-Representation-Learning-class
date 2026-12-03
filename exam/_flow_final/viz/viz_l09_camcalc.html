@@ -1,0 +1,41 @@
+<figure class="viz" id="viz-l09-camcalc">
+  <div class="viz-head"><span class="viz-tag">개념 그림</span><p class="viz-title">CAM 계산: 분류에 쓴 weight를 feature map에 그대로 곱해 더하면 지도가 나와</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 364" role="img" aria-label="two feature maps; classification path averages each map with GAP then applies class weights giving score 1.5; CAM path applies the same weights per location giving a map whose mean is 1.5; thresholding keeps only the head cell">
+<defs><marker id="viz-l09-camcalc-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker><marker id="viz-l09-camcalc-art" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--trap)"/></marker></defs>
+<text class="t b" x="12" y="24">feature map f<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"> (2×2)</tspan></text>
+<rect class="box-data" x="20" y="50" width="36" height="36" rx="0"/><text class="t mono b" x="38" y="73" text-anchor="middle" style="font-size:15px">4</text><rect class="box-data" x="56" y="50" width="36" height="36" rx="0"/><text class="t mono b" x="74" y="73" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="20" y="86" width="36" height="36" rx="0"/><text class="t mono b" x="38" y="109" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="56" y="86" width="36" height="36" rx="0"/><text class="t mono b" x="74" y="109" text-anchor="middle" style="font-size:15px">0</text>
+<text class="t t-m" x="56" y="140" text-anchor="middle">f₁ (머리에 반응)</text>
+<rect class="box-data" x="20" y="180" width="36" height="36" rx="0"/><text class="t mono b" x="38" y="203" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="56" y="180" width="36" height="36" rx="0"/><text class="t mono b" x="74" y="203" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="20" y="216" width="36" height="36" rx="0"/><text class="t mono b" x="38" y="239" text-anchor="middle" style="font-size:15px">2</text><rect class="box-data" x="56" y="216" width="36" height="36" rx="0"/><text class="t mono b" x="74" y="239" text-anchor="middle" style="font-size:15px">2</text>
+<text class="t t-m" x="56" y="270" text-anchor="middle">f₂ (몸에 반응)</text>
+<polyline class="ln-ink" points="94,86 118,86 118,216 94,216" fill="none" stroke-width="1.4"/>
+<line class="ln-ink" x1="118" y1="86" x2="148" y2="86" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<line class="ln-ink" x1="118" y1="216" x2="148" y2="216" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<text class="t b t-acc" x="150" y="46">분류 (forward): GAP 먼저, 그다음 w</text>
+<rect class="box" x="150" y="64" width="100" height="44" rx="5"/><text class="t b" x="200" y="82" text-anchor="middle">GAP</text><text class="t t-m" x="200" y="99" text-anchor="middle">장마다 평균</text>
+<line class="ln-ink" x1="252" y1="86" x2="268" y2="86" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<rect class="box-data" x="270" y="66" width="70" height="40" rx="5"/><text class="t mono b" x="305" y="90.5" text-anchor="middle">(1, 1)</text>
+<line class="ln-ink" x1="342" y1="86" x2="358" y2="86" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<rect class="box-train" x="360" y="62" width="110" height="48" rx="5"/><text class="t mono b" x="415" y="82" text-anchor="middle">× w<tspan dy="4" style="font-size:12.5px">dog</tspan><tspan dy="-4"></tspan></text><text class="t t-m" x="415" y="99" text-anchor="middle">= (1, 0.5)</text>
+<line class="ln-ink" x1="472" y1="86" x2="488" y2="86" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<text class="t mono" x="492" y="82">S<tspan dy="4" style="font-size:12.5px">dog</tspan><tspan dy="-4"> = 1·1 + 0.5·1</tspan></text>
+<text class="t mono b t-acc" x="492" y="104" style="font-size:15px">= 1.5</text>
+<text class="t b t-acc" x="150" y="168">CAM: 같은 w로 위치별 가중합, 그다음 평균</text>
+<rect class="box" x="150" y="194" width="120" height="44" rx="5"/><text class="t mono b" x="210" y="212" text-anchor="middle">Σ<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"> w<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"> f<tspan dy="4" style="font-size:12.5px">k</tspan><tspan dy="-4"></tspan></tspan></tspan></text><text class="t t-m" x="210" y="229" text-anchor="middle">1·f₁ + 0.5·f₂</text>
+<line class="ln-ink" x1="272" y1="216" x2="290" y2="216" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<rect class="box-data" x="294" y="180" width="36" height="36" rx="0"/><text class="t mono b" x="312" y="203" text-anchor="middle" style="font-size:15px">4</text><rect class="box-data" x="330" y="180" width="36" height="36" rx="0"/><text class="t mono b" x="348" y="203" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="294" y="216" width="36" height="36" rx="0"/><text class="t mono b" x="312" y="239" text-anchor="middle" style="font-size:15px">1</text><rect class="box-data" x="330" y="216" width="36" height="36" rx="0"/><text class="t mono b" x="348" y="239" text-anchor="middle" style="font-size:15px">1</text>
+<text class="t t-m" x="330" y="270" text-anchor="middle">M<tspan dy="4" style="font-size:12.5px">dog</tspan><tspan dy="-4"> (CAM)</tspan></text>
+<line class="ln-ink" x1="368" y1="216" x2="386" y2="216" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<text class="t mono" x="392" y="210">평균 = (4+0+1+1)/4</text>
+<text class="t mono b t-ok" x="392" y="232" style="font-size:15px">= 1.5 = S<tspan dy="4" style="font-size:12.5px">dog</tspan><tspan dy="-4"></tspan></text>
+<line class="ln-ok" x1="520" y1="112" x2="490" y2="194" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text class="t t-ok b" x="560" y="156" text-anchor="middle">같은 값 (bias 무시)</text>
+<line class="ln-ink" x1="330" y1="278" x2="330" y2="296" stroke-width="1.4" marker-end="url(#viz-l09-camcalc-ar)"/>
+<text class="t b" x="290" y="318" text-anchor="end">threshold τ = 2 (예시)</text>
+<rect class="f-traps" x="300" y="300" width="28" height="28" rx="0" stroke-width="2.2" style="stroke:var(--trap)"/><text class="t mono b" x="314" y="319" text-anchor="middle" style="font-size:15px">1</text><rect class="box-data" x="328" y="300" width="28" height="28" rx="0"/><text class="t mono b" x="342" y="319" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="300" y="328" width="28" height="28" rx="0"/><text class="t mono b" x="314" y="347" text-anchor="middle" style="font-size:15px">0</text><rect class="box-data" x="328" y="328" width="28" height="28" rx="0"/><text class="t mono b" x="342" y="347" text-anchor="middle" style="font-size:15px">0</text>
+<text class="t t-trap b" x="372" y="316">seed = 머리 칸만, 몸 (1, 1)은 버려짐</text>
+<text class="t t-m" x="372" y="338">→ discriminative area only (p.27–28)</text>
+  </svg>
+  </div>
+  <figcaption>위 줄이 분류(forward), 아래 줄이 CAM이야. 왼쪽 두 장이 마지막 conv의 feature map f<sub>1</sub>, f<sub>2</sub>이고 파란 박스 w가 GAP 뒤 class weight야. 분류는 장마다 <b>평균(GAP)</b>을 먼저 내고 w로 더해 S<sub>dog</sub> = 1.5를 얻어. CAM은 순서를 바꿔 같은 w로 feature map을 <b>위치별로 가중합</b>해 M<sub>dog</sub>를 만들어. 평균과 가중합이 둘 다 선형이라 M<sub>dog</sub>의 평균이 그대로 S<sub>dog</sub>야 (bias 무시). 그래서 map이 forward 값만으로 나와 ("without the need for separate gradient calculations", p.25). GAP 대신 feature map을 한 줄로 펴서 섞는 FC였다면 이렇게 위치별로 쪼갤 수 없어 (해석, p.24 구조 바탕). 맨 아래처럼 threshold하면 압도적인 머리 칸만 seed로 남아서, CAM이 discriminative part만 잡는 이유가 숫자로 보여. 숫자는 본문 "예시로 보면"과 같은 설명용 값이고, 식 M<sub>c</sub> = Σ<sub>k</sub> w<sub>k</sub><sup>c</sup> f<sub>k</sub>는 노트 보충이야 (개념 그림, 해석 포함, L09 p.24–28).</figcaption>
+</figure>

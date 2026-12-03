@@ -1,0 +1,65 @@
+<figure class="viz" id="viz-fin-supmap">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">label을 "얼마나 · 어떤 꼴로" 주나: 기말 세 덩어리와 중간 범위가 놓이는 자리</p></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 360" role="img" aria-label="two by three grid. Columns: labels on every sample, on a few samples, no labels. Rows: labels of the same form as the test output, and weaker labels. Fully supervised sits at strong and all; L08 and L09 weakly supervised at weak and all; L06 to L07 semi-supervised and L10 to L11 active learning at strong and few; L02 to L05 self-supervised and L12 MAE in the no-label column spanning both rows">
+    <defs><marker id="viz-fin-supmap-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/></marker></defs>
+    <!-- x axis -->
+    <line class="ln-m" x1="144" y1="16" x2="690" y2="16" stroke-width="1.3" marker-end="url(#viz-fin-supmap-ar)"/>
+    <text class="t t-m" x="146" y="34">사람이 주는 label: 많음</text>
+    <text class="t t-m" x="688" y="34" text-anchor="end">없음</text>
+    <!-- column headers -->
+    <text class="t b" x="237" y="56" text-anchor="middle">모든 sample에</text>
+    <text class="t b" x="430" y="56" text-anchor="middle">일부 sample에만</text>
+    <text class="t b" x="610" y="56" text-anchor="middle">label 0개</text>
+    <!-- row headers -->
+    <text class="t b" x="10" y="100">강한 label</text>
+    <text class="t t-m" x="10" y="120">test 출력과</text>
+    <text class="t t-m" x="10" y="138">같은 꼴</text>
+    <text class="t t-m" x="10" y="156">(box · pixel · class)</text>
+    <text class="t b" x="10" y="216">약한 label</text>
+    <text class="t t-m" x="10" y="236">test 출력보다 싼 꼴</text>
+    <text class="t t-m" x="10" y="254">(image label · web</text>
+    <text class="t t-m" x="10" y="272">· box → pixel)</text>
+    <line class="grid" x1="10" y1="180" x2="524" y2="180"/>
+    <!-- strong / all : fully supervised (reference) -->
+    <rect class="f-surf ln-m" x="144" y="68" width="186" height="104" rx="6" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <text class="t b" x="154" y="92">Fully supervised</text>
+    <text class="t" x="154" y="114">정답 box · pixel을 다 줌</text>
+    <text class="t" x="154" y="136">target: 사람</text>
+    <text class="t t-m" x="154" y="158">(비교 기준, 주제 아님)</text>
+    <!-- weak / all : L08-L09 -->
+    <rect class="f-accs ln-acc" x="144" y="188" width="186" height="104" rx="6" stroke-width="1.6"/>
+    <text class="t b t-acc" x="154" y="212">① L08 WSOD · L09 WSSS</text>
+    <text class="t" x="154" y="234">image label만 주고</text>
+    <text class="t" x="154" y="254">box · pixel은 모델이 찾음</text>
+    <text class="t" x="154" y="274">target: 모델 + 외부 단서</text>
+    <!-- strong / few : semi (mid) + active (final) -->
+    <rect class="f-surf ln-m" x="340" y="68" width="180" height="50" rx="6" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <text class="t b" x="350" y="89">L06–07 Semi (중간)</text>
+    <text class="t" x="350" y="109">target: 사람 + 모델 예측</text>
+    <rect class="f-accs ln-acc" x="340" y="122" width="180" height="50" rx="6" stroke-width="1.6"/>
+    <text class="t b t-acc" x="350" y="143">② L10–11 Active</text>
+    <text class="t" x="350" y="163">target: 사람 (고른 sample만)</text>
+    <!-- weak / few : empty -->
+    <text class="t t-m" x="430" y="236" text-anchor="middle">— (이 과목엔 없음)</text>
+    <!-- none column spans both rows -->
+    <rect class="f-surf ln-m" x="530" y="68" width="160" height="104" rx="6" stroke-width="1.3" stroke-dasharray="5 4"/>
+    <text class="t b" x="540" y="92">L02–05 SSL (중간)</text>
+    <text class="t" x="540" y="114">pretext · 두 view</text>
+    <text class="t" x="540" y="134">맞추기</text>
+    <text class="t" x="540" y="158">target: data 자체</text>
+    <rect class="f-accs ln-acc" x="530" y="188" width="160" height="104" rx="6" stroke-width="1.6"/>
+    <text class="t b t-acc" x="540" y="212">③ L12 MAE</text>
+    <text class="t" x="540" y="234">patch 75% 가리고</text>
+    <text class="t" x="540" y="254">pixel 복원</text>
+    <text class="t" x="540" y="274">target: 사진 자체</text>
+    <!-- legend -->
+    <g transform="translate(10,322)">
+      <rect class="f-accs ln-acc" x="0" y="-12" width="26" height="15" rx="3" stroke-width="1.6"/><text class="t" x="34" y="1">기말 범위 (① → ② → ③ = 강의 순서)</text>
+      <rect class="f-surf ln-m" x="330" y="-12" width="26" height="15" rx="3" stroke-width="1.3" stroke-dasharray="5 4"/><text class="t" x="364" y="1">중간 범위 · 기준점</text>
+      <text class="t t-m" x="0" y="28">① label의 질을 낮추고 → ② 양을 줄이고 → ③ 아예 없애. 두 축은 정리용 해석 (슬라이드 밖)</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>왼쪽에서 오른쪽으로 갈수록 사람이 주는 label이 <b>적어지고</b>, 위 줄은 test 때 내야 하는 출력과 <b>같은 꼴</b>의 label, 아래 줄은 그보다 <b>싼 꼴</b>의 label이야 (오른쪽 "label 0개" 칸은 위아래 줄 구분이 없어). 파란 실선 칸이 기말 범위, 회색 점선 칸이 중간 범위와 비교 기준(fully supervised)이야. 칸마다 "target:" 줄이 "학습 target을 누가 만드나"의 답이야. 핵심: <b>L08–L09</b>는 모든 사진에 label을 주지만 꼴이 약해서(image label → box · pixel) 나머지를 모델과 외부 단서가 채우고, <b>L10–L11</b>은 label 꼴은 정식인데 <b>모델이 고른 일부</b>에만 사람이 달아. 같은 "일부" 칸의 L06–L07 semi-supervised는 label 없는 나머지에 모델 예측(pseudo label)을 붙여 써서 target이 사람 + 모델 몫이고, active learning은 어디에 사람 label을 받을지를 골라 (L10 p.4–5). <b>L12</b>는 label이 0개라서 중간 범위 L02–L05와 같은 칸이고, target이 사진 자체에서 나와 (L12 p.6 · L02 p.24–28). 두 축과 칸 배치는 다섯 강의를 묶은 정리용 해석이야 (L08 p.4 · L09 p.19 · L10 p.4–5 · L12 p.9–12).</figcaption>
+</figure>

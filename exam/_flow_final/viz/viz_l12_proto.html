@@ -1,0 +1,107 @@
+<figure class="viz" id="viz-l12-proto">
+  <div class="viz-head"><span class="viz-tag">흐름</span><p class="viz-title">pre-train 뒤 평가 두 가지: lin은 encoder를 얼리고, ft는 encoder까지 학습</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 340" role="img" aria-label="pre-training trains encoder and decoder with reconstruction loss; afterwards the decoder is discarded; linear probing freezes the encoder and trains only a linear classifier; fine-tuning trains the encoder and classifier end to end">
+<defs><marker id="viz-l12-proto-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
+<text class="t b" x="8" y="22" style="font-size:15px">① MAE pre-training — label 없이 가리고 복원 (p.12)</text>
+<rect class="f-line" x="60" y="38" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="72" y="38" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="84" y="38" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-line" x="96" y="38" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="60" y="50" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-line" x="72" y="50" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="84" y="50" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="96" y="50" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="60" y="62" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="72" y="62" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-line" x="84" y="62" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="96" y="62" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="60" y="74" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="72" y="74" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="84" y="74" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="96" y="74" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<line class="ln-ink" stroke-width="1.4" x1="110" y1="62" x2="144" y2="62" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-train" x="146" y="40" width="120" height="44" rx="4"/>
+<text class="t b" x="206" y="66.5" text-anchor="middle">encoder</text>
+<line class="ln-ink" stroke-width="1.4" x1="266" y1="62" x2="290" y2="62" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-train" x="292" y="46" width="84" height="32" rx="4"/>
+<text class="t b" x="334" y="66.5" text-anchor="middle">decoder</text>
+<text class="t t-trap b" x="334" y="100" text-anchor="middle">끝나면 버림 (p.26)</text>
+<line class="ln-ink" stroke-width="1.4" x1="376" y1="62" x2="400" y2="62" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-loss" x="402" y="42" width="170" height="40" rx="4"/>
+<text class="t b" x="487" y="66.5" text-anchor="middle">reconstruction loss</text>
+<text class="t t-m" x="584" y="58">target = 원본 pixel</text>
+<text class="t t-m" x="584" y="76">label 안 씀</text>
+<line class="grid" x1="0" y1="114" x2="700" y2="114"/>
+<text class="t t-acc b" x="8" y="136">② decoder는 버리고 encoder weight만 가져와 · 입력은 가림 없는 전체 patch ("full-sequence input", p.26)</text>
+<text class="t b" x="8" y="176" style="font-size:15px">lin</text>
+<text class="t t-m" x="8" y="194">(p.28)</text>
+<rect class="f-acc" x="60" y="156" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="156" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="156" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="156" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="60" y="168" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="168" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="168" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="168" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="60" y="180" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="180" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="180" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="180" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="60" y="192" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="192" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="192" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="192" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<line class="ln-ink" stroke-width="1.4" x1="110" y1="180" x2="144" y2="180" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box" x="146" y="158" width="120" height="44" rx="4"/>
+<text class="t b" x="206" y="177" text-anchor="middle">encoder</text>
+<text class="t t-trap b" x="206" y="194" text-anchor="middle">frozen</text>
+<line class="ln-ink" stroke-width="1.4" x1="266" y1="180" x2="318" y2="180" marker-end="url(#viz-l12-proto-ar)"/>
+<line class="ln-trap" stroke-width="2" x1="285" y1="187" x2="293" y2="173"/>
+<line class="ln-trap" stroke-width="2" x1="291" y1="187" x2="299" y2="173"/>
+<text class="t t-trap b mono" x="292" y="169" text-anchor="middle">sg</text>
+<rect class="box-train" x="320" y="162" width="140" height="36" rx="4"/>
+<text class="t b" x="390" y="184.5" text-anchor="middle">linear classifier</text>
+<line class="ln-ink" stroke-width="1.4" x1="460" y1="180" x2="480" y2="180" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-loss" x="482" y="162" width="90" height="36" rx="4"/>
+<text class="t b" x="527" y="184.5" text-anchor="middle">CE (label)</text>
+<text class="t t-m" x="584" y="176">feature 품질이</text>
+<text class="t t-m" x="584" y="194">그대로 드러남</text>
+<polyline class="ln-acc" stroke-width="1.4" fill="none" points="527,198 527,214 390,214 390,204" stroke-dasharray="5 4" marker-end="url(#viz-l12-proto-ar)"/>
+<text class="t t-acc" x="400" y="230">gradient는 classifier까지만</text>
+<text class="t b" x="8" y="276" style="font-size:15px">ft</text>
+<text class="t t-m" x="8" y="294">(p.28)</text>
+<rect class="f-acc" x="60" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="60" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="60" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="60" y="292" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="72" y="292" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="84" y="292" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="96" y="292" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<line class="ln-ink" stroke-width="1.4" x1="110" y1="280" x2="144" y2="280" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-train" x="146" y="258" width="120" height="44" rx="4"/>
+<text class="t b" x="206" y="277" text-anchor="middle">encoder</text>
+<text class="t t-m" x="206" y="294" text-anchor="middle">MAE로 초기화</text>
+<line class="ln-ink" stroke-width="1.4" x1="266" y1="280" x2="318" y2="280" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-train" x="320" y="262" width="140" height="36" rx="4"/>
+<text class="t b" x="390" y="284.5" text-anchor="middle">classifier</text>
+<line class="ln-ink" stroke-width="1.4" x1="460" y1="280" x2="480" y2="280" marker-end="url(#viz-l12-proto-ar)"/>
+<rect class="box-loss" x="482" y="262" width="90" height="36" rx="4"/>
+<text class="t b" x="527" y="284.5" text-anchor="middle">CE (label)</text>
+<text class="t t-m" x="584" y="276">좋은 출발점인가</text>
+<text class="t t-m" x="584" y="294">(feature를 고침)</text>
+<polyline class="ln-acc" stroke-width="1.4" fill="none" points="527,298 527,314 206,314 206,304" stroke-dasharray="5 4" marker-end="url(#viz-l12-proto-ar)"/>
+<text class="t t-acc" x="214" y="330">gradient가 encoder까지 (end-to-end)</text>
+  </svg>
+  </div>
+  <figcaption>위에서 아래로 읽어. ① pre-training에선 가린 입력으로 encoder와 decoder를 같이 학습해 (label 없음). ② 끝나면 <b>decoder는 버리고</b> encoder만 가져와서, 가리지 않은 전체 patch를 넣어 ("just throw away the decoder", "full-sequence input", p.26). 파란 상자 = gradient로 학습, 테두리만 있는 상자 = <b>frozen</b>(고정), <b>//</b> sg = gradient가 그 아래로 안 내려감, 파란 점선 = gradient가 흐르는 범위야. <b>lin</b>은 "a single classifier on top of frozen encoder features", <b>ft</b>는 "end-to-end tuning with MAE as an initialization"이야 (p.28). 핵심: lin은 encoder를 못 고치니 pre-training이 만든 feature 품질이 그대로 드러나고, ft는 encoder까지 고쳐서 차이를 메워. 그래서 p.29–32 ablation에서 lin이 훨씬 크게 움직여 (해석). classifier가 CE로 학습된다는 건 일반적인 분류 설정이야 (슬라이드엔 loss 이름 없음) (개념 그림, L12 p.26 · p.28).</figcaption>
+</figure>

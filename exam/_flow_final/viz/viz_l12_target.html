@@ -1,0 +1,96 @@
+<figure class="viz" id="viz-l12-target">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">target이 어디서 오나: Siamese는 다른 view의 표현, MAE는 원래 pixel</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 700 382" role="img" aria-label="top: Siamese learning compares the representations of two augmented views; bottom: MAE masks 75 percent of patches, encodes visible patches, decodes, and compares the prediction with the original pixels">
+<defs><marker id="viz-l12-target-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>
+<text class="t b" x="8" y="22" style="font-size:15px">Contrastive / Siamese (SimCLR) — 다른 view의 표현을 맞춰</text>
+<rect class="box-data" x="8" y="73" width="34" height="30" rx="4"/>
+<text class="t b" x="25" y="93" text-anchor="middle">x</text>
+<text class="t t-m" x="48" y="56">aug ×2</text>
+<line class="ln-ink" stroke-width="1.4" x1="42" y1="84" x2="116" y2="60" marker-end="url(#viz-l12-target-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="42" y1="92" x2="116" y2="116" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="box-data" x="118" y="43" width="36" height="30" rx="4"/>
+<text class="t b" x="136" y="63" text-anchor="middle">x′</text>
+<rect class="box-data" x="118" y="103" width="36" height="30" rx="4"/>
+<text class="t b" x="136" y="123" text-anchor="middle">x″</text>
+<line class="ln-ink" stroke-width="1.4" x1="154" y1="58" x2="178" y2="58" marker-end="url(#viz-l12-target-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="154" y1="118" x2="178" y2="118" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="box-train" x="180" y="41" width="110" height="34" rx="4"/>
+<text class="t b" x="235" y="62.5" text-anchor="middle">encoder f</text>
+<rect class="box-train" x="180" y="101" width="110" height="34" rx="4"/>
+<text class="t b" x="235" y="122.5" text-anchor="middle">encoder f</text>
+<line class="ln-acc" stroke-width="1.4" x1="235" y1="75" x2="235" y2="101" stroke-dasharray="5 4"/>
+<text class="t t-acc" x="243" y="93">shared weights</text>
+<line class="ln-ink" stroke-width="1.4" x1="290" y1="58" x2="334" y2="58" marker-end="url(#viz-l12-target-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="290" y1="118" x2="334" y2="118" marker-end="url(#viz-l12-target-ar)"/>
+<text class="t b mono" x="346" y="63" text-anchor="middle">z′</text>
+<text class="t b mono" x="346" y="123" text-anchor="middle">z″</text>
+<line class="ln-ink" stroke-width="1.4" x1="360" y1="60" x2="398" y2="78" marker-end="url(#viz-l12-target-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="360" y1="116" x2="398" y2="98" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="box-loss" x="400" y="62" width="160" height="52" rx="4"/>
+<text class="t b" x="480" y="85" text-anchor="middle">similarity loss</text>
+<text class="t t-m" x="480" y="102" text-anchor="middle">z′ ↔ z″ 가깝게</text>
+<text class="t t-acc b" x="572" y="82">target =</text>
+<text class="t t-acc b" x="572" y="100">다른 view의 표현</text>
+<text class="t t-m" x="572" y="118">(network 출력)</text>
+<text class="t t-m" x="8" y="166">과제를 만드는 것 = augmentation → "For Siamese learning, augmentation is crucial" (p.34)</text>
+<line class="grid" x1="0" y1="186" x2="700" y2="186"/>
+<text class="t b" x="8" y="222" style="font-size:15px">Reconstructive / Auto-Encoding (MAE) — 원래 pixel을 맞춰</text>
+<rect class="box-data" x="8" y="253" width="34" height="30" rx="4"/>
+<text class="t b" x="25" y="273" text-anchor="middle">x</text>
+<text class="t t-m" x="74" y="248" text-anchor="middle">mask 75%</text>
+<line class="ln-ink" stroke-width="1.4" x1="42" y1="268" x2="104" y2="268" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="f-line" x="106" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="118" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-line" x="130" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="142" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="106" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="118" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="130" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-line" x="142" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="106" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="118" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="130" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-acc" x="142" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-acc" x="106" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5;fill-opacity:.7"/>
+<rect class="f-line" x="118" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="130" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-line" x="142" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<text class="t" x="130" y="308" text-anchor="middle">x̂ (25%만 보임)</text>
+<line class="ln-ink" stroke-width="1.4" x1="154" y1="268" x2="176" y2="268" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="box-train" x="178" y="240" width="120" height="56" rx="4"/>
+<text class="t b" x="238" y="265" text-anchor="middle">encoder</text>
+<text class="t t-m" x="238" y="282" text-anchor="middle">(큰 ViT)</text>
+<line class="ln-ink" stroke-width="1.4" x1="298" y1="268" x2="320" y2="268" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="box-train" x="322" y="252" width="82" height="32" rx="4"/>
+<text class="t b" x="363" y="272.5" text-anchor="middle">decoder</text>
+<text class="t t-m" x="363" y="246" text-anchor="middle">(작음)</text>
+<line class="ln-ink" stroke-width="1.4" x1="404" y1="268" x2="424" y2="268" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="f-trap" x="426" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="438" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="450" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="462" y="244" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="426" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="438" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="450" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="462" y="256" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="426" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="438" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="450" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="462" y="268" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="426" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="438" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="450" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<rect class="f-trap" x="462" y="280" width="12" height="12" style="stroke:var(--surface);stroke-width:1.5"/>
+<text class="t" x="450" y="308" text-anchor="middle">예측 y</text>
+<line class="ln-ink" stroke-width="1.4" x1="474" y1="268" x2="494" y2="268" marker-end="url(#viz-l12-target-ar)"/>
+<rect class="box-loss" x="496" y="243" width="164" height="50" rx="4"/>
+<text class="t b" x="578" y="265" text-anchor="middle">reconstruction loss</text>
+<text class="t t-m" x="578" y="282" text-anchor="middle">masked patch만 (논문)</text>
+<polyline class="ln-ok" stroke-width="1.8" fill="none" points="25,283 25,326 578,326 578,295" marker-end="url(#viz-l12-target-ar)"/>
+<text class="t t-ok b" x="36" y="346">target = 원본 pixel x — network가 아니라 data 그 자체</text>
+<text class="t t-m" x="8" y="372">과제를 만드는 것 = masking → "MAE can work with minimal data augmentation" (p.33)</text>
+  </svg>
+  </div>
+  <figcaption>위 줄이 contrastive / Siamese, 아래 줄이 MAE야. 둘 다 왼쪽에서 오른쪽으로 읽어. 파란 상자는 gradient로 학습되는 network, 주황 상자는 loss, 주황 칸은 decoder가 예측한 pixel, 파란 칸은 보이는 patch, 초록 선은 target이 어디서 오나야. 핵심: Siamese는 <b>다른 view의 표현 z″</b>(network가 만든 값)를 맞히고, MAE는 <b>원본 pixel x</b>(data 자체)를 맞혀. 그래서 Siamese에선 두 view를 다르게 만드는 augmentation이 곧 과제라 "crucial"이고, MAE에선 masking이 과제를 만들어서 augmentation은 "minimal"이면 돼. target이 network 출력이 아니라서 MAE엔 EMA teacher나 stop-gradient 같은 target 쪽 장치가 필요 없다는 건 해석이야. "masked patch만"과 loss 이름은 논문 보충이야 (개념 그림, L12 p.6 · p.33–34).</figcaption>
+</figure>

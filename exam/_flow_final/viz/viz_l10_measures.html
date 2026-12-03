@@ -1,0 +1,84 @@
+<figure class="viz" id="viz-l10-measures">
+  <div class="viz-head"><span class="viz-tag">구조 비교</span><p class="viz-title">LC · Margin · Entropy는 확률 벡터의 어디까지 보나: top-1 → top-2 → 전체</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+<svg viewBox="0 0 720 352" role="img" aria-label="Three columns, least confidence, margin and entropy, each showing bar charts of A = (0.5, 0.3, 0.2) and B = (0.5, 0.25, 0.25); least confidence uses only the top bar and scores both 0.5; margin uses the gap between top two bars, 0.2 vs 0.25, picks A; entropy uses all bars, 1.030 vs 1.040, picks B">
+<text class="t b" x="12" y="22" style="font-size:14px">같은 확률 벡터 A = (.5, .3, .2), B = (.5, .25, .25)를 세 기준이 어떻게 읽나</text>
+<text class="t b t-acc" x="12" y="52">Least Confidence (p.11)</text>
+<text class="t mono t-m" x="12" y="72">U = 1 − P(ŷ|x)</text>
+<text class="t " x="12" y="92">1등 하나만 봐</text>
+<line class="ax" x1="26" y1="222" x2="112" y2="222"/>
+<rect class="f-accs ln-acc" x="30" y="122.0" width="22" height="100.0" stroke-width="1.5"/>
+<text class="t mono" x="41.0" y="238" text-anchor="middle">.5</text>
+<rect class="f-surf ln-m" x="58" y="162.0" width="22" height="60.0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text class="t mono t-m" x="69.0" y="238" text-anchor="middle">.3</text>
+<rect class="f-surf ln-m" x="86" y="182.0" width="22" height="40.0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text class="t mono t-m" x="97.0" y="238" text-anchor="middle">.2</text>
+<text class="t mono t-acc" x="56" y="126.0">← 1 − .5</text>
+<text class="t b" x="69" y="260" text-anchor="middle">A</text>
+<text class="t mono" x="69" y="280" text-anchor="middle">U = 0.5</text>
+<line class="ax" x1="132" y1="222" x2="218" y2="222"/>
+<rect class="f-accs ln-acc" x="136" y="122.0" width="22" height="100.0" stroke-width="1.5"/>
+<text class="t mono" x="147.0" y="238" text-anchor="middle">.5</text>
+<rect class="f-surf ln-m" x="164" y="172.0" width="22" height="50.0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text class="t mono t-m" x="175.0" y="238" text-anchor="middle">.25</text>
+<rect class="f-surf ln-m" x="192" y="172.0" width="22" height="50.0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text class="t mono t-m" x="203.0" y="238" text-anchor="middle">.25</text>
+<text class="t mono t-acc" x="162" y="126.0">← 1 − .5</text>
+<text class="t b" x="175" y="260" text-anchor="middle">B</text>
+<text class="t mono" x="175" y="280" text-anchor="middle">U = 0.5</text>
+<text class="t b t-m" x="12" y="312">둘 다 0.5 → 구분 못 함</text>
+<text class="t b t-trap" x="248" y="52">Margin (p.12)</text>
+<text class="t mono t-m" x="248" y="72">U = P(ŷ₁|x) − P(ŷ₂|x)</text>
+<text class="t " x="248" y="92">1등 − 2등 차이만 봐</text>
+<line class="ax" x1="262" y1="222" x2="348" y2="222"/>
+<rect class="f-accs ln-acc" x="266" y="122.0" width="22" height="100.0" stroke-width="1.5"/>
+<text class="t mono" x="277.0" y="238" text-anchor="middle">.5</text>
+<rect class="f-accs ln-acc" x="294" y="162.0" width="22" height="60.0" stroke-width="1.5"/>
+<text class="t mono" x="305.0" y="238" text-anchor="middle">.3</text>
+<rect class="f-surf ln-m" x="322" y="182.0" width="22" height="40.0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text class="t mono t-m" x="333.0" y="238" text-anchor="middle">.2</text>
+<line class="ln-trap" x1="266" y1="122.0" x2="320" y2="122.0" stroke-width="1.2" stroke-dasharray="2 2"/>
+<line class="ln-trap" x1="305.0" y1="123.0" x2="305.0" y2="161.0" stroke-width="2"/>
+<text class="t mono t-trap b" x="324" y="147.0">0.2</text>
+<text class="t b" x="305" y="260" text-anchor="middle">A</text>
+<text class="t mono" x="305" y="280" text-anchor="middle">U = 0.2</text>
+<line class="ax" x1="368" y1="222" x2="454" y2="222"/>
+<rect class="f-accs ln-acc" x="372" y="122.0" width="22" height="100.0" stroke-width="1.5"/>
+<text class="t mono" x="383.0" y="238" text-anchor="middle">.5</text>
+<rect class="f-accs ln-acc" x="400" y="172.0" width="22" height="50.0" stroke-width="1.5"/>
+<text class="t mono" x="411.0" y="238" text-anchor="middle">.25</text>
+<rect class="f-surf ln-m" x="428" y="172.0" width="22" height="50.0" stroke-width="1.2" stroke-dasharray="3 3"/>
+<text class="t mono t-m" x="439.0" y="238" text-anchor="middle">.25</text>
+<line class="ln-trap" x1="372" y1="122.0" x2="426" y2="122.0" stroke-width="1.2" stroke-dasharray="2 2"/>
+<line class="ln-trap" x1="411.0" y1="123.0" x2="411.0" y2="171.0" stroke-width="2"/>
+<text class="t mono t-trap b" x="430" y="152.0">0.25</text>
+<text class="t b" x="411" y="260" text-anchor="middle">B</text>
+<text class="t mono" x="411" y="280" text-anchor="middle">U = 0.25</text>
+<text class="t b t-trap" x="248" y="312">작은 쪽 먼저 → A</text>
+<text class="t b t-acc" x="484" y="52">Entropy (p.13)</text>
+<text class="t mono t-m" x="484" y="72">U = −Σ P(y|x) log P(y|x)</text>
+<text class="t " x="484" y="92">막대 전부 봐</text>
+<line class="ax" x1="498" y1="222" x2="584" y2="222"/>
+<rect class="f-accs ln-acc" x="502" y="122.0" width="22" height="100.0" stroke-width="1.5"/>
+<text class="t mono" x="513.0" y="238" text-anchor="middle">.5</text>
+<rect class="f-accs ln-acc" x="530" y="162.0" width="22" height="60.0" stroke-width="1.5"/>
+<text class="t mono" x="541.0" y="238" text-anchor="middle">.3</text>
+<rect class="f-accs ln-acc" x="558" y="182.0" width="22" height="40.0" stroke-width="1.5"/>
+<text class="t mono" x="569.0" y="238" text-anchor="middle">.2</text>
+<text class="t b" x="541" y="260" text-anchor="middle">A</text>
+<text class="t mono" x="541" y="280" text-anchor="middle">U = 1.030</text>
+<line class="ax" x1="604" y1="222" x2="690" y2="222"/>
+<rect class="f-accs ln-acc" x="608" y="122.0" width="22" height="100.0" stroke-width="1.5"/>
+<text class="t mono" x="619.0" y="238" text-anchor="middle">.5</text>
+<rect class="f-accs ln-acc" x="636" y="172.0" width="22" height="50.0" stroke-width="1.5"/>
+<text class="t mono" x="647.0" y="238" text-anchor="middle">.25</text>
+<rect class="f-accs ln-acc" x="664" y="172.0" width="22" height="50.0" stroke-width="1.5"/>
+<text class="t mono" x="675.0" y="238" text-anchor="middle">.25</text>
+<text class="t b" x="647" y="260" text-anchor="middle">B</text>
+<text class="t mono" x="647" y="280" text-anchor="middle">U = 1.040</text>
+<text class="t b t-acc" x="484" y="312">큰 쪽 먼저 → B</text>
+<text class="t t-m" x="12" y="340">실선 칸 = 그 기준이 쓰는 확률 · 점선 칸 = 버리는 확률 (entropy는 자연로그)</text>
+</svg>
+</div>
+  <figcaption>세 열은 같은 두 sample A, B를 LC · Margin · Entropy가 각각 어떻게 읽는지 보여 줘 (개념 그림, 숫자는 위 표와 같은 설명용이고 슬라이드 수치는 아니야). 막대 하나가 class 하나의 softmax 확률이고, <b>파란 실선 막대</b>만 점수 계산에 들어가고 <b>회색 점선 막대</b>는 버려져. LC는 1등 막대 하나만 봐서 1등이 똑같이 .5인 A, B를 구분 못 해. Margin은 1등과 2등 사이 주황 간격만 재고, <b>작은 쪽(A)</b>을 먼저 골라. Entropy는 막대 전부를 써서 더 고르게 퍼진 <b>B</b>를 먼저 골라. <b>쓰는 확률이 top-1 → top-2 → 전체로 늘어나고, 고르는 방향은 Margin만 반대야.</b> (L10 p.11–13)</figcaption>
+</figure>

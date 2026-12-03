@@ -1,0 +1,46 @@
+<figure class="viz" id="viz-l08-milrule">
+  <div class="viz-head"><span class="viz-tag">개념 그림</span><p class="viz-title">max 하나로 bag label 규칙을 거는 법: positive는 "적어도 하나", negative는 "전부"</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 680 320" role="img" aria-label="two bar charts of window scores. In the positive bag only the highest bar must rise above plus delta; in the negative bag the highest bar is below minus delta, so every bar is below minus delta">
+    <text class="t b" x="20" y="22" style="font-size:14px">Positive bag (사진에 motorbike 있음)</text>
+    <text class="t b" x="360" y="22" style="font-size:14px">Negative bag (motorbike 없음)</text>
+    <!-- positive panel -->
+    <line class="ln-ok dash" x1="46" y1="110" x2="326" y2="110" stroke-width="1.3"/>
+    <line class="ax" x1="46" y1="140" x2="326" y2="140"/>
+    <line class="ln-trap dash" x1="46" y1="170" x2="326" y2="170" stroke-width="1.3"/>
+    <text class="t t-ok mono" x="40" y="114" text-anchor="end">+Δ</text>
+    <text class="t t-m mono" x="40" y="144" text-anchor="end">0</text>
+    <text class="t t-trap mono" x="40" y="174" text-anchor="end">−Δ</text>
+    <rect class="f-m" style="fill-opacity:.4" x="56" y="140" width="36" height="36"/>
+    <rect class="f-m" style="fill-opacity:.4" x="112" y="128" width="36" height="12"/>
+    <rect class="f-acc" x="168" y="74" width="36" height="66"/>
+    <rect class="f-m" style="fill-opacity:.4" x="224" y="140" width="36" height="18"/>
+    <rect class="f-m" style="fill-opacity:.4" x="280" y="113" width="36" height="27"/>
+    <text class="t t-acc b" x="186" y="66" text-anchor="middle">max</text>
+    <text class="t t-m mono" x="74" y="214" text-anchor="middle">w1</text><text class="t t-m mono" x="130" y="214" text-anchor="middle">w2</text><text class="t t-acc mono b" x="186" y="214" text-anchor="middle">w3</text><text class="t t-m mono" x="242" y="214" text-anchor="middle">w4</text><text class="t t-m mono" x="298" y="214" text-anchor="middle">w5</text>
+    <!-- negative panel -->
+    <line class="ln-ok dash" x1="386" y1="110" x2="666" y2="110" stroke-width="1.3"/>
+    <line class="ax" x1="386" y1="140" x2="666" y2="140"/>
+    <line class="ln-trap dash" x1="386" y1="170" x2="666" y2="170" stroke-width="1.3"/>
+    <text class="t t-ok mono" x="380" y="114" text-anchor="end">+Δ</text>
+    <text class="t t-m mono" x="380" y="144" text-anchor="end">0</text>
+    <text class="t t-trap mono" x="380" y="174" text-anchor="end">−Δ</text>
+    <rect class="f-m" style="fill-opacity:.4" x="396" y="140" width="36" height="54"/>
+    <rect class="f-m" style="fill-opacity:.4" x="452" y="140" width="36" height="69"/>
+    <rect class="f-acc" x="508" y="140" width="36" height="42"/>
+    <rect class="f-m" style="fill-opacity:.4" x="564" y="140" width="36" height="66"/>
+    <rect class="f-m" style="fill-opacity:.4" x="620" y="140" width="36" height="51"/>
+    <text class="t t-acc b" x="526" y="128" text-anchor="middle">max</text>
+    <text class="t t-m mono" x="414" y="228" text-anchor="middle">w1</text><text class="t t-m mono" x="470" y="228" text-anchor="middle">w2</text><text class="t t-acc mono b" x="526" y="228" text-anchor="middle">w3</text><text class="t t-m mono" x="582" y="228" text-anchor="middle">w4</text><text class="t t-m mono" x="638" y="228" text-anchor="middle">w5</text>
+    <!-- rules -->
+    <text class="t mono b" x="20" y="252">max_b A(x_b) &gt; Δ</text>
+    <text class="t" x="20" y="272">→ 적어도 하나(w3)만 Δ 위면 OK</text>
+    <text class="t t-m" x="20" y="292">나머지 window는 positive도 negative도 아님</text>
+    <text class="t mono b" x="360" y="252">max_b A(x_b) &lt; −Δ</text>
+    <text class="t" x="360" y="272">→ 제일 높은 w3도 −Δ 아래</text>
+    <text class="t" x="360" y="292">= window <tspan class="b">전부</tspan> negative</text>
+    <text class="t t-m" x="20" y="314">bag = image, instance = window (p.15) · 막대 높이 = window 점수 A(x_b), 값은 설명용</text>
+  </svg>
+  </div>
+  <figcaption>왼쪽이 positive 사진, 오른쪽이 negative 사진이야. 막대 하나가 window 하나의 점수 A(x<sub>b</sub>)고, 파란 막대가 그 사진의 max야. 초록 점선이 +Δ, 주황 점선이 −Δ (margin)야. positive 사진은 <b>max 하나만</b> +Δ를 넘으면 돼서, 나머지 window는 positive로도 negative로도 안 쓰여 ("Only 1 positive instance", "No negative instances from positive image", p.21). negative 사진은 max마저 −Δ 아래로 누르면 <b>모든</b> window가 −Δ 아래가 돼. "positive bag엔 적어도 하나, negative bag은 전부"라는 MIL 가정 자체는 슬라이드 밖 보충이야 (개념 그림, L08 p.15 · p.21).</figcaption>
+</figure>

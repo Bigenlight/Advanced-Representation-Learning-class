@@ -6,5 +6,17 @@
  {
   "slot": "l11-in11v",
   "file": "viz_l11_criteria.html"
+ },
+ {
+  "slot": "l11-vz01",
+  "file": "viz_l11_reparam.html"
+ },
+ {
+  "slot": "l11-vz02",
+  "file": "viz_l11_games.html"
+ },
+ {
+  "slot": "l11-vz03",
+  "file": "viz_l11_scores.html"
  }
 ]

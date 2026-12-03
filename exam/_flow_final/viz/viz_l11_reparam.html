@@ -1,0 +1,44 @@
+<figure class="viz" id="viz-l11-reparam">
+  <div class="viz-head"><span class="viz-tag">흐름</span><p class="viz-title">뽑기가 있는데 어떻게 backprop하나: 그냥 뽑기 vs reparameterization</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 720 344" role="img" aria-label="left: sampling w directly from q(w given theta) blocks the gradient at the sampling node; right: epsilon is sampled from a standard normal, w equals mu plus softplus of rho times epsilon, so gradients flow from the loss back to mu and rho but not to epsilon">
+<defs><marker id="viz-l11-reparam-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker><marker id="viz-l11-reparam-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--accent)"/></marker><marker id="viz-l11-reparam-at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--trap)"/></marker></defs>
+<text class="t b" x="12" y="22" style="font-size:15px">그냥 뽑기: w ~ q(w|θ)</text>
+<text class="t t-trap" x="12" y="42">gradient가 뽑기에서 끊겨</text>
+<rect class="box-train" x="12" y="96" width="104" height="36" rx="5"/><text class="t b mono" x="64" y="118.5" text-anchor="middle">θ = (μ, ρ)</text>
+<line class="ln-ink" stroke-width="1.4" x1="116" y1="114" x2="146" y2="114" marker-end="url(#viz-l11-reparam-ar)"/>
+<circle class="f-traps ln-trap" stroke-width="1.4" cx="172" cy="114" r="24"/>
+<text class="t b" x="172" y="119" text-anchor="middle">뽑기</text>
+<line class="ln-ink" stroke-width="1.4" x1="196" y1="114" x2="226" y2="114" marker-end="url(#viz-l11-reparam-ar)"/>
+<rect class="box-data" x="228" y="96" width="50" height="36" rx="5"/><text class="t b mono" x="253" y="118.5" text-anchor="middle">w</text>
+<line class="ln-ink" stroke-width="1.4" x1="253" y1="132" x2="253" y2="186" marker-end="url(#viz-l11-reparam-ar)"/>
+<rect class="box-loss" x="198" y="188" width="110" height="36" rx="12"/><text class="t b mono" x="253" y="210.5" text-anchor="middle">f(w, θ)</text>
+<path class="ln-trap" stroke-width="1.4" fill="none" d="M198 214 L172 214 L172 144" stroke-dasharray="5 4" marker-end="url(#viz-l11-reparam-at)"/>
+<text class="t t-trap b" x="160" y="176" text-anchor="middle" style="font-size:18px">✕</text>
+<text class="t t-m" x="12" y="252">뽑는 연산 자체엔 μ, ρ에 대한 식이 없어</text>
+<text class="t t-m" x="12" y="272">→ ∂w/∂μ, ∂w/∂ρ를 못 구해 (보충)</text>
+<line class="grid" x1="330" y1="8" x2="330" y2="290"/>
+<text class="t b t-acc" x="346" y="22" style="font-size:15px">reparameterization trick (p.6–7)</text>
+<text class="t t-m" x="346" y="42">무작위는 ε에만 가두고, w는 μ·ρ의 식으로</text>
+<rect class="box-data" x="346" y="58" width="116" height="32" rx="5"/><text class="t b" x="404" y="78.5" text-anchor="middle">ε ~ 𝒩(0, I)</text>
+<text class="t t-m" x="346" y="108">학습 X · gradient 불필요</text>
+<rect class="box-train" x="346" y="122" width="116" height="32" rx="5"/><text class="t b mono" x="404" y="142.5" text-anchor="middle">μ</text>
+<rect class="box-train" x="346" y="192" width="44" height="32" rx="5"/><text class="t b mono" x="368" y="212.5" text-anchor="middle">ρ</text>
+<line class="ln-ink" stroke-width="1.4" x1="390" y1="208" x2="408" y2="208" marker-end="url(#viz-l11-reparam-ar)"/>
+<rect class="box" x="410" y="192" width="124" height="32" rx="5"/><text class="t b" x="472" y="212.5" text-anchor="middle">softplus → σ</text>
+<text class="t t-m mono" x="346" y="244">σ = log(1 + exp ρ) &gt; 0</text>
+<rect class="box" x="578" y="122" width="130" height="32" rx="5"/><text class="t b mono" x="643" y="142.5" text-anchor="middle">w = μ + σ ∘ ε</text>
+<line class="ln-ink" stroke-width="1.4" x1="462" y1="74" x2="578" y2="128" marker-end="url(#viz-l11-reparam-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="462" y1="132" x2="578" y2="132" marker-end="url(#viz-l11-reparam-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="534" y1="200" x2="578" y2="150" marker-end="url(#viz-l11-reparam-ar)"/>
+<line class="ln-ink" stroke-width="1.4" x1="643" y1="154" x2="643" y2="228" marker-end="url(#viz-l11-reparam-ar)"/>
+<rect class="box-loss" x="588" y="230" width="110" height="34" rx="12"/><text class="t b mono" x="643" y="251.5" text-anchor="middle">f(w, θ)</text>
+<path class="ln-acc" stroke-width="1.4" fill="none" d="M588 247 L572 247 L572 216 L538 216" stroke-dasharray="5 4" marker-end="url(#viz-l11-reparam-aa)"/>
+<path class="ln-acc" stroke-width="1.4" fill="none" d="M578 146 L466 146" stroke-dasharray="5 4" marker-end="url(#viz-l11-reparam-aa)"/>
+<text class="t t-acc mono" x="514" y="172" text-anchor="middle">∂w/∂μ = 1</text>
+<text class="t t-acc mono" x="466" y="284">∂w/∂ρ = ε·sigmoid(ρ)</text>
+<g transform="translate(12,326)"><line class="ln-ink" stroke-width="1.4" x1="0" y1="0" x2="26" y2="0" marker-end="url(#viz-l11-reparam-ar)"/><text class="t" x="34" y="5">forward</text><line class="ln-acc" stroke-width="1.4" stroke-dasharray="5 4" x1="110" y1="0" x2="136" y2="0" marker-end="url(#viz-l11-reparam-aa)"/><text class="t" x="144" y="5">gradient가 흐르는 길</text><rect class="box-train" x="300" y="-9" width="22" height="16" rx="3"/><text class="t" x="330" y="5">학습되는 parameter</text><rect class="box-data" x="470" y="-9" width="22" height="16" rx="3"/><text class="t" x="500" y="5">값 (학습 X)</text></g>
+  </svg>
+  </div>
+  <figcaption>왼쪽과 오른쪽 둘 다 weight를 뽑아 loss f(w, θ)를 계산하고, 실선은 forward, 파란 점선은 backprop 때 gradient가 거꾸로 흐르는 길이야. <b>왼쪽</b>처럼 q(w|θ)에서 바로 뽑으면 주황 동그라미(뽑기)에서 gradient가 끊겨 (✕). <b>오른쪽</b>은 p.7 process의 1–2번이야: 무작위는 회색 ε ~ 𝒩(0, I)에만 두고 w = μ + log(1 + exp(ρ)) ∘ ε를 μ와 ρ의 평범한 식으로 만들어서, gradient가 <b>μ와 ρ까지</b> 흘러 (ε은 학습 대상이 아니라 gradient가 필요 없어). softplus는 ρ가 어떤 실수여도 σ를 양수로 만들어 ("To ensure non-negativity"). <b>뽑기를 없애는 게 아니라 무작위를 parameter 밖으로 빼내는 거야</b> (SAC <code>rsample()</code>과 같은 trick, 시험 범위 밖 비유). ∂w/∂μ = 1, ∂w/∂ρ = ε·sigmoid(ρ)와 왼쪽 패널의 "끊김" 설명은 슬라이드 밖 보충이야. 개념 그림, L11 p.6–7.</figcaption>
+</figure>
