@@ -33,7 +33,7 @@
 ## 평가 구조
 
 - **영어 수업** (시험도 영어 전제)
-- **기말 퀴즈: 2026-12-10 (W15)** — 범위 W10–W14 (Weakly-Supervised I·II, Active Learning I·II, MAE). 범위 강의 다섯 개(L08–L12) 정리 끝 (2026-12-03). MAE 슬라이드 p.43 "Next Week"(masked video·audio)는 L01 일정표상 W16 VideoMAE+라 기말 뒤 내용으로 보여. 누적 여부·형식은 공지 전이라 중간과 같다고 가정 (`exam/midterm_recall.md` 5장)
+- **기말 퀴즈: 2026-12-10 (W15)** — 범위 W10–W14 (Weakly-Supervised I·II, Active Learning I·II, MAE). 범위 강의 다섯 개(L08–L12) 정리 끝 (2026-12-03). MAE 슬라이드 p.43 "Next Week"(masked video·audio)는 L01 일정표상 W16 VideoMAE+라 기말 뒤 내용으로 보여. **형식: 교수님 "중간이랑 유형이 비슷할 거다" (2026-12-03 공지)** → 중간 실제 형식 기준으로 준비. 누적 여부는 아직 미확인 (`exam/midterm_recall.md` 5장)
 
 - **중간고사 퀴즈: 2026-10-29 (목)** — 총 **20문제**, 쉽게 출제. 교수님: *"please study basic concept & core idea of the papers"* → 논문별 핵심 아이디어 위주
 - 시험 있음 (상세 TBD — 강의계획서 확인 후 기입)
