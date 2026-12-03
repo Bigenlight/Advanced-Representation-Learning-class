@@ -1,7 +1,7 @@
 # 고급표현학습 기말 대비 — Core Ideas (L08–)
 
 > 기말 치트시트야. **L08부터** 강의가 끝날 때마다 블록을 이어 붙여.
-> 기말 일정은 2026-12-10 (W15)이고, 범위는 W10–W14로 적어 뒀어. **누적 여부는 아직 몰라.** 누적이면 중간 치트시트 `exam/core_ideas.md`도 같이 봐.
+> 기말 일정은 2026-12-10 (W15)이고, 범위는 W10–W14 = L08–L12야. **비누적으로 확정됐어** (교수님 12/3: "중간 이후부터 오늘까지"). 중간 치트시트 `exam/core_ideas.md`는 L08–L12에 나오는 배경(pseudo label, confirmation bias, contrastive 등)을 다시 볼 때만 참고해.
 > 이 파일은 `exam/_parts/NN_*.md`의 A·B 섹션을 그대로 모은 거야. 고칠 땐 pool 파일을 고치고 `python3 -I exam/_tools/make_core_final.py`로 다시 생성해.
 > 각 방법은 **Problem → Core idea → vs. previous** 순서고, 뒤집기 함정은 `Definition ↔ trap` 줄에 있어. 문제는 pool의 C·D, 부품 역할은 E, pipeline은 F, 코드 카드는 `exam/pseudocode_final.md`에 있어.
 
