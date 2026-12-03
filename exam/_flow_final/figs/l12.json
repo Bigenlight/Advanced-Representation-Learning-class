@@ -1,0 +1,213 @@
+[
+ {
+  "slot": "l12-in01",
+  "src": "assets/lecture12/p004_ssl_pretrain.png",
+  "alt": "Slide figure: a large circle labeled unsupervised pre-training connected by lines to three downstream tasks: image classification, object detection and segmentation, human understanding",
+  "caption": "왼쪽 큰 원에서 오른쪽 세 갈래로 읽어. 큰 원이 <b>unsupervised pre-training</b>이고, 선으로 이어진 오른쪽 작은 원들이 그 위에서 푸는 <b>downstream task</b>야: image classification · object detection and segmentation · human understanding (⋮ = 더 있음). 핵심은 슬라이드 문장 그대로 \"Pre-train representations <b>without labels</b> for downstream tasks\"야. label 없이 한 번 크게 배워 두면, 여러 task가 그 representation을 가져다 써.",
+  "page": "L12 p.4",
+  "width": 400
+ },
+ {
+  "slot": "l12-in02",
+  "src": "assets/lecture12/p006_siamese_vs_autoencoding.png",
+  "alt": "Two diagrams: Contrastive / Siamese, where x branches into x prime and x double prime fed to two encoders whose outputs are linked by a curved arrow; Reconstructive / Auto-Encoding, where x hat passes through a large encoder and a small decoder to x",
+  "caption": "위아래 두 계열을 비교해. 위 <b>Contrastive / Siamese</b>: 사진 x 하나에서 두 view x′, x″를 만들어 encoder 두 개(사다리꼴)에 넣고, 오른쪽 곡선 화살표로 <b>두 출력끼리</b> 비교해. 아래 <b>Reconstructive / Auto-Encoding</b>: 왼쪽에서 오른쪽으로 읽어. 망가뜨린 입력 <b>x̂</b>이 큰 encoder(넓은 사다리꼴) → 작은 decoder(작은 상자)를 지나 화살표 끝의 <b>원본 x</b>를 다시 만들어. 여기선 x̂이 출력이 아니라 <b>입력</b>이라는 데 주의해 (보통 표기와 반대). 핵심: 위는 view 두 개의 출력을 맞추고, 아래는 <b>원래 사진 자체</b>가 target이야. MAE는 아래 계열이야 [He et al. CVPR 2022].",
+  "page": "L12 p.6",
+  "width": 280
+ },
+ {
+  "slot": "l12-in03",
+  "src": "assets/lecture12/p009_random_masking.png",
+  "alt": "A flamingo photo split into a 5 by 5 grid of patches; most patches are covered in gray and only a few show the image",
+  "caption": "사진을 5×5 칸으로 자른 모습이야. 칸 하나가 <b>patch</b>(사진 조각)고, 회색 칸이 <b>가린(masked) patch</b>, 사진이 보이는 칸이 <b>남긴(visible) patch</b>야. 핵심: 가릴 칸은 <b>무작위로</b> 골라 (\"Random masking\"), 그리고 대부분을 가려. 칸 수는 설명용 그림이라 실제 비율과 다를 수 있어.",
+  "page": "L12 p.9",
+  "width": 200
+ },
+ {
+  "slot": "l12-in04",
+  "src": "assets/lecture12/p010_encode_visible.png",
+  "alt": "Only the visible patches of the masked input are stacked into a column and fed to an encoder, which outputs one cyan token per visible patch",
+  "caption": "왼쪽에서 오른쪽으로 읽어. 입력에서 <b>보이는 patch만</b> 뽑아 한 줄로 세운 뒤(가운데 사진 조각 줄) <b>encoder</b>에 넣어. 오른쪽 하늘색 칸 하나하나가 visible patch 하나의 encoder 출력(token)이야. 핵심: 회색(가린) patch는 encoder에 <b>아예 안 들어가</b>. 그래서 encoder가 처리하는 token 수가 확 줄어 (\"Encode visible patches\").",
+  "page": "L12 p.10",
+  "width": 300
+ },
+ {
+  "slot": "l12-in05",
+  "src": "assets/lecture12/p012_mae_pipeline.png",
+  "alt": "Full MAE pipeline: masked input, visible patches to encoder, cyan encoded tokens interleaved with gray mask tokens, a small decoder producing red outputs, and the reconstructed target image",
+  "caption": "왼쪽에서 오른쪽으로 네 단계야. ① input을 patch로 나눠 대부분을 가려. ② 보이는 patch만 <b>encoder</b>에 넣어 하늘색 token을 얻어 (p.10 \"Encode visible patches\"). ③ 가린 자리에 회색 <b>mask token</b>을 끼워 원래 순서의 full set을 만들어 (p.11 \"Add mask tokens\"). ④ <b>decoder</b>가 모든 자리의 출력(빨강)을 내고, 이걸 이어 붙여 원래 사진(<b>target</b>)과 비교해 (p.12 \"Reconstruct\"). 색: 하늘색 = encoder가 만든 visible token, 회색 = mask token, 빨강 = decoder 출력, ⋮ = token이 더 있음. 핵심: encoder 상자는 크고 decoder 상자는 작아. 큰 encoder는 visible만, 작은 decoder는 전부를 봐 (p.25). loss를 가린 patch에서만 잰다는 건 그림에 없는 논문 보충이야.",
+  "page": "L12 p.12",
+  "width": 480
+ },
+ {
+  "slot": "l12-in06",
+  "src": "assets/lecture12/p015_recon_example.png",
+  "alt": "Three butterfly images: masked input with 80 percent of patches hidden, MAE reconstruction, and ground truth",
+  "caption": "왼쪽부터 <b>Masked input: 80%</b>(MAE가 받은 입력, 회색이 가린 곳) → <b>MAE's guess</b>(MAE가 복원한 사진) → <b>Ground truth</b>(원래 사진)야. 보이는 조각이 20%뿐인데도 나비 모양과 날개의 주황 띠·흰 점이 제자리에 돌아와. 핵심: 복원본은 흐릿하지만 <b>물체 전체의 구조</b>는 맞혀. 남은 조각만 보고 \"나비고, 날개는 이렇게 생겼다\"를 알아야 가능한 일이야.",
+  "page": "L12 p.15",
+  "width": 480
+ },
+ {
+  "slot": "l12-in07",
+  "src": "assets/lecture12/p016_imagenet_val.png",
+  "alt": "Grid of ImageNet validation examples, each shown as masked input, MAE reconstruction, and original: clock, cheetah, bus, cabinet, dog, bears, lamp, coffee cups",
+  "caption": "세 장이 한 묶음이야: 왼쪽 = masked 입력, 가운데 = MAE 복원, 오른쪽 = 원래 사진. 슬라이드 제목이 <b>ImageNet val set (unseen)</b>이야 (이 crop엔 안 보여). 즉 학습에 안 쓴 사진이야. 시계 · 치타 · 버스 · 찬장 · 강아지 · 곰 · 램프 · 커피잔 모두 형태와 배치는 맞히고 세부는 흐려. COCO val(p.17)도 같은 모습이야.",
+  "page": "L12 p.16",
+  "width": 360,
+  "fold": true
+ },
+ {
+  "slot": "l12-in08",
+  "src": "assets/lecture12/p018_generalize_mask_ratio.png",
+  "alt": "A school bus photo (original) and three pairs of masked input and reconstruction at 75, 85 and 95 percent masking, titled MAE Can Generalize",
+  "caption": "왼쪽 original 사진을 <b>75% → 85% → 95%</b>로 점점 더 가린 입력(각 쌍의 왼쪽)과 MAE 복원(각 쌍의 오른쪽)이야. 95%면 patch가 몇 개 안 남는데도 \"노란 버스\" 모양은 돌아와. 제목이 \"<b>MAE Can Generalize</b>\"야. p.19는 같은 구성의 버섯 사진이야 (95%에서는 버섯 하나의 갓·줄기 정도만 남아). 이 모델이 75%로 학습됐는데 더 많이 가린 입력에도 복원한다는 건 논문 보충이야 (슬라이드엔 학습 ratio가 안 적혀 있어).",
+  "page": "L12 p.18",
+  "width": 440
+ },
+ {
+  "slot": "l12-in09",
+  "src": "assets/lecture12/p021_vit_architecture.png",
+  "alt": "Vision Transformer diagram: an image split into nine non-overlapping patches, linear projection of flattened patches, numbered position embeddings plus an extra learnable class embedding, a Transformer Encoder and an MLP head predicting the class",
+  "caption": "아래에서 위로 읽어. 왼쪽 아래 사진을 3×3 <b>겹치지 않는 patch</b>로 잘라 한 줄로 펼치고 → <b>Linear Projection of Flattened Patches</b>(patch 하나를 vector 하나로 바꾸는 층) → 보라 숫자 0–9 = <b>position embedding</b>(몇 번째 칸인지)을 더해 → <b>Transformer Encoder</b> → MLP Head가 class(Bird · Ball · Car …)를 내. 0번 자리 *는 \"Extra learnable [class] embedding\"이야. 핵심: 사진을 단어처럼 <b>token 줄</b>로 바꿔서 NLP의 Transformer를 거의 그대로 써. 그래서 token을 빼고 넣기 쉬워 (\"Non-overlapping tokenization\", \"Easier for masked auto-encoding\") [Dosovitskiy et al. ICLR 2021].",
+  "page": "L12 p.21",
+  "width": 470
+ },
+ {
+  "slot": "l12-in10",
+  "src": "assets/lecture12/p023_mask_ratio_examples.png",
+  "alt": "Double-decker bus example: heavily masked input, MAE reconstruction, and original image",
+  "caption": "왼쪽부터 <b>가린 입력 → MAE 복원 → 원래 사진</b>이야. 2층 버스가 조각 몇 개만 남았는데도 형태가 돌아와. 핵심: 슬라이드 불릿에 따르면 BERT는 단어 <b>15%</b>만 가려도 충분히 어려운 문제가 되지만 (\"15% is enough to create a challenging task\"), MAE는 <b>75%–80%</b>를 가리는 게 좋아 (\"a high ratio of 75% - 80% is about optima\"). 사진은 이웃 patch끼리 정보가 많이 겹쳐서 조금만 가리면 주변에서 쉽게 메꾸기 때문이야 (이 이유는 논문 보충).",
+  "page": "L12 p.23",
+  "width": 480
+ },
+ {
+  "slot": "l12-in12",
+  "src": "assets/lecture12/p024_bert_encoder_only.png",
+  "alt": "BERT diagram: input tokens [CLS] my dog is [MASK] [SEP] he likes [MASK] ##ing [SEP] go through one BERT encoder; outputs are NSP my dog is fat [SEP] he likes eat ##ing [SEP]",
+  "caption": "아래 줄이 BERT 입력, 위 줄이 출력이야. 입력 문장에서 일부 단어를 <b>[MASK]</b>로 바꿔 넣고(\"is [MASK]\", \"likes [MASK] ##ing\"), BERT가 그 자리의 원래 단어(fat, eat)를 맞혀. [CLS]·[SEP]는 문장 시작·구분 표시, ##ing는 단어 조각이야. 맨 위 NSP는 BERT의 또 다른 pre-training 과제(Next Sentence Prediction, 보충)의 출력 자리야. 핵심: <b>encoder 하나</b>에 [MASK] token까지 전부 넣는 구조야 (\"BERT: encoder-only pre-training\"). MAE는 이 [MASK]를 encoder에서 빼서 decoder 쪽으로 옮겨 (p.25 · p.31).",
+  "page": "L12 p.24",
+  "width": 500
+ },
+ {
+  "slot": "l12-in13",
+  "src": "assets/lecture12/p025_mae_encoder_decoder.png",
+  "alt": "MAE pipeline with an extra upward arrow labeled projection layer between the encoder outputs and the mask-token sequence entering the decoder",
+  "caption": "p.12와 같은 pipeline에 화살표가 하나 더 있어. encoder 출력(하늘색) 다음, mask token을 끼우는 자리에서 위로 뻗은 <b>projection layer</b>야. 큰 encoder의 출력 차원을 작은 decoder 차원으로 바꿔서 두 network를 이어 줘 (\"Projection layer to connect the two\"; p.28–29 기준 encoder 1024-dim → decoder 512-dim). 핵심: \"<b>Large encoder on visible tokens · Small decoder on all tokens</b>\". 비싼 encoder가 25%만 처리하니까 \"Very efficient when coupled with high mask ratio (75%)\"야.",
+  "page": "L12 p.25",
+  "width": 320
+ },
+ {
+  "slot": "l12-in15",
+  "src": "assets/lecture12/p026_encoder_only_downstream.png",
+  "alt": "After pre-training: a full unmasked flamingo image split into patches goes into the encoder alone, with an arrow out to downstream use",
+  "caption": "pre-training이 끝난 뒤의 모습이야. 이번엔 <b>가린 칸 없는 전체 사진</b>(모든 patch)을 <b>encoder만</b> 통과시키고, 오른쪽 화살표로 나온 representation을 downstream task에 써. decoder는 없어 (\"just throw away the decoder\"). 핵심: pre-training 땐 visible patch만 보던 encoder가 이제 \"<b>full-sequence input</b>\"을 받아. 이 차이가 p.31 mask token 실험의 배경이야.",
+  "page": "L12 p.26",
+  "width": 280
+ },
+ {
+  "slot": "l12-in16",
+  "src": "assets/lecture12/p029_decoder_depth.png",
+  "alt": "Table: decoder depth in blocks 1, 2, 4, 8, 12 with fine-tuning 84.8, 84.9, 84.9, 84.9, 84.4 and linear probing 65.5, 70.0, 71.9, 73.5, 73.3; 8 blocks shaded as default",
+  "caption": "decoder <b>깊이(blocks 수)</b>를 바꾼 표야. 열: <b>ft</b> = fine-tuning, <b>lin</b> = linear probing 정확도(%) (p.28). 회색 칸(8 blocks)이 기본값, 굵은 글씨가 그 열의 최고값이야. 핵심: ft는 84.4–84.9로 거의 안 변하는데 <b>lin은 65.5 → 73.5</b>로 크게 올라. decoder가 얕으면 encoder의 마지막 층들이 복원 일까지 떠맡아서, linear probing에 쓸 feature가 덜 추상적이 된다는 게 논문 설명이야 (보충). encoder는 \"24-blocks, 1024-dimensional\"이야.",
+  "page": "L12 p.29",
+  "width": 300
+ },
+ {
+  "slot": "l12-in16",
+  "src": "assets/lecture12/p029_decoder_width.png",
+  "alt": "Table: decoder width 128, 256, 512, 768, 1024 dims with fine-tuning 84.9, 84.8, 84.9, 84.4, 84.3 and linear probing 69.1, 71.3, 73.5, 73.1, 73.1; 512 shaded as default",
+  "caption": "decoder <b>폭(dim)</b>을 바꾼 표야. 회색 칸 <b>512-dim</b>이 기본값이야. ft는 84.3–84.9로 거의 그대로고, lin은 512에서 73.5로 가장 높아. 핵심: decoder는 encoder(1024-dim)보다 <b>좁아도</b> 충분해. 그래서 \"Small decoder\"(p.25)가 성립해.",
+  "page": "L12 p.29",
+  "width": 300
+ },
+ {
+  "slot": "l12-in17",
+  "src": "assets/lecture12/p030_mask_ratio_curves.png",
+  "alt": "Two line plots of accuracy versus masking ratio from 10 to 90 percent: fine-tuning peaks at 85.0 at 60 percent and stays near 84.5 to 85.0 from 40 to 80 percent; linear probing rises from 54.6 to a peak of 73.5 at 75 percent then drops to 66.1 at 90 percent",
+  "caption": "위가 <b>fine-tuning</b>, 아래가 <b>linear probing</b> 정확도야. 가로축은 masking ratio(%)야. 핵심: <b>ft는 40%부터 거의 평평</b>하게 높아 (40–80%에서 84.5–85.0, 최고점은 60%의 85.0). <b>lin은 가리는 비율이 커질수록 계속 올라 75%에서 최고(73.5)</b>야. 그래서 둘을 같이 보면 75% 근처가 좋아. 10%처럼 조금만 가리면 lin이 54.6까지 떨어지고, 90%는 너무 많이 가려서 둘 다 내려가 (ft 83.0 · lin 66.1).",
+  "page": "L12 p.30",
+  "width": 480
+ },
+ {
+  "slot": "l12-in18",
+  "src": "assets/lecture12/p031_mask_token_table.png",
+  "alt": "Table: encoder with mask token: ft 84.2, lin 59.6, FLOPs 3.3x; encoder without mask token: ft 84.9, lin 73.5, FLOPs 1x, shaded as default",
+  "caption": "encoder에 mask token <b>[M]을 넣느냐</b>(w/, BERT 방식) <b>빼느냐</b>(w/o, MAE 방식)의 비교야. 회색 줄(w/o)이 MAE 기본값이야. 핵심: [M]을 빼면 ft 84.2 → <b>84.9</b>, lin 59.6 → <b>73.5</b>로 오르고, 계산량(FLOPs)은 3.3× → <b>1×</b>로 줄어. lin 차이가 큰 이유를 슬라이드는 \"Big domain gap for linear probing\"이라고 해: \"Pre-train sees 25% of the images only, while evaluation sees 100%\". 풀어 쓰면, encoder에 [M]을 넣을 경우 pre-training 땐 입력의 75%가 [M]인데 평가(전체 사진) 땐 [M]이 0%야. 그 차이가 gap이야 (해석).",
+  "page": "L12 p.31",
+  "width": 460
+ },
+ {
+  "slot": "l12-in19",
+  "src": "assets/lecture12/p032_recon_target_table.png",
+  "alt": "Table of reconstruction targets: pixel without norm 84.9 and 73.5 (shaded default), pixel with norm 85.4 and 73.9 (bold), PCA 84.6 and 72.3, dVAE token 85.3 and 71.6",
+  "caption": "decoder가 <b>무엇을 복원하게 할지</b>(reconstruction target)의 비교야. 회색 줄 pixel (w/o norm)이 기준이고 굵은 줄이 최고값이야. 핵심: <b>pixel (w/ norm)</b>이 ft 85.4 · lin 73.9로 가장 좋아. \"per-patch -- minus mean, divide by std\", 즉 patch마다 평균을 빼고 표준편차로 나눈 pixel이야. PCA(\"only low-frequency component is retained\")는 둘 다 기준보다 낮아. <b>dVAE token</b>(\"from DALLE\", BEiT 방식)은 ft 85.3으로 비슷하지만 lin은 71.6으로 낮고 \"expensive to compute\"야.",
+  "page": "L12 p.32",
+  "width": 440
+ },
+ {
+  "slot": "l12-in20",
+  "src": "assets/lecture12/p034_aug_table.png",
+  "alt": "Table of data augmentation for MAE: none 84.0 and 65.7, crop fixed size 84.7 and 73.1, crop random size 84.9 and 73.5 (shaded default), crop plus color jitter 84.3 and 71.9",
+  "caption": "MAE pre-training에 쓰는 <b>data augmentation</b>(사진 변형)을 바꾼 표야. 회색 줄 <b>crop, rand size</b>(크기를 무작위로 잘라 쓰기)가 기본값이야. 핵심: augmentation이 <b>하나도 없어도(none) ft는 84.0</b>으로 크게 안 무너져. 다만 lin은 65.7로 꽤 떨어져. color jitter(색 흔들기)를 더하면 오히려 내려가 (84.3 / 71.9). 그래서 \"MAE can work with <b>minimal</b> data augmentation\"이야. \"no augmentation\"이 아니라 \"minimal\"이야.",
+  "page": "L12 p.33–34",
+  "width": 400
+ },
+ {
+  "slot": "l12-in20",
+  "src": "assets/lecture12/p034_siamese.png",
+  "alt": "Siamese learning diagram: one dog image produces a first view x1 and a second view x2, each passed through an encoder with weight sharing, outputs p1 and p2 compared by similarity",
+  "caption": "비교용 <b>Siamese</b>(contrastive 계열) 학습 그림이야. 강아지 사진 하나에서 <b>1st view x₁</b>, <b>2nd view x₂</b>(빨간 글씨) 두 변형본을 만들어, <b>weight sharing</b>(같은 weight) encoder 두 개에 넣고 출력 p₁, p₂의 <b>similarity</b>를 비교해 (보통 가깝게 만드는 쪽으로 학습해, 일반 상식). 핵심: Siamese는 두 view가 augmentation으로 달라져야 배울 게 생겨 (\"For Siamese learning, augmentation is crucial\"). MAE는 masking이 문제를 어렵게 만들어서 augmentation에 덜 기대 (해석).",
+  "page": "L12 p.34",
+  "width": 380
+ },
+ {
+  "slot": "l12-in21",
+  "src": "assets/lecture12/p036_longer_training.png",
+  "alt": "Two line plots versus pre-training epochs on a log scale from 100 to 1600: fine-tuning 82.3, 83.3, 84.3, 84.9, 85.1 and linear probing 57.3, 64.4, 69.7, 73.5, 75.1",
+  "caption": "위 fine-tuning, 아래 linear probing이고, 가로축은 <b>pre-training epoch 수 (log-scale)</b>야. 핵심: 100 → 1600 epoch 내내 <b>계속 올라</b> (ft 82.3 → 85.1, lin 57.3 → 75.1). lin은 1600에서도 오르는 중이야. 오래 학습해도 encoder가 visible patch만 처리하니까 \"Wall-clock speed still efficient thanks to MAE design\"이야.",
+  "page": "L12 p.36",
+  "width": 460
+ },
+ {
+  "slot": "l12-in22",
+  "src": "assets/lecture12/p038_larger_models_sota.png",
+  "alt": "Fine-tuning accuracy versus parameters for ViT-B/16, ViT-L/16, ViT-H/14: MAE trained on ImageNet-1K keeps rising, supervised ImageNet-1K training stays flat, a +4 percent gap is marked, banner reads new SOTA on ImageNet-1K (no extra data): 87.8 percent",
+  "caption": "가로축은 model 크기(parameter 수)야. 축 이름은 아래 띠에 가려져 있고 눈금은 0–600이야 (단위 M은 해석). 세로축은 ImageNet fine-tuning 정확도야. 점은 왼쪽부터 ViT-B/16 → ViT-L/16 → ViT-H/14야. 파란 실선 ×가 <b>MAE, IN1K</b>(ImageNet-1K만으로 pre-training)야. 나머지는 supervised 학습이고, 점선 +는 훨씬 큰 JFT300M 데이터를 써. 핵심: model이 커질수록 MAE는 계속 오르는데, 같은 IN1K로 한 supervised(우리 구현, 일점쇄선 ×)는 거의 평평해. 그래서 가장 큰 model에서 차이가 <b>+4%</b>야. 띠: \"new SOTA on ImageNet-1K (<b>no extra data</b>): 87.8%\". 이 87.8%는 그래프의 ViT-H/14 점(약 86.9)보다 높아. 어떤 설정의 값인지 슬라이드엔 없으니 그래프 점과 같은 값이라고 단정하지 마.",
+  "page": "L12 p.38",
+  "width": 480
+ },
+ {
+  "slot": "l12-in23",
+  "src": "assets/lecture12/p040_coco.png",
+  "alt": "Table: COCO detection with ViT-B and ViT-L backbones pre-trained by supervised IN1K with labels (47.9, 49.3), MoCo v3 (47.9, 49.3), BEiT IN1K plus DALLE (49.8, 53.3), MAE IN1K (50.3, 53.3); banner COCO detection +4.0 percent",
+  "caption": "<b>COCO object detection</b>에 pre-trained encoder를 가져다 쓴 결과야. 행은 pre-training 방법: supervised(IN1K w/ labels) · MoCo v3 · BEiT(IN1K+DALLE) · MAE(IN1K). 열은 backbone ViT-B · ViT-L이야. 빨간 동그라미 두 개(ViT-L: supervised 49.3 vs MAE 53.3)의 차이가 <b>+4.0</b>이야. 핵심: MAE는 label도 추가 데이터(DALLE)도 없이 ViT-B에선 가장 높고, ViT-L에선 BEiT와 같은 최고값이야.",
+  "page": "L12 p.40",
+  "width": 400,
+  "fold": true
+ },
+ {
+  "slot": "l12-in23",
+  "src": "assets/lecture12/p040_ade20k.png",
+  "alt": "Table: ADE20K segmentation with ViT-B and ViT-L: supervised 47.4 and 49.9, MoCo v3 47.3 and 49.1, BEiT 47.1 and 53.3, MAE 48.1 and 53.6; banner ADE20K segmentation +3.7 percent",
+  "caption": "<b>ADE20K semantic segmentation</b> 결과야. 같은 네 가지 pre-training을 비교해. 빨간 동그라미(ViT-L: supervised 49.9 vs MAE 53.6)의 차이가 <b>+3.7</b>이야. ViT-B · ViT-L 둘 다 MAE가 가장 높아 (48.1 · 53.6).",
+  "page": "L12 p.40",
+  "width": 440,
+  "fold": true
+ },
+ {
+  "slot": "l12-in24",
+  "src": "assets/lecture12/p041_seqlen_coco.png",
+  "alt": "Line plot for COCO pre-training: COCO detection box AP versus pre-training sequence length 200 to 1000; ViT-L rises from about 52 to 54.3, ViT-B stays around 50.4 to 51.7",
+  "caption": "<b>COCO pre-training</b>: 가로축은 pre-training 때의 <b>sequence length L</b>(사진 한 장에서 만드는 token 수, 해석), 세로축은 COCO detection box AP야. 파란 ● = ViT-L, 주황 ▲ = ViT-B. 핵심: ViT-L은 L이 길수록 꾸준히 올라 (약 52 → 54.3). ViT-B는 오르다가 가장 긴 길이에서 조금 내려가. 슬라이드 출처는 [Hu et al, arXiv 2202.04639]야 ← 이 번호는 다른 논문 번호로 확인됨. 논문 보충: 실제 논문은 Hu et al., \"Exploring Long-Sequence Masked Autoencoders\" (arXiv 2210.07224)야.",
+  "page": "L12 p.41",
+  "width": 340
+ },
+ {
+  "slot": "l12-in24",
+  "src": "assets/lecture12/p041_seqlen_in1k.png",
+  "alt": "Line plot for ImageNet-1K pre-training: COCO detection box AP versus pre-training sequence length; ViT-L rises from about 53.2 and flattens near 54.0, ViT-B rises then falls",
+  "caption": "<b>ImageNet-1K pre-training</b>: 축은 같아. ViT-L은 L이 길수록 오르다가 800 근처부터 평평해져 (약 53.2 → 54.0). ViT-B는 오르다가 긴 쪽에서 조금 내려가. 핵심: \"Longer sequence length during pre-training, but fixed length during downstream transfers\". downstream 때는 길이를 고정하고 pre-training 때만 길게 해도, 큰 model(ViT-L)에선 이득이 남아.",
+  "page": "L12 p.41",
+  "width": 340
+ }
+]

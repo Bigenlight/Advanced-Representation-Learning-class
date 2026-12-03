@@ -9,6 +9,7 @@
 > **참고**: `midterm_recall.md`가 weakly-supervised 후보로 꼽은 **CAM 계산은 L09의 WS-9**야 (L08엔 CAM이 없어).
 > **L10 스캔 결과**: 36p 전수 스캔에서도 **Algorithm·코드 박스 0개**야. 수식은 p.6(표기), p.11–13, 16–18, 29에 있고 전부 그림이야. 카드는 AL-1–AL-6 (6장, 1순위 4장)이고 이 파일 뒤쪽 `## L10` 블록에 있어.
 > **L11 스캔 결과**: 33p 전수 스캔에서도 **Algorithm·코드 박스 0개**야 (준-알고리즘은 p.7 BBB 6단계뿐). 카드는 AL-7–AL-13 (7장, 1순위 4장). **이 PC에선 torch가 OS 정책으로 안 떠서 L11 카드는 numpy 미러 + finite difference로만 검증했어** (`exam/_tools/test_cards_L11.py`, 31/31). torch 문법 자체는 미실행이야.
+> **L12 스캔 결과**: 43p 전수 스캔에서도 **Algorithm·코드 박스 0개, 수식도 0개**야 (거의 그림·표). 방법이 MAE 하나라서 카드는 pipeline 단계별로 MAE-1–MAE-6 (6장, 1순위 5장)이고 이 파일 뒤쪽 `## L12` 블록에 있어. 이 PC(Linux)에선 torch가 떠서 **카드 코드 블록을 이 파일에서 그대로 뽑아 torch로 실행**했어 (`exam/_tools/test_cards_L12.py`).
 
 **연습 방법**: 조각을 보고 ① 빈칸을 채우고 ② 아래 순서로 영어 2–3문장을 직접 써 봐. 빈칸은 가볍고 무게는 설명에 있어.
 
@@ -1353,3 +1354,340 @@ L06–L07 pseudo label과 다른 점은 L10과 같아: 새 class label은 **사�
 6. **VAAL은 task uncertainty가 아니라 data distribution을 배워** (p.16). D가 **unlabeled로 분류한** sample(= D score 낮은 쪽)을 골라 (p.19). "Does not rely on prediction confidence or calibrated probabilities" (p.22).
 7. **MAL: F는 entropy를 minimize, C는 maximize** (p.29). update는 $\theta_F-\alpha_1\nabla$, $\theta_C+\alpha_2\nabla$ (p.28). 고를 땐 **D score가 0에 가깝고 entropy가 높은** sample (p.30).
 8. **hedge는 원문 그대로**: VAAL은 "can be more effective than uncertainty-based sampling, **especially in the early stages**" (p.22), "Particularly effective when the labeling budget is small" (p.21). Loss prediction은 "**likely** difficult", "**expected** to provide larger model improvements" (p.10). MAL의 "Largest improvements … low-label regime (5–10%)" (p.31)는 "작은 budget에서만 좋다"는 뜻이 아니야 ("consistently achieves the best accuracy across all labeling budgets").
+
+
+---
+
+## L12 Masked Autoencoders — 한눈에 보기
+
+> **L12 스캔 결과**: 43p 전수 스캔에서 **Algorithm·코드 박스 0개, 수식도 0개**야. 슬라이드가 거의 그림·표고, p.32 per-patch normalization도 "minus mean, divide by std"라고 말로만 적혀 있어. 단계 설명은 p.9–12 네 장("Random masking" → "Encode visible patches" → "Add mask tokens" → "Reconstruct")과 p.25–26(encoder-decoder, downstream)이야.
+> **고른 기준**: 이 강의는 방법이 **MAE 하나**야. 그래서 1순위는 MAE pipeline을 **단계마다 하나씩** 잘랐어: MAE-1 masking · MAE-2 encoder · MAE-3 decoder · MAE-4 loss · MAE-5 downstream. 2순위 MAE-6은 MAE가 **버린** 설계(encoder에 [M]을 넣는 BERT 방식, p.24, 31)야. 둘을 나란히 보면 "MAE의 encoder는 왜 보이는 patch만 보나"가 코드 한 줄 차이로 보여.
+> **근거 표시**: 슬라이드엔 코드도 식도 없어. 카드 줄은 슬라이드 pipeline 문장(p.9–12, 21, 25–26, 28, 31–32)을 옮긴 거야. 슬라이드에 없는 구현은 줄 끝에 `논문 보충`이라고 적었어 (He et al., CVPR 2022 Sec. 3 기준: MSE loss, **masked patch에서만** loss, shuffle → keep → unshuffle로 무작위 masking, 공유되는 학습 mask token 하나, decoder의 positional embedding). class token, positional embedding 모양, 층 수 같은 나머지 구현은 뺐어 (시험 범위 아님).
+> **검증**: 이 PC(Linux)에선 torch 2.13이 떠. `exam/_tools/test_cards_L12.py`가 **이 파일에서 MAE 카드 코드 블록을 그대로 뽑아** 빈칸에 정답을 넣고 dummy tensor로 실행해. 단계를 이어 붙인 chain(patchify → MAE-1 → 2 → 3 → 4 → backward → 60 step 학습 → MAE-5)도 돌려. 결과는 맨 아래 "검증 결과"에 적었어.
+
+**L12 용어 먼저**
+
+- **patch / patchify**: 사진을 겹치지 않는 작은 정사각형(예: 16×16 pixel)으로 자르는 거야. patch 하나를 한 줄로 펴면 길이 $p\cdot p\cdot 3$인 vector가 돼. ViT는 patch 하나를 **token** 하나로 써 ("Non-overlapping tokenization", p.21).
+- **FLOPs (floating point operations)**: 모델이 한 번 계산하는 데 드는 연산량이야. p.31 표는 MAE(encoder에 [M] 없음)를 1×로 두고, [M]을 encoder에 넣은 쪽을 3.3×로 비교해.
+- **token**: Transformer가 다루는 입력 단위야. NLP에선 단어 조각, ViT에선 patch 하나를 linear projection한 vector야. 코드의 `(N, L, D)` = 사진 N장, 사진당 token L개, token 길이 D.
+- **positional embedding**: token에 더하는 "위치 정보" vector야. Transformer는 token 순서를 모르니까 "이 token은 왼쪽 위 patch야"를 더해서 알려 줘 (p.21 ViT 그림의 "Patch + Position Embedding").
+- **mask token [M]**: 지운 자리에 넣는 **학습되는 vector 하나**야. 지운 자리 전부가 같은 vector를 나눠 써 (논문 보충). 자리끼리는 positional embedding으로만 구분돼.
+- **mask ratio**: patch 중 지우는 비율이야. BERT는 15%, MAE는 75% (p.23).
+- **ids_shuffle / ids_restore**: patch 순서를 무작위로 섞는 순열과, 그걸 원래대로 되돌리는 역순열이야. `ids_restore = argsort(ids_shuffle)` (구현 용어, 슬라이드 밖).
+- **linear probing ("lin") / fine-tuning ("ft")**: pre-train한 encoder를 평가하는 두 방법이야 (p.28). lin = encoder를 **얼리고(frozen)** 위에 linear classifier 하나만 학습해. ft = MAE weight로 시작해서 encoder까지 **전부(end-to-end)** 학습해.
+
+| 카드 | 단계 (p.N) | 우선순위 | 꼭 기억할 핵심 줄 | 빈칸 | core idea 한 줄 |
+|---|---|---|---|---|---|
+| MAE-1 | Random masking (p.9, 23) | **1** | `len_keep = int(L * (1 - mask_ratio))`, `mask_ratio=0.75` | `0.75` | patch 75%를 무작위로 지우고 25%만 남겨. 지운 patch 자체가 target이 돼 |
+| MAE-2 | Encode visible patches (p.10, 25) | **1** | `latent = encoder(x_vis)` | `x_vis` | 큰 encoder는 **보이는 patch만** 봐. mask token은 encoder에 안 들어가 |
+| MAE-3 | Add mask tokens → Reconstruct (p.11–12, 25) | **1** | `cat([z, mask_token…])` → `gather(…, ids_restore)` → `+ dec_pos_embed` | `ids_restore` | 작은 decoder가 [M]을 원래 자리에 끼워 넣고 **모든** patch의 pixel을 예측해 |
+| MAE-4 | Loss (p.12, 32) | **1** | `(loss * mask).sum() / mask.sum()` | `mask` | target은 원본 pixel(patch마다 정규화), MSE는 **지운 patch에서만** |
+| MAE-5 | Downstream: encoder only (p.26, 28) | **1** | `with torch.no_grad(): feat = encoder(x)` (x = 전체 patch) | `no_grad` | decoder는 버리고, 안 가린 **전체** sequence를 encoder에 넣어. lin은 encoder를 얼려 |
+| MAE-6 | BERT-style: [M] in the encoder (p.24, 31) | 2 | `torch.where(mask, mask_token, x)` → `encoder(L개 전부)` | `mask_token` | MAE가 버린 설계. FLOPs 3.3×, lin 73.5 → 59.6 (p.31) |
+
+모든 카드에서 쓰는 helper야 (빈칸 아님):
+
+```python
+import torch, torch.nn as nn, torch.nn.functional as F
+
+def patchify(imgs, p=16):                    # (N, 3, H, W) -> (N, L, p*p*3); 224px with p = 16 -> L = 14*14 = 196
+    N, C, H, W = imgs.shape
+    x = imgs.reshape(N, C, H // p, p, W // p, p)
+    return torch.einsum('nchpwq->nhwpqc', x).reshape(N, (H // p) * (W // p), p * p * C)
+```
+
+**전체 흐름 (카드 순서대로, 코드 없이)**
+
+1. **patchify + embed** (MAE-2 앞 두 줄): 사진 → patch L개 → token L개 + positional embedding.
+2. **random masking** (MAE-1): token 75%를 지우고 25%(`x_vis`)만 남겨. 지운 자리는 `mask = 1`, 되돌릴 지도는 `ids_restore`.
+3. **encoder** (MAE-2): 큰 ViT encoder가 `x_vis`만 처리해.
+4. **decoder** (MAE-3): projection → [M] 붙이기 → `ids_restore`로 원래 순서 → decoder positional embedding → 작은 decoder → 모든 patch의 pixel 예측.
+5. **loss** (MAE-4): 원본 patch(per-patch 정규화)와 MSE, **mask = 1인 patch만** 평균 → backward로 encoder · projection · [M] · decoder가 같이 update돼.
+6. **pre-training이 끝나면** (MAE-5): decoder · projection · [M]은 버리고, encoder에 **안 가린 전체 patch**를 넣어 feature를 써 (lin 또는 ft).
+
+> target을 만드는 쪽 = **입력 사진 자체** (지운 patch의 원본 pixel). gradient를 받는 쪽 = encoder · projection · mask token · decoder. 사람 label은 MAE-5(downstream)에서 처음 나와.
+
+---
+
+## L12 1순위: 계열 대표 방법 (MAE pipeline 단계별)
+
+### MAE-1. Random masking — shuffle, keep the first 25%, remember how to unshuffle
+
+```python
+def random_masking(x, mask_ratio=______):                 # MAE: remove 75% of the patches (p.23, 25)
+    N, L, D = x.shape                                     # x: patch tokens (+ position); L = 196 for 224px / 16px patches
+    len_keep = int(L * (1 - mask_ratio))                  # 196 -> 49 visible
+    ids_shuffle = torch.argsort(torch.rand(N, L), dim=1)  # a new random order per image, every patch equally likely  # 논문 보충: uniform
+    ids_restore = torch.argsort(ids_shuffle, dim=1)       # inverse permutation, used later to unshuffle (MAE-3)
+    x_vis = torch.gather(x, 1, ids_shuffle[:, :len_keep, None].expand(-1, -1, D))  # first len_keep after shuffling = visible
+    mask = torch.ones(N, L); mask[:, :len_keep] = 0       # 0 = keep (visible), 1 = remove (masked)
+    return x_vis, torch.gather(mask, 1, ids_restore), ids_restore   # mask put back in the original patch order
+```
+
+**Answer**: `0.75` (accept: `0.75`–`0.8`, "75%". p.23 "MAE: a high ratio of 75% - 80% is about optima", p.25 "high mask ratio (75%)". **틀림**: `0.15` = BERT의 비율이야, p.23 "BERT: 15% is enough to create a challenging task")
+
+**Process (EN)**: This code implements the first step of MAE, random masking. The image has already been cut into L patch tokens; each image gets a new random permutation, the first 25% of the shuffled patches are kept as visible tokens and the other 75% are removed, and the removed patches later become the reconstruction target, so no human label is needed. The blank is `0.75`, the mask ratio: MAE masks a much higher ratio than BERT's 15% to keep the task challenging for images (p.23: BERT needs only 15%, MAE uses about 75–80%), and the design is very efficient when the encoder runs only on the visible tokens and is coupled with this high mask ratio (p.25).
+
+**풀이**: 사진을 patch 196개로 자른 뒤, 그중 147개를 지우고 49개만 남기는 단계야 (p.9 "Random masking"). 슬라이드 p.13–15 "MAE Reconstruction Example"은 같은 종류의 masking인데 비율이 **80%**야 (p.13 "Masked input: 80%"). 75%는 p.23·25의 숫자야.
+
+1. **왜 75%나?** p.23은 두 줄로 대비해: BERT는 "15% is enough to create a challenging task", MAE는 "a high ratio of 75% - 80% is about optima". (해석) 사진은 옆 patch끼리 많이 비슷해서, 조금만 가리면 옆 patch를 베끼는 것만으로 풀려. 많이 가려야 "이 물체가 뭔지"를 알아야 풀 수 있는 문제가 돼. p.30 그래프에서 lin은 10%일 때 54.6, 75%일 때 73.5(최고)야. ft는 60%가 최고(85.0)고 75%는 84.9야. 그래서 원문이 "**about** optima"야.
+2. **argsort 트릭**: 무작위 숫자(noise)를 patch마다 하나씩 뽑고 작은 순서로 줄 세우면, 그 순서가 **무작위 순열**이 돼. 앞쪽 `len_keep`개만 남기면 "무작위로 25% 고르기"가 끝나. 매 step, 사진마다 새로 뽑아서 같은 사진도 매번 다른 문제가 돼.
+3. **ids_restore**: 순열의 역순열이야. `ids_restore[i]` = "원래 patch i가 섞인 줄에서 몇 번째에 있나". MAE-3에서 decoder 입력을 원래 순서로 되돌릴 때 써.
+4. **mask의 0/1**: **0 = 남김(visible), 1 = 지움(masked)**이야. 섞인 순서로 `[0…0, 1…1]`을 만든 다음 `ids_restore`로 원래 순서로 돌려놔. MAE-4에서 `loss * mask`가 "지운 patch만"이 되는 이유야. 0/1을 거꾸로 읽는 게 코드 함정이야.
+
+- **설명용 숫자 (직접 계산, test에서도 확인)**: patch 4개, noise = [0.7, 0.1, 0.9, 0.3], 25% 남기기(`len_keep = 1`).
+  - `ids_shuffle = argsort(noise) = [1, 3, 0, 2]` → 남는 건 patch 1 하나.
+  - `ids_restore = argsort([1, 3, 0, 2]) = [2, 0, 3, 1]` (0부터 세서 patch 0은 섞인 줄의 2번 자리, patch 1은 0번 자리 …).
+  - 섞인 순서의 mask `[0, 1, 1, 1]`을 `ids_restore`로 모으면 `[1, 0, 1, 1]` → patch 1만 visible. 맞아.
+- **target은 어디서 와?** 아직 안 써. 지운 patch 147개의 **원본 pixel**이 MAE-4에서 target이 돼. 사람 label은 없어.
+- **누가 update돼?** 없어. masking엔 학습하는 parameter가 없어.
+- **다른 빈칸 후보**: `1 - mask_ratio`(남기는 비율), `argsort`(`ids_restore` 줄), `0`(`mask[:, :len_keep] = 0`), `ids_restore`(마지막 `gather`).
+
+> 보충 (RL 연결, 시험 범위 아님): image observation으로 RL을 할 때 encoder에 reconstruction auxiliary loss를 붙여 표현을 배우게 하는 방법들이 있어. 매 step 다른 부분을 가리는 건 "같은 observation에서 매번 다른 문제를 만든다"는 점에서 data augmentation과 비슷한 효과야.
+
+**근거**: p.9 "Random masking". p.23 "BERT: 15% is enough to create a challenging task", "MAE: a high ratio of 75% - 80% is about optima" ← 'optima' 원문 그대로 (optimum 뜻으로 보임). p.25 "Very efficient when coupled with high mask ratio (75%)". p.30 masking ratio 그래프. p.31 "Pre-train sees 25% of the images only".
+
+**단순화**:
+- 슬라이드 코드가 아니라 p.9의 단계 이름을 옮긴 거야. shuffle → keep → unshuffle 구현은 논문 공식 코드 방식이야 (논문 보충).
+- `device` 인자, class token은 뺐어. 공식 구현은 class token을 따로 붙여 (시험 범위 아님).
+
+### MAE-2. Encode visible patches — the big encoder never sees a mask token
+
+```python
+x = patch_embed(patchify(imgs))                      # (N, L, D): each 16x16 patch -> one token by a linear projection (p.21)
+x = x + pos_embed                                    # add position BEFORE masking: a visible token still knows where it was (p.21)  # 논문 보충: order
+x_vis, mask, ids_restore = random_masking(x, 0.75)   # MAE-1: keep 25% -> (N, L/4, D) (p.9)
+latent = encoder(______)                             # large ViT encoder on the visible tokens only (p.10, p.25)
+```
+
+**Answer**: `x_vis` (accept: `x_visible`, "the visible tokens only". **틀림**: `x` = 안 가린 전체 L개, 이건 downstream 때 입력이야(MAE-5, p.26). [M]을 끼운 전체 sequence = BERT 방식이야(MAE-6, p.31))
+
+**Process (EN)**: This code implements "Encode visible patches". Each patch is linearly projected to a token and gets its positional embedding, then 75% of the tokens are removed and only the 25% visible tokens go through the large ViT encoder; no mask tokens enter the encoder. The blank is `x_vis`: running the large encoder on only a quarter of the tokens makes pre-training much cheaper (1× vs 3.3× FLOPs with [M] in the encoder, p.31), and the encoder never sees mask tokens that will not exist at evaluation.
+
+**풀이**: p.25의 MAE 첫 줄 "**Large encoder on visible tokens**"가 이 카드야. 기본 encoder는 ViT-Large: "Encoder has 24-blocks, 1024-dimensional" (p.28–29).
+
+1. **patch → token**: `patchify`가 사진을 16×16 patch로 자르고, `patch_embed`(linear layer 하나)가 patch마다 길이 D vector 하나로 바꿔. ViT의 "Linear Projection of Flattened Patches"(p.21 그림)야.
+2. **position은 지우기 전에** (논문 보충: p.21은 ViT의 "Patch + Position Embedding"까지만 보여 주고, masking과의 순서는 슬라이드에 없어): 지우고 나면 남은 49개가 원래 몇 번 patch였는지 정보가 없어져. 미리 더해 두면 각 token이 자기 자리를 들고 다녀.
+3. **encoder는 49개만**: Transformer의 self-attention 계산은 token 수의 제곱에 비례해 (기초 지식). token이 196 → 49로 1/4이 되면 attention은 약 1/16이야. p.31 표에선 [M]을 encoder에 넣는 쪽이 FLOPs **3.3×**, 안 넣는 MAE가 **1×**야.
+4. **왜 [M]을 encoder에 안 넣나**: p.31 "Big domain gap for linear probing". downstream에선 [M]이 하나도 없는 사진이 들어와 (p.26 "full-sequence input"). pre-train 때 encoder가 [M]에 맞춰져 있으면 평가 때 입력 모양이 달라져. 결과: lin 59.6(w/ [M]) vs **73.5**(w/o [M]), ft 84.2 vs **84.9** (p.31).
+
+- **test에서 확인한 것**: 같은 noise로 masking할 때, **지운 patch의 pixel을 아무리 바꿔도 `latent`가 똑같아**. encoder가 지운 patch를 정말 안 본다는 뜻이야. 보이는 patch를 바꾸면 `latent`가 바뀌어.
+- **target은 어디서 와?** 아직 없어 (MAE-4).
+- **누가 update돼?** `patch_embed`와 `encoder`. MAE-4의 loss에서 gradient가 여기까지 와.
+- **다른 빈칸 후보**: `pos_embed`(지우기 **전에** 더하는 것), `0.75`, `patch_embed`.
+
+> 보충 (VLA 연결, 시험 범위 아님): VLA의 ViT vision encoder도 똑같이 patch token을 받아. MAE로 pre-train한 ViT를 로봇 제어의 visual encoder로 쓴 연구도 있어 (예: Masked Visual Pre-training for Motor Control, 2022).
+
+**근거**: p.10 "Encode visible patches" (그림: input → visible patch만 encoder로). p.21 ViT 그림 "Patch + Position Embedding", "Linear Projection of Flattened Patches", "Non-overlapping tokenization", "Easier for masked auto-encoding". p.25 "Large encoder on visible tokens". p.29 "Encoder has 24-blocks, 1024-dimensional". p.31 "Encoder w/[M] is default in BERT", "Big domain gap for linear probing", 표 (encoder w/ [M] 84.2 / 59.6 / 3.3×, encoder w/o [M] 84.9 / 73.5 / 1×).
+
+**단순화**: `encoder`는 Transformer block 묶음 하나로 뒀어. positional embedding의 모양(공식 구현은 고정된 sin-cos)과 class token은 뺐어 (시험 범위 아님).
+
+### MAE-3. Add mask tokens → Reconstruct — a small decoder on all tokens
+
+```python
+z = proj(latent)                                                 # projection layer: encoder width (1024) -> decoder width (512) (p.25, 28–29)
+N, n_vis, C = z.shape; L = ids_restore.shape[1]
+z = torch.cat([z, mask_token.expand(N, L - n_vis, C)], dim=1)   # add ONE shared learnable [M] per removed patch (p.11)  # 논문 보충: shared
+z = torch.gather(z, 1, ______.unsqueeze(-1).expand(-1, -1, C))  # unshuffle: every token goes back to its original patch position
+z = z + dec_pos_embed                                            # position on ALL tokens: each [M] knows which patch to fill  # 논문 보충
+pred = head(decoder(z))                                          # small decoder on all L tokens -> p*p*3 pixels per patch (p.12, 25)
+```
+
+**Answer**: `ids_restore` (accept: "the inverse permutation", `torch.argsort(ids_shuffle, dim=1)`. **틀림**: `ids_shuffle` = 섞는 방향이라 순서가 한 번 더 꼬여. `mask` = 0/1 값이라 index가 아니야)
+
+**Process (EN)**: This code implements "Add mask tokens" and "Reconstruct". The encoded visible tokens are projected to the smaller decoder width, one shared learnable mask token is appended for every removed patch, the sequence is unshuffled back to the original patch order with `ids_restore`, and positional embeddings tell each mask token which patch it stands for. The small decoder then predicts the pixels of every patch; the blank `ids_restore` is the inverse permutation saved during random masking.
+
+> 공유되는 mask token 하나, decoder positional embedding은 슬라이드 밖이야 (논문 보충). 슬라이드는 p.11 "Add mask tokens" 그림까지만 보여 줘.
+
+**풀이**: p.11 "Add mask tokens" → p.12 "Reconstruct"야. p.25의 나머지 두 줄 "**Small decoder on all tokens**", "**Projection layer to connect the two**"가 여기 다 있어.
+
+1. **projection layer** (p.25): encoder 출력은 1024-dim, decoder는 512-dim이라 (p.28 "512-dim decoder", p.29) linear layer 하나로 폭을 맞춰.
+2. **mask token은 하나뿐**: `mask_token`의 모양은 `(1, 1, C)`야. 지운 자리 147개가 **같은 vector**를 복사해서 써 (논문 보충). 고정값이 아니라 학습되는 parameter라 loss에서 gradient를 받아 (test 확인).
+3. **unshuffle**: `cat` 직후 순서는 `[visible 49개(섞인 순서), [M] 147개]`야. `ids_restore`로 모으면 patch 0, 1, 2, … 원래 순서가 돼.
+   - MAE-1 예시로 보면: `ids_restore = [2, 0, 3, 1]`, `cat` 결과 = `[v(patch 1), M, M, M]` → 모으면 `[M, v(patch 1), M, M]`. patch 1이 1번 자리로 돌아왔어.
+4. **decoder positional embedding**: [M]은 전부 같은 vector라, 위치 정보가 없으면 decoder가 "어느 patch를 채우라는 건지" 몰라. test에서 `dec_pos_embed`를 빼 보면 **지운 자리들의 예측이 전부 똑같이** 나와 (Transformer는 같은 입력 token엔 같은 출력을 내니까). 더하면 자리마다 달라져.
+5. **decoder는 작아**: 기본 8 blocks · 512-dim (p.29 표의 회색 칸). token 하나당 계산은 encoder의 10% 미만이야 (논문 보충). 출력 `pred`의 모양은 `(N, L, p·p·3)`: **모든** patch의 pixel이야. 그래도 loss는 지운 patch에서만 걸어 (MAE-4).
+6. **pre-training 전용**: "After MAE pre-training, just throw away the decoder" (p.26). projection · [M] · decoder · head는 전부 복원용 도구야.
+
+- **target은 어디서 와?** 이 카드엔 없어. `pred`를 MAE-4에서 원본 pixel과 비교해.
+- **누가 update돼?** `proj` · `mask_token` · `decoder` · `head` (그리고 gradient가 이어져서 앞의 encoder도).
+- **다른 빈칸 후보**: `mask_token`(p.11 "Add mask tokens"의 그 token), `dec_pos_embed`, `proj`(p.25 projection layer), `L - n_vis`(붙일 [M] 개수).
+
+**근거**: p.11 "Add mask tokens" (그림: 파랑 visible token 사이에 회색 [M]이 원래 자리에 들어감). p.12 "Reconstruct" (decoder → 빨강 출력 → target). p.25 "Small decoder on all tokens", "Projection layer to connect the two". p.26 "After MAE pre-training, just throw away the decoder". p.28 "512-dim decoder". p.29 decoder depth · width 표 (8 blocks · 512-dim가 기본).
+
+**단순화**: `decoder`는 Transformer block 묶음, `head`는 linear 하나(token → patch pixel)야. class token은 뺐어.
+
+### MAE-4. Loss — per-patch normalized pixels, MSE on the masked patches only
+
+```python
+target = patchify(imgs)                                 # the ORIGINAL pixels of each patch are the target (p.12 "target")
+mean = target.mean(dim=-1, keepdim=True)
+var = target.var(dim=-1, keepdim=True)
+target = (target - mean) / (var + 1e-6) ** 0.5          # "per-patch -- minus mean, divide by std" (p.32)
+loss = ((pred - target) ** 2).mean(dim=-1)              # MSE per patch -> (N, L)  # 논문 보충
+loss = (loss * ______).sum() / mask.sum()               # average over the MASKED patches only (mask = 1)  # 논문 보충
+```
+
+**Answer**: `mask` (accept: "mask (1 = removed)". **틀림**: `(1 - mask)` = 보이는 patch에서만 loss를 걸어서 입력에 이미 있는 걸 베끼는 문제가 되고, 분모 `mask.sum()`(지운 patch 수)과도 안 맞아서 scale까지 틀어져. 빈칸을 빼고 전체 평균을 내도 MAE 설정이 아니야)
+
+**Process (EN)**: This code computes the MAE loss. The target comes from the input image itself: the original pixels of each patch, normalized per patch by subtracting the patch mean and dividing by its standard deviation (p.32). The mean squared error is computed per patch and averaged only over the masked patches (mask = 1), so the encoder and decoder are trained to predict what they could not see. The blank is `mask`.
+
+**풀이**: 중간고사 범위의 질문 "label이 없으면 target은 어디서 오나?"에 MAE의 답은 **"입력 사진 자체, 그중 가린 부분"**이야.
+
+1. **target = 원본 pixel**: p.12 그림의 오른쪽 "target"이 원본 사진이야. 사람이 단 label은 하나도 없어 (p.4 "Pre-train representations without labels").
+2. **per-patch normalization** (p.32 "Pixels with normalization: per-patch -- minus mean, divide by std"): patch 하나 안의 pixel 값들로 평균과 표준편차를 구해서 정규화해. 사진 전체나 dataset 전체 기준이 아니야. 결과는 ft 84.9 → **85.4**, lin 73.5 → **73.9** (p.32). (해석) patch의 평균 밝기·색은 빼고, patch 안의 대비(경계, 무늬)를 맞히는 문제가 돼.
+   - **(주의) 기본값의 설정**: p.29–31 · 33 · 36 표의 기본값 84.9 / 73.5는 p.32 표의 회색 칸, 곧 **정규화 없는 pixel** target으로 낸 숫자야. 정규화를 켜면 85.4 / 73.9야 (p.32). 다른 표의 73.5를 이 카드 코드(정규화 O)의 결과로 읽으면 안 돼. 최종 모델이 어느 쪽인지는 슬라이드에 없어.
+3. **MSE per patch**: patch마다 pixel 오차 제곱의 평균이야 → `(N, L)`.
+4. **지운 patch에서만 평균**: 보이는 patch는 입력에 그대로 있으니 맞히는 게 의미가 없어. 논문은 이걸 "similar to BERT"라고 적었어 (논문 보충). L02 Context Encoder도 loss를 **가린 영역에서만** 계산했어 (L02 p.25).
+5. **분모 `mask.sum()`**: 지운 patch 개수로 나눠서 평균을 내.
+
+- **test에서 확인한 것**: 보이는 patch 자리의 `pred`엔 gradient가 **정확히 0**이고, 그 값을 아무리 바꿔도 loss가 안 변해. 지운 자리엔 gradient가 와. 정규화한 target은 patch마다 평균 ≈ 0, 표준편차 ≈ 1이야.
+- **target은 어디서 와?** 입력 사진의 지운 patch 원본 pixel (patch마다 정규화).
+- **누가 update돼?** 이 loss 하나로 encoder(`patch_embed` 포함) · `proj` · `mask_token` · `decoder` · `head`가 전부 update돼.
+- **target을 바꾸면** (p.32): PCA("only low-frequency component is retained") 84.6 / 72.3, dVAE token("from DALLE, expensive to compute") 85.3 / 71.6. 코드에선 `target` 줄만 바뀌어.
+- **다른 빈칸 후보**: `mean` / `var`(per-patch 정규화), `-1`(patch 안에서 평균 = 마지막 차원), `mask.sum()`(분모).
+
+**근거**: p.4 "Pre-train representations without labels for downstream tasks". p.12 "Reconstruct" (target 그림). p.32 "Pixels with normalization: per-patch -- minus mean, divide by std", "PCA: only low-frequency component is retained", "dVAE token: from DALLE, expensive to compute", 표 (pixel w/o norm 84.9 / 73.5, w/ norm 85.4 / 73.9, PCA 84.6 / 72.3, dVAE token 85.3 / 71.6).
+
+**단순화**: 슬라이드엔 loss 식이 없어. MSE와 "masked patch에서만"은 논문 보충이야. `1e-6`은 0으로 나누기를 막는 작은 수야 (공식 구현과 같아).
+
+### MAE-5. Downstream — throw away the decoder, encoder on the full sequence
+
+```python
+x = patch_embed(patchify(imgs)) + pos_embed     # FULL sequence: all L patches, no masking downstream (p.26)
+with torch.______():                            # "lin": the encoder features are frozen (p.28)
+    feat = encoder(x).mean(dim=1)               # (N, D) one feature per image; the decoder is not used any more (p.26)
+logits = linear(feat)                           # "a single classifier on top of frozen encoder features" (p.28)
+loss = F.cross_entropy(logits, y)               # target = human labels of the downstream task (ImageNet-1K, p.28)
+loss.backward()                                 # only `linear` gets gradients; "ft" drops no_grad and tunes the encoder too
+```
+
+**Answer**: `no_grad` (accept: `no_grad` 하나만. `inference_mode`는 이 코드에서 `feat`가 inference tensor가 돼서 `linear(feat)`의 backward에서 RuntimeError가 나 (test 확인). `encoder.requires_grad_(False)`나 `feat.detach()`도 "frozen" 효과는 같지만 `torch.______()` 빈칸에 들어가지 않는 **다른 구현**이야. **틀림**: `enable_grad` → 그건 "ft"처럼 encoder까지 학습돼)
+
+**Process (EN)**: This code shows how the MAE encoder is used after pre-training. The decoder is thrown away, and the encoder receives the full, unmasked sequence of patch tokens; for linear probing its features are computed under `no_grad` (frozen) and only a single linear classifier is trained with the downstream labels. The blank is `no_grad`; fine-tuning ("ft") instead updates the whole encoder end-to-end, using MAE as the initialization.
+
+**풀이**: p.26 "MAE for Downstream Tasks: **Encoder Only**"야.
+
+1. **decoder는 버려** (p.26 "After MAE pre-training, just throw away the decoder"). decoder는 pixel을 복원하는 데만 쓰는 도구라, 사진의 표현(representation)은 encoder에 남아 있어.
+2. **mask 없음** (p.26 "Encoder is used for representations with full-sequence input"): pre-train 땐 25%만 봤지만, 이제 196개 전부를 넣어. MAE encoder는 pre-train 때 [M]을 본 적이 없어서, 안 가린 전체 sequence가 들어오는 평가 입력과 모양 차이가 작아 (MAE-2). p.31의 "Big domain gap for linear probing"은 [M]을 encoder에 넣는 BERT 방식(MAE-6)의 문제야.
+3. **lin vs ft** (p.28):
+   - "lin": "linear probing, a single classifier on top of **frozen** encoder features" → `no_grad`, `linear`만 학습.
+   - "ft": "**end-to-end** tuning with MAE as an initialization" → `no_grad`를 빼고 encoder + classifier를 같이 학습.
+4. **두 숫자가 따로 움직여**: decoder depth를 1 → 8 blocks로 늘리면 lin은 65.5 → 73.5로 크게 오르는데, ft는 84.8 → 84.9로 거의 그대로야 (p.29). 그래서 분석 표마다 ft와 lin을 같이 봐. (해석) decoder가 얕으면 encoder 끝 층이 pixel 복원 일까지 떠맡아서, frozen feature로는 분류가 덜 잘 돼. ft는 encoder를 다시 학습하니까 그 차이를 메워.
+
+- **test에서 확인한 것**: `no_grad`면 encoder · `patch_embed`의 gradient가 전부 `None`이고 `linear`만 gradient를 받아. `no_grad`를 빼면(ft) encoder도 gradient를 받아. encoder 입력은 L개 전부야.
+- **target은 어디서 와?** 이제 처음으로 **사람 label** `y`(downstream task, 예: ImageNet-1K class)야. pre-training(MAE-1–4)엔 label이 없었어.
+- **누가 update돼?** lin: `linear`만. ft: encoder + `linear`.
+- **다른 빈칸 후보**: `x`(가리지 않은 전체, `x_vis`가 아님), `mean`(token 평균으로 사진 하나의 feature), `linear`.
+
+> 보충 (Physical AI 연결, 시험 범위 아님): pre-train한 visual encoder를 **얼리고** 그 위 policy만 학습하는 로봇 연구가 많아. linear probing과 같은 모양이야. encoder를 같이 학습하면 ft 쪽이야.
+
+**근거**: p.26 "After MAE pre-training, just throw away the decoder", "Encoder is used for representations with full-sequence input". p.28 "Transfer task: ImageNet-1K classification", "“ft”: end-to-end tuning with MAE as an initialization", "“lin”: linear probing, a single classifier on top of frozen encoder features". p.29 decoder depth 표 (1 block 84.8 / 65.5, 8 blocks 84.9 / 73.5).
+
+**단순화**: token을 평균 내서(`mean(dim=1)`) 사진 하나의 feature로 만들었어. 공식 구현은 class token 등 다른 방법을 써 (시험 범위 아님). optimizer step은 뺐어. 실제로 얼린 encoder를 쓸 땐 `encoder.eval()`로 dropout 같은 train 전용 동작도 꺼 (이 카드에선 뺐어).
+
+---
+
+## L12 2순위: MAE가 버린 설계 (비교용)
+
+### MAE-6. BERT-style — mask tokens IN the encoder
+
+```python
+x = patch_embed(patchify(imgs))                                           # (N, L, D)
+x_bert = torch.where(mask.bool().unsqueeze(-1), ______.expand_as(x), x)  # BERT-style: removed patches replaced by [M] in the ENCODER input
+                                                                          # (an encoder-width [M], shape (1, 1, D): not the decoder-width mask_token of MAE-3)
+latent_bert = encoder(x_bert + pos_embed)                                # the encoder runs on ALL L tokens (4x MAE's 25% at ratio 0.75)
+```
+
+**Answer**: `mask_token` (accept: "[M]", "the learnable mask token". **틀림**: `x` = 아무것도 안 가린 거야. `torch.zeros_like(x)` = 구멍을 0으로 채우는 Context Encoder 쪽에 가까워(L02 p.25), BERT의 학습되는 [M]이 아니야)
+
+**Process (EN)**: This code is the BERT-style design that MAE does not use: the removed patches are replaced by a learnable mask token inside the encoder input, so the encoder processes all L tokens, as in BERT's encoder-only pre-training (p.24). MAE instead removes the mask tokens from the encoder (MAE-2), which cuts pre-training FLOPs from 3.3× to 1× and raises linear probing from 59.6 to 73.5 (p.31 table); the slide explains this as a big domain gap for linear probing: pre-training sees only 25% of the image while evaluation sees 100%. The blank is `mask_token`.
+
+**풀이**: p.31 "Analysis: Mask Token [M] in Encoder"의 비교 대상이야.
+
+1. **BERT는 encoder-only** (p.24 "BERT: encoder-only pre-training"): `[CLS] my dog is [MASK] …`처럼 [MASK]가 encoder 입력에 들어가. "Encoder w/[M] is default in BERT" (p.31).
+2. **MAE는 encoder와 decoder가 비대칭이야** (큰 encoder + 보이는 token만, 작은 decoder + 전체 token: p.25. "asymmetric"이라는 단어는 논문 표현, 논문 보충): [M]은 encoder **뒤**, decoder 입력에서만 붙어 (MAE-3). 코드로는 encoder 입력이 `x_bert`(L개)냐 `x_vis`(L/4개)냐 한 줄 차이야.
+3. **결과** (p.31 표): w/ [M] ft 84.2 · lin 59.6 · FLOPs 3.3× / w/o [M] ft **84.9** · lin **73.5** · FLOPs **1×**. 손해가 lin에서 특히 커: "Big domain gap for linear probing", "Pre-train sees 25% of the images only, while evaluation sees 100%".
+4. (해석) BERT 방식 encoder는 pre-train 동안 입력의 75%가 [M]이고 진짜 patch는 25%뿐이야. 평가 땐 진짜 patch 100%가 들어와. 입력 모양이 이렇게 다르면 frozen feature(lin)가 특히 손해를 봐.
+
+- **test에서 확인한 것**: `x_bert`의 지운 자리는 전부 `mask_token`, 나머지는 원래 token이야. encoder가 처리하는 token 수는 MAE-2의 4배(16 vs 4)야.
+- **target · update**: MAE-4와 같아 (지운 patch의 pixel). 달라지는 건 encoder가 보는 입력뿐이야.
+- **다른 빈칸 후보**: `x_bert`(encoder 입력), `mask.bool()`(어느 자리를 바꿀지).
+
+**근거**: p.24 "BERT: encoder-only pre-training" (그림: [CLS] my dog is [MASK] [SEP] he likes [MASK] ##ing [SEP]). p.25 "Large encoder on visible tokens", "Small decoder on all tokens". p.31 "Encoder w/[M] is default in BERT", "Big domain gap for linear probing", "Pre-train sees 25% of the images only, while evaluation sees 100%", 표.
+
+**단순화**: 진짜 BERT는 문장 token을 다루고 15%만 가려. 여기선 MAE의 patch와 75% mask에 BERT식 "[M]을 encoder에 넣기"만 옮겨 와서 비교했어. 공식 MAE ablation도 같은 비교야 (p.31).
+
+---
+
+## L12 방법 간 비교
+
+### 코드로 보면: 무엇이 들어가고, target은 어디서 오나
+
+| | BERT (L02 p.14, L12 p.24) | Context Encoder (L02 p.24–28) | **MAE** (L12) | SimCLR (L04) |
+|---|---|---|---|---|
+| 입력 | 문장 token, 15%를 [MASK]로 바꿔 **전부** encoder에 | 가운데를 지운(0) 사진 **전체**를 CNN encoder에 | 보이는 patch **25%만** encoder에 (MAE-2) | 같은 사진의 augment view 2개 |
+| [M]이 들어가는 곳 | encoder 입력 | (구멍 = 0) | **decoder 입력에서만** (MAE-3) | 없음 |
+| target | 가린 단어 | 가린 영역의 pixel | 가린 patch의 pixel, **patch마다 정규화** (MAE-4) | 같은 사진의 다른 view (positive) |
+| loss | 가린 위치의 단어 예측 (masked language modeling; loss 식은 슬라이드엔 없음) | L2(가린 영역만) + adversarial | MSE (**가린 patch만**, 논문 보충) | InfoNCE (NT-Xent) |
+| 누가 update | encoder | encoder + decoder (+ discriminator) | encoder + projection + [M] + decoder | encoder f + projection head g |
+| pre-train 뒤 | encoder를 씀 | encoder를 씀 | **decoder를 버리고** encoder만 (p.26) | g를 버리고 f만 |
+| augmentation | — | — | **minimal** (MAE "can work with minimal data augmentation", p.33; none 84.0 / 65.7, crop rand size 84.9 / 73.5) | **crucial** (슬라이드는 "Siamese learning"이라고 써, p.34; SimCLR는 p.6에서 Siamese 계열) |
+
+- MAE는 BERT에서 "가리고 맞히기"를 가져오고(**BERT-like**: Transformer, p.21), 두 가지를 바꿨어(**BERT-unlike**): mask ratio 15% → **75%** (p.23), encoder-only → **큰 encoder + 작은 decoder** (p.24–25 "Large encoder on visible tokens", "Small decoder on all tokens". 논문은 이걸 asymmetric이라고 불러, 논문 보충).
+- p.6의 두 갈래로 보면 SimCLR = "Contrastive / Siamese"(두 view를 비교), MAE = "Reconstructive / Auto-Encoding"(encoder-decoder로 원본을 복원)이야. p.6 그림은 입력 쪽을 x̂, 출력 쪽을 x로 적었어 ← 흔한 autoencoder 표기(x → x̂)와 반대. (해석) x̂를 "가린·망가뜨린 입력", x를 "복원할 원본"으로 읽으면 MAE와 맞아.
+
+### 부품 역할 (What is it for?)
+
+| 부품 | What is it for? (EN) | 빼거나 바꾸면 |
+|---|---|---|
+| high mask ratio (75%) | To keep the reconstruction task challenging for images (BERT needs only 15%; MAE uses 75%, p.23); with an encoder on visible tokens only, a high ratio also makes pre-training very efficient (p.25). | 10–20%면 lin 54.6–58.9, 75%면 73.5 (p.30) |
+| encoder on visible tokens only | To save computation and to avoid the train/test gap from mask tokens (p.25, 31). | [M]을 넣으면 FLOPs 3.3×, lin 59.6 (p.31) |
+| mask token [M] | A shared learnable placeholder that tells the decoder "a patch is missing here" (p.11). | 지운 자리를 채울 입력이 없어서 decoder가 그 patch를 예측할 수 없어 (해석) |
+| decoder positional embedding | To tell each identical mask token which patch it should fill (논문 보충). | 지운 자리 예측이 전부 같아져 (test 확인) |
+| projection layer | To connect the large encoder's width to the small decoder's width (p.25). | 폭이 안 맞아서 연결이 안 돼 |
+| small decoder | To reconstruct pixels during pre-training only; it is thrown away afterwards (p.25–26). | 얕으면(1 block) lin 65.5, 8 blocks면 73.5. ft는 거의 그대로 (p.29) |
+| per-patch normalization | A better reconstruction target: subtract each patch's mean and divide by its std (p.32). | 정규화 없으면 ft 84.9 · lin 73.5, 있으면 85.4 · 73.9 (p.32) |
+| `loss * mask` | To train only on what the model could not see (논문 보충). | 보이는 patch까지 넣으면 "입력 베끼기"가 섞여 (해석) |
+
+### target은 어디서 오고, 누가 update되나
+
+| 카드 | 학습 target | gradient를 받는 것 |
+|---|---|---|
+| MAE-1 masking | (target을 **만드는** 단계: 지운 patch가 target이 됨) | 없음 |
+| MAE-2 encoder | — | `patch_embed`, `encoder` |
+| MAE-3 decoder | — | `proj`, `mask_token`, `decoder`, `head` |
+| MAE-4 loss | **입력 사진의 지운 patch 원본 pixel** (patch마다 정규화) | 위 전부 (loss 하나로) |
+| MAE-5 lin / ft | **사람 label** (downstream) | lin: `linear`만 / ft: encoder + `linear` |
+| MAE-6 BERT-style | MAE-4와 같음 | MAE-4와 같음 (encoder 입력만 다름) |
+
+L06–L07(pseudo label)·L10–L11(사람이 label)과 다른 점: MAE pre-training의 target은 **모델 예측도, 사람 label도 아니고 입력 data 자체**야. 그래서 label 없는 사진을 얼마든지 쓸 수 있어: "Scalable: use unlimited data to train unlimited-sized models" (p.5).
+
+---
+
+## L12 함정 Top 8
+
+1. **MAE의 encoder엔 mask token이 안 들어가** (p.25 "Large encoder on visible tokens", p.31). [M]은 decoder에서만 붙어. "Encoder w/[M] is default in **BERT**" (p.31)야. 둘을 바꾼 지문 조심.
+2. **mask ratio: BERT 15%, MAE 75%** (p.23). "75% - 80% is **about** optima"는 원문 그대로 (hedge 유지). p.30 그래프에서 lin은 75%(73.5)가 최고지만 ft는 60%(85.0)가 최고고 75%는 84.9야. "75%가 ft · lin 둘 다 정확한 최적"이라는 지문은 틀려. 90%에선 ft 83.0 · lin 66.1로 다시 떨어져 (p.30).
+3. **큰 쪽이 encoder, 작은 쪽이 decoder** (p.25 "Large encoder on visible tokens", "Small decoder on all tokens"). "visible ↔ all"과 "large ↔ small"을 바꾼 지문 조심.
+4. **downstream: decoder를 버리고, encoder엔 안 가린 전체 patch** (p.26 "just throw away the decoder", "full-sequence input"). "downstream에서도 75%를 가린다" → False.
+5. **lin = frozen encoder + single classifier, ft = end-to-end with MAE as initialization** (p.28). 정의를 바꾼 지문, "lin도 encoder를 update한다" → False.
+6. **정규화는 per-patch** (p.32 "per-patch -- minus mean, divide by std"). 사진 전체·dataset 전체가 아니야. PCA는 "only low-frequency component is retained", dVAE token은 "from DALLE, expensive to compute" (p.32).
+7. **코드 함정 (논문 보충)**: `mask`는 **1 = 지움**, loss는 `loss * mask` (지운 patch만). `ids_restore = argsort(ids_shuffle)`은 **역순열**이야 (unshuffle에 씀, `ids_shuffle`이 아님). positional embedding은 encoder 쪽은 **지우기 전에**, decoder 쪽은 **[M]을 끼운 뒤 전부에** 더해.
+8. **augmentation: MAE는 "minimal"로 충분, Siamese는 "crucial"** (p.33–34). "MAE uses no augmentation"도, "MAE needs strong color jitter"도 틀려. 기본은 crop(rand size) 84.9 / 73.5이고, color jitter를 더하면 84.3 / 71.9로 오히려 떨어져. augmentation이 아예 없어도(none) 84.0 / 65.7로 동작은 해 (p.33).
+
+---
+
+## L12 검증 결과
+
+`~/miniconda3/envs/acl/bin/python -I exam/_tools/test_cards_L12.py` (torch 2.13, CPU). 카드 코드 블록을 이 파일에서 그대로 뽑아서, 빈칸에 **Answer**를 넣고 실행해.
+
+- **54개 assert 전부 통과** (`ALL PASS: 54 checks`, 검수 반영 후 재실행). 정답은 테스트에 따로 적지 않고 이 파일의 `**Answer**`를 읽어서 맞춰 봐. 설명용 크기: 64×64 사진 4장, patch 16×16 → L = 16, encoder 폭 32, decoder 폭 16. MAE-1의 개수 확인만 L = 196으로 따로 했어.
+- **MAE-1**: L = 196에서 49개 남고 147개 지움 · `ids_restore`가 역순열 · `mask = 0`인 자리가 정확히 `x_vis` · ratio 0.15 / 0.75 / 0.9 → 166 / 49 / 19개 · 카드의 손 계산 예시([1, 3, 0, 2] → [2, 0, 3, 1] → mask [1, 0, 1, 1]).
+- **MAE-2**: encoder 출력이 L/4개 · **지운 patch의 pixel을 바꿔도 `latent`가 그대로**, 보이는 patch를 바꾸면 바뀜.
+- **MAE-3**: unshuffle 뒤 visible token이 원래 patch 자리에 있음 · 지운 자리는 전부 같은 `mask_token` (parameter 하나) · decoder positional embedding을 빼면 지운 자리 예측이 전부 같아지고, 넣으면 자리마다 달라짐.
+- **MAE-4**: target이 patch마다 평균 0 · 표준편차 1 · loss = 지운 patch의 per-patch MSE 평균 · **보이는 patch 예측의 gradient = 0**, 지운 patch는 전부 gradient를 받음 · 보이는 patch 예측을 바꿔도 loss 불변.
+- **chain**: loss 하나로 `patch_embed` · `encoder` · `proj` · `decoder` · `head` · `mask_token`이 전부 gradient를 받음 · 매 step 새 mask로 60 step 학습하면 loss 평균 1.319 → 0.800 (처음 5 step vs 마지막 5 step).
+- **MAE-5**: encoder 입력이 L개 전부 · `no_grad`(lin)면 encoder · `patch_embed` gradient 없음, `linear`만 받음 · `no_grad`를 빼면(ft) encoder도 받음.
+- **MAE-6**: `x_bert`의 지운 자리 = `mask_token`, 나머지 = 원래 token · encoder가 처리하는 token 수가 MAE의 4배.
+- **틀린 답 · 다른 답을 넣어 보면** (카드의 "틀림 / accept" 설명 확인): MAE-1 `0.15` → 196개 중 166개 남음, `0.8` → 39개 · MAE-2 `x` → encoder가 L개 전부를 처리하고 지운 patch pixel이 `latent`로 새어 들어감 · MAE-3 `ids_shuffle` → visible token이 엉뚱한 자리로 감 · MAE-4 `(1 - mask)` → 보이는 patch 합 ÷ 지운 patch 수 (자리도 scale도 틀림) · MAE-5 `inference_mode` → backward에서 RuntimeError, `enable_grad` → encoder까지 update(= ft) · MAE-6에 MAE-3의 decoder 폭 `mask_token`을 넣으면 모양이 안 맞아 에러.

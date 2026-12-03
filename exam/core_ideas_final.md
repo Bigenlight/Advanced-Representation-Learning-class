@@ -11,6 +11,7 @@
 - [09. Weakly-Supervised Learning II](#09)
 - [10. Active Learning I](#10)
 - [11. Active Learning II](#11)
+- [12. Masked Autoencoders](#12)
 
 ---
 
@@ -751,3 +752,175 @@
 - **MAL minimax**: Step 1 CE on labeled (F, C); Step 2 $\min_F\max_C\mathcal L_{Ent}$, F descent, C ascent (p.28); F minimizes (compact, pull together), C maximizes (reveal informative regions) (p.29).
 - **MAL sampling**: D score closer to 0 → unfamiliar; higher entropy → not confident (p.30); best across all budgets, biggest gain at 5–10% (p.31).
 - **Design principles**: Uncertainty / Representativeness / Learning Impact; combine multiple criteria (p.32).
+
+---
+
+<a id="12"></a>
+
+## 12. Masked Autoencoders
+
+### Core ideas
+
+#### Self-supervised learning: pre-train without labels, scalable (p.4–5)
+- **Problem**: Labels are expensive, so a model trained only on labeled data cannot use the huge amount of unlabeled data. In vision, it was not yet clear which self-supervised method scales like BERT and GPT-3 did in language (p.5: "Language" box with BERT and GPT-3 ↔ "Vision" box with a question mark).
+- **Core idea**: "Pre-train representations without labels for downstream tasks" (p.4: unsupervised pre-training → image classification, object detection and segmentation, human understanding). "Scalable: use unlimited data to train unlimited-sized models" / "Tremendously successful in NLP" (p.5).
+- **vs. previous / key difference**: (L08–L11 이어서) Weakly-supervised learning uses cheaper labels and active learning picks which samples to label, but both still need human labels. Here the target comes from the data itself, so no label is needed in pre-training at all.
+- **Keywords**: pre-train, without labels, downstream tasks, scalable, unlimited data, unlimited-sized models, NLP (BERT, GPT-3)
+- **Definition ↔ trap**: "Self-supervised learning pre-trains representations without labels for downstream tasks, and it is scalable because it can use unlimited data." ↔ "Self-supervised learning needs a small labeled set during pre-training, so its scalability is limited by the labeling budget."
+- 한 줄: label 없이 data만으로 미리 학습(pre-train)해 두고 downstream task에 가져다 써. label이 필요 없으니 data와 model을 계속 키울 수 있어(scalable).
+
+#### Two families of SSL: Contrastive / Siamese vs Reconstructive / Auto-Encoding (p.6)
+- **Problem**: There are two main ways to make a training signal from unlabeled images.
+- **Core idea**: "Contrastive / Siamese": make two views $x'$, $x''$ of the same image $x$ and pass them through two encoders (p.34 labels them "weight sharing"), then compare the outputs [Chen et al., ICML 2020 = SimCLR]. "Reconstructive / Auto-Encoding": an input $\hat x$ goes through a (large) encoder and a (small) decoder, and the output $x$ is the reconstruction target (reading $\hat x$ as the corrupted/masked image is an interpretation; the slide only shows the diagram) [He et al., CVPR 2022 = MAE] (p.6 diagram: $\hat x$ → encoder → decoder → $x$).
+- **vs. previous / key difference**: Contrastive learning compares representations of two views (Siamese network: L03 p.8; L03–L05). MAE belongs to the reconstructive family: the target is the original image itself, not another view. Note the direction on p.6: the hat is on the **input** ($\hat x$) and the plain $x$ is the **output target**. (보충) The L02 inpainting pretext task (Context Encoders, L02 p.24–28) is an earlier member of the same family.
+- **Keywords**: contrastive, Siamese, two views $x'$ / $x''$, reconstructive, auto-encoding, $\hat x$ (input) → $x$ (output target), SimCLR, MAE
+- **Definition ↔ trap**: "MAE is a reconstructive (auto-encoding) method: from a masked input it reconstructs the original image." ↔ "MAE is a contrastive (Siamese) method: it compares two augmented views of the same image." (second trap on the p.6 diagram: "the input is $x$ and the output is $\hat x$" — direction reversed)
+- 한 줄: SSL은 크게 두 갈래야. 두 view를 비교하는 contrastive/Siamese(SimCLR), 그리고 입력을 다시 만들어 내는 reconstructive/auto-encoding(MAE).
+
+#### MAE: Masked Autoencoders — what is MAE? (He et al., CVPR 2022, p.7)
+- **Problem**: BERT-style masked prediction worked very well in NLP (p.5), but vision did not have an equally simple and scalable recipe.
+- **Core idea**: "Very simple method, but highly effective" / "BERT-like algorithm, but with crucial design changes for vision" / "Intriguing properties – better scalability and more from analysis" (p.7). Mask random image patches and reconstruct the missing pixels.
+- **vs. previous / key difference**: Same masked-prediction idea as BERT, but with two vision-specific changes: a very high mask ratio (75%, p.23) and an asymmetric encoder-decoder where the encoder sees only visible patches (p.25). Unlike contrastive methods, it needs no second view and works with minimal augmentation (p.33–34).
+- **Keywords**: Masked Autoencoders, simple but highly effective, BERT-like, crucial design changes for vision, scalability, scalable vision learners
+- **Definition ↔ trap**: "MAE is a BERT-like algorithm, but with crucial design changes for vision." ↔ "MAE copies BERT's design exactly, including its encoder-only pre-training (mask tokens enter the encoder)."
+- 한 줄: BERT처럼 "가리고 맞히기"를 이미지에 옮기되, vision에 맞게 설계를 바꾼 아주 단순한 방법이야.
+
+#### How MAE works: random masking → encode visible patches → add mask tokens → reconstruct (p.9–12)
+- **Problem**: We need a pretext task whose target comes from the image itself.
+- **Core idea**: (1) "Random masking": split the image into patches and hide a random subset (p.9). (2) "Encode visible patches": only the visible patches go into the encoder (p.10). (3) "Add mask tokens": after the encoder, mask tokens are inserted at the positions of the missing patches (p.11). (4) "Reconstruct": the decoder takes all tokens and predicts the pixels of the image, compared with the original image as the target (p.12). (보충, 논문) The loss is MSE between the reconstructed and original pixels, computed only on the masked patches; the mask token is one shared, learned vector, and positional embeddings are added to all tokens in the decoder.
+- **vs. previous / key difference**: The target is the original image (no label, no second view). Unlike BERT, the mask tokens are not given to the encoder; they enter only before the decoder.
+- **Keywords**: random masking, patch, visible patches, encoder, mask tokens, decoder, reconstruct, target = original pixels, (보충) MSE on masked patches only
+- **Definition ↔ trap**: "MAE encodes only the visible patches, then adds mask tokens and reconstructs the image with the decoder." ↔ "MAE replaces masked patches with mask tokens before the encoder, and the encoder processes all patches."
+- 한 줄: patch를 무작위로 가리고 → 보이는 patch만 encoder에 넣고 → 그 뒤에 mask token을 끼워서 → decoder가 원래 이미지를 복원해.
+
+#### Reconstruction examples and generalization (p.13–19)
+- **Problem**: Does the model really "understand" the image, or does it only copy nearby pixels?
+- **Core idea**: With 80% masked input, "MAE's guess" recovers the overall shape of the object compared with the "Ground truth" (p.13–15). Results are shown on "ImageNet val set (unseen)" and "COCO val set (unseen)" (p.16–17). "MAE Can Generalize": the slide shows reconstructions at 75%, 85% and 95% masking, and the outputs stay plausible (blurrier at 95%) (p.18–19). (보충, 논문) The model was trained with 75% masking, so 85% and 95% are higher than in training.
+- **vs. previous / key difference**: The reconstructions are blurry in detail but semantically plausible, on images the model never saw in training. (보충) This suggests that the model learned object-level structure, not only local texture copying.
+- **Keywords**: masked input 80%, MAE's guess, ground truth, unseen, ImageNet val, COCO val, generalize, 75% / 85% / 95% mask
+- **Definition ↔ trap**: "MAE can give plausible reconstructions on unseen validation images, even at higher mask ratios (85%, 95%)." ↔ "MAE reconstructions are shown only on training images, because it cannot generalize to unseen images."
+- 한 줄: 80%를 가려도 물체 모양을 그럴듯하게 복원하고, 학습 때 안 본 이미지나 더 높은 mask 비율(85%, 95%)에서도 통해.
+
+#### BERT-like: Transformers — Vision Transformer (ViT) (Dosovitskiy et al., ICLR 2021, p.21–22)
+- **Problem**: Masked auto-encoding needs a backbone that works on a set of tokens, so that some tokens can simply be removed or replaced.
+- **Core idea**: Use ViT, the Transformer for images: "Less inductive bias" / "Non-overlapping tokenization" / "Easier for masked auto-encoding" / "Scalable — with larger models — on larger datasets" (p.21). Figure: the image is cut into patches, "Linear Projection of Flattened Patches" + "Patch + Position Embedding" → Transformer Encoder → MLP Head. p.22: ViT is behind BiT when pre-trained on ImageNet only, catches up on ImageNet-21k, and the largest model (ViT-H/14) goes above BiT on JFT-300M, so ViT benefits more from larger datasets. ((보충) BiT is a ResNet-based CNN.)
+- **vs. previous / key difference**: This is the "BERT-like" part of MAE: like BERT, it uses a Transformer on tokens. (보충) A CNN slides overlapping filters over the image, so "removing" a patch is awkward; with non-overlapping patch tokens, a masked patch is just a token that is dropped.
+- **Keywords**: Vision Transformer, ViT, Transformer encoder, patch, token, non-overlapping tokenization, less inductive bias, position embedding, scalable, larger models, larger datasets
+- **Definition ↔ trap**: "Using a Transformer (ViT) is the BERT-like part of MAE; ViT has less inductive bias and non-overlapping tokenization, which makes masked auto-encoding easier." ↔ "Using ViT is one of the BERT-unlike design changes of MAE."
+- 한 줄: 이미지를 겹치지 않는 patch token으로 자르는 ViT를 쓰니까, patch를 가리거나 빼기가 쉬워. 이건 BERT와 **같은**(BERT-like) 부분이야.
+
+#### BERT-unlike: mask ratio (p.23)
+- **Problem**: How much of the input should be masked so that the task is challenging?
+- **Core idea**: "BERT: 15% is enough to create a challenging task" / "MAE: a high ratio of 75% - 80% is about optima" (p.23, ← 원문 'optima' 그대로, optimum의 뜻으로 보임).
+- **vs. previous / key difference**: Much higher than BERT. (보충, 논문) Images are spatially redundant: a missing patch can often be filled in from its neighbors without understanding the object, so a low mask ratio makes the task too easy. A high ratio also means the encoder only processes about 25% of the patches (p.25, p.31).
+- **Keywords**: mask ratio, 15% (BERT), 75%–80% (MAE), challenging task, about optima, (보충) redundancy
+- **Definition ↔ trap**: "MAE uses a high mask ratio of about 75%, while BERT masks only 15%." ↔ "MAE uses a low mask ratio of about 15%, like BERT."
+- 한 줄: BERT는 15%만 가려도 충분히 어렵지만, 이미지는 75–80%를 가려야 적당히 어려워져.
+
+#### BERT-unlike: asymmetric encoder-decoder (p.24–25)
+- **Problem**: BERT uses "encoder-only pre-training" (p.24): [MASK] tokens go into the same big encoder as the real tokens, and the encoder output itself predicts the missing words. With 75% masking, most of the big encoder's work would be spent on mask tokens.
+- **Core idea**: "Large encoder on visible tokens" / "Small decoder on all tokens" / "Projection layer to connect the two" / "Very efficient when coupled with high mask ratio (75%)" (p.25).
+- **vs. previous / key difference**: The two parts are asymmetric: the large encoder sees only the ~25% visible tokens, and the small decoder sees all tokens (visible + mask). (보충, 논문) Default decoder = 8 blocks, 512-dim, and it costs less than 10% of the encoder's computation per token. The decoder is used only during pre-training.
+- **Keywords**: encoder-only (BERT), encoder-decoder (MAE), large encoder, visible tokens, small decoder, all tokens, projection layer, very efficient, high mask ratio, asymmetric
+- **Definition ↔ trap**: "MAE uses a large encoder on visible tokens and a small decoder on all tokens, connected by a projection layer." ↔ "MAE uses a small encoder on all tokens and a large decoder on visible tokens."
+- 한 줄: 큰 encoder는 보이는 25%만, 작은 decoder는 전부(보이는 것 + mask token)를 봐. 그래서 75% masking과 짝지으면 아주 효율적이야.
+
+#### MAE for downstream tasks: encoder only (p.26)
+- **Problem**: After pre-training, which part do we keep for the real task?
+- **Core idea**: "After MAE pre-training, just throw away the decoder" / "Encoder is used for representations with full-sequence input" (p.26).
+- **vs. previous / key difference**: The decoder exists only to make the pretext task possible. At downstream time there is no masking: the encoder gets all patches ("full-sequence input"). (보충) This is the same pattern as SimCLR throwing away the projection head g (L04) and L02's SSL paradigm: the pretext head is thrown away and the encoder is transferred (L02 p.16), then evaluated with a shallow/linear classifier on top (L02 p.18, 48).
+- **Keywords**: throw away the decoder, encoder only, representations, full-sequence input, downstream
+- **Definition ↔ trap**: "After MAE pre-training, the decoder is thrown away and the encoder is used with full-sequence input." ↔ "After MAE pre-training, the encoder is thrown away and the decoder is used to extract features."
+- 한 줄: pre-training이 끝나면 decoder는 버리고, encoder에 가리지 않은 전체 patch를 넣어서 representation으로 써.
+
+#### Experimental protocols: ft vs lin (p.28)
+- **Problem**: How do we measure how good the pre-trained encoder is?
+- **Core idea**: Pre-training dataset: ImageNet-1K. Architecture: "ViT-Large encoder, 512-dim decoder". Transfer task: ImageNet-1K classification. "ft": "end-to-end tuning with MAE as an initialization"; "lin": "linear probing, a single classifier on top of frozen encoder features" (p.28).
+- **vs. previous / key difference**: ft updates the whole encoder; lin freezes the encoder and trains only one linear classifier, so lin checks the frozen features directly (same idea as L02 p.48 "linear classifiers on fixed features").
+- **Keywords**: ImageNet-1K, ViT-Large, 512-dim decoder, fine-tuning (ft), end-to-end, initialization, linear probing (lin), frozen encoder features, single classifier
+- **Definition ↔ trap**: "Linear probing trains a single classifier on top of frozen encoder features." ↔ "Linear probing fine-tunes the whole encoder end-to-end with MAE as an initialization."
+- 한 줄: ft = MAE weight에서 시작해서 전부 다시 학습, lin = encoder는 얼리고 그 위 linear classifier 하나만 학습.
+
+#### Analysis: decoder size (p.29)
+- **Problem**: How big must the decoder be?
+- **Core idea**: "Encoder has 24-blocks, 1024-dimensional" (p.29). Decoder depth: ft stays 84.4–84.9, but lin rises from 65.5 (1 block) to 73.5 (8 blocks). Decoder width: 512-dim gives the best (84.9 / 73.5); 768 and 1024 are not better. Default (gray) = 8 blocks, 512-dim.
+- **vs. previous / key difference**: A decoder much smaller than the encoder (512 vs 1024 dim) is enough. Depth matters for linear probing, not much for fine-tuning. (보충, 논문 해석) With a deeper decoder, the last encoder layers do not have to specialize in pixel reconstruction, so the encoder features stay more abstract, which linear probing rewards.
+- **Keywords**: decoder depth, decoder width, 8 blocks, 512-dim, lin sensitive, ft insensitive, encoder 24 blocks 1024-dim
+- **Definition ↔ trap**: "Decoder depth matters much more for linear probing than for fine-tuning." ↔ "Decoder depth matters much more for fine-tuning than for linear probing."
+- 한 줄: decoder는 encoder보다 훨씬 작아도 돼(512-dim). 깊이를 늘리면 lin이 크게 좋아지고 ft는 거의 그대로야.
+
+#### Analysis: mask ratio (p.30)
+- **Problem**: Which mask ratio is best, and is the answer the same for ft and lin?
+- **Core idea**: Fine-tuning: 83.2 (10%) → peak 85.0 (60%), still 84.9 at 70–75%, drops to 84.5 (80%) and 83.0 (90%). Linear probing: 54.6 (10%) → rises steadily → peak 73.5 (75%), then 71.8 (80%) and 66.1 (90%) (p.30).
+- **vs. previous / key difference**: A high ratio (around 75%) is good for both. Linear probing is much more sensitive to the ratio than fine-tuning (54.6 → 73.5 vs 83.2 → 85.0). Too high (90%) hurts both.
+- **Keywords**: masking ratio curve, 75%, fine-tuning, linear probing, lin more sensitive, too high hurts
+- **Definition ↔ trap**: "A high mask ratio around 75% works well for both fine-tuning and linear probing, and accuracy drops again at 90%." ↔ "Linear probing accuracy keeps increasing up to 90% masking, so the highest mask ratio is always best."
+- 한 줄: 75% 근처가 ft·lin 모두 좋아. lin이 비율에 훨씬 민감하고, 90%까지 가면 둘 다 떨어져.
+
+#### Analysis: mask token [M] in encoder (p.31)
+- **Problem**: BERT puts [M] tokens into the encoder ("Encoder w/[M] is default in BERT"). Should MAE do the same?
+- **Core idea**: "Big domain gap for linear probing" / "Pre-train sees 25% of the images only, while evaluation sees 100%" (p.31). Table: encoder w/ [M] = 84.2 ft / 59.6 lin / 3.3× FLOPs; encoder w/o [M] = 84.9 / 73.5 / 1× (default).
+- **vs. previous / key difference**: Skipping [M] in the encoder is both better (lin +13.9) and cheaper (3.3× fewer FLOPs). (보충, 해석) With [M], 75% of the encoder's input during pre-training is mask tokens that never appear in real images at evaluation, so the frozen features used by linear probing do not match well.
+- **Keywords**: mask token [M], encoder w/ [M] (BERT default), encoder w/o [M] (MAE), domain gap, linear probing, 25% vs 100%, FLOPs 3.3×
+- **Definition ↔ trap**: "MAE's encoder does not take mask tokens; using [M] in the encoder, as in BERT, gives a big domain gap for linear probing and costs 3.3× FLOPs." ↔ "MAE's encoder takes mask tokens as in BERT, because this improves linear probing."
+- 한 줄: [M]을 encoder에 넣으면(BERT식) lin이 크게 떨어지고 계산은 3.3배야. 그래서 [M]은 decoder에만 넣어.
+
+#### Analysis: reconstruction target (p.32)
+- **Problem**: What exactly should the decoder predict?
+- **Core idea**: "Pixels with normalization: per-patch -- minus mean, divide by std" / "PCA: only low-frequency component is retained" / "dVAE token: from DALLE, expensive to compute" [Ramesh ICML 2021, Bao ICLR 2022] (p.32). Table: pixel (w/o norm) 84.9 / 73.5 (default), pixel (w/ norm) 85.4 / 73.9 (best), PCA 84.6 / 72.3, dVAE token 85.3 / 71.6.
+- **vs. previous / key difference**: Simple normalized pixels are best on both ft and lin. The dVAE token target (BEiT style, needs DALL-E's tokenizer) is not better on lin and is expensive. PCA throws away high-frequency detail and is worse.
+- **Keywords**: reconstruction target, pixels, per-patch normalization, mean, std, PCA, low-frequency, dVAE token, DALL-E, BEiT, expensive
+- **Definition ↔ trap**: "Per-patch normalized pixels (minus mean, divide by std) work best as the target, and dVAE tokens are expensive to compute." ↔ "dVAE tokens from DALL-E work best as the target."
+- 한 줄: target은 patch마다 평균 빼고 std로 나눈 pixel이 제일 좋아. dVAE token은 비싸고 더 낫지도 않아.
+
+#### Analysis: augmentations (p.33–34)
+- **Problem**: Does MAE need strong data augmentation like contrastive methods do?
+- **Core idea**: "MAE can work with minimal data augmentation" (p.33). Table: none 84.0 / 65.7, crop fixed size 84.7 / 73.1, crop rand size 84.9 / 73.5 (default, best), crop + color jit 84.3 / 71.9. "For Siamese learning, augmentation is crucial" (p.34: two views $x_1$, $x_2$ → weight-sharing encoders → $p_1$, $p_2$ similarity).
+- **vs. previous / key difference**: Contrastive/Siamese methods define the positive pair through augmentation, so the views must differ (L04). MAE's task comes from random masking, so only cropping is used, and adding color jitter even hurts. (보충, 논문) Random masking makes a new task every iteration, so it acts like augmentation itself.
+- **Keywords**: minimal data augmentation, crop (rand size), color jitter hurts, none still works, Siamese, augmentation is crucial
+- **Definition ↔ trap**: "MAE can work with minimal data augmentation, while for Siamese learning augmentation is crucial." ↔ "MAE needs strong augmentation such as color jittering, just like Siamese learning."
+- 한 줄: MAE는 random crop 정도면 충분하고 color jitter는 오히려 손해야. 두 view가 필요한 Siamese 학습은 augmentation이 핵심이야.
+
+#### Scalability: longer training, larger models, transfer (p.36–40)
+- **Problem**: "Scalable vision learner" means: does it keep improving with more training and bigger models?
+- **Core idea**: Longer training: ft 82.3 → 85.1 and lin 57.3 → 75.1 from 100 to 1600 epochs, still improving; "Wall-clock speed still efficient thanks to MAE design" (p.36). Larger models: ViT-B/16 → ViT-L/16 → ViT-H/14 keep improving, while supervised IN1K training does not scale the same way; "+4%" (p.38 arrow: MAE ViT-H/14 vs supervised IN1K trained by the authors, "our impl."). Separately, the p.38 box says "new SOTA on ImageNet-1K (no extra data): 87.8%" ← the graph's ViT-H/14 point is about 86.9, so 87.8% is not that point; the slide does not name the model ((보충, 논문) it is ViT-H at 448 resolution, the "ViT-H448" column on p.39). "new SOTA on 5 large-scale classification datasets" and "on 4 ImageNet robust evaluations" (p.39). "COCO detection: +4.0%", "ADE20K segmentation: +3.7%" (p.40).
+- **vs. previous / key difference**: Accuracy grows with model size using only ImageNet-1K. In transfer, the circled gains are MAE vs supervised IN1K pre-training with ViT-L (COCO 53.3 vs 49.3, ADE20K 53.6 vs 49.9). MAE is also the best or tied best against MoCo v3 and BEiT in the p.40 tables (COCO ViT-L ties BEiT at 53.3), and BEiT needs extra DALL-E data ("IN1K+DALLE").
+- **Keywords**: longer training, 1600 epochs, wall-clock efficient, larger models, ViT-B/L/H, new SOTA 87.8% (p.38 box), no extra data, transfer, COCO detection, ADE20K segmentation
+- **Definition ↔ trap**: "MAE keeps improving with longer training and larger models, and its wall-clock speed is still efficient thanks to its design." ↔ "MAE stops improving after 100 epochs, so it does not scale to longer training."
+- 한 줄: 오래 학습할수록, model이 클수록 계속 좋아지고, 그래도 학습 시간은 효율적이야. detection·segmentation으로 옮겨도 잘 돼.
+
+#### Scalability: sequence length (Hu et al., p.41)
+- **Problem**: Besides model size and training length, can the input sequence length be scaled?
+- **Core idea**: "Longer sequence length during pre-training, but fixed length during downstream transfers" (p.41). Plots: COCO detection box AP vs pre-training sequence length $L$ (200–1000) for ViT-L and ViT-B, with COCO pre-training and ImageNet-1K pre-training.
+- **vs. previous / key difference**: ViT-L's AP rises with $L$ (and flattens around 800–1000 with ImageNet-1K pre-training); ViT-B's curve rises then dips at the longest lengths. The downstream cost does not grow, because the transfer length is fixed. (← slide cite "arXiv 2202.04639"; 내용과 맞는 논문은 arXiv 2210.07224)
+- **Keywords**: sequence length, longer during pre-training, fixed during downstream transfer, COCO box AP, ViT-L, ViT-B
+- **Definition ↔ trap**: "A longer sequence length is used during pre-training, but the length is fixed during downstream transfers." ↔ "A longer sequence length is used in both pre-training and downstream transfer."
+- 한 줄: pre-training 때만 token 수(sequence length)를 늘리고 downstream에선 길이를 고정해. 그래도 detection이 좋아져.
+
+#### Take-aways (p.42)
+- **Problem**: What is the lesson of the lecture?
+- **Core idea**: "Self-supervised learning aims at scalable representation learning" / "Masked auto-encoders can serve as scalable vision learners" / "Exciting years ahead in this direction!" (p.42). p.43 "Next Week.. Self-supervised learning from masked video and audio.." is after the final exam (시험 범위 아님).
+- **vs. previous / key difference**: The goal of SSL is not only "no labels" but "scalable": more data and bigger models should keep helping.
+- **Keywords**: scalable representation learning, scalable vision learners
+- **Definition ↔ trap**: "Masked auto-encoders can serve as scalable vision learners." ↔ "Masked auto-encoders work only for small models and small datasets."
+- 한 줄: SSL의 목표는 scalable representation learning이고, MAE는 그걸 vision에서 해내는 단순한 방법이야.
+
+### Must-know definitions & distinctions
+- **Self-supervised learning**: "Pre-train representations without labels for downstream tasks" (p.4); "Scalable: use unlimited data to train unlimited-sized models" (p.5).
+- **Contrastive / Siamese vs Reconstructive / Auto-Encoding**: two views $x'$, $x''$ compared (SimCLR; Siamese network L03 p.8) ↔ input $\hat x$ → encoder → decoder → output $x$ as the reconstruction target (MAE) (p.6).
+- **MAE**: "Very simple method, but highly effective"; "BERT-like algorithm, but with crucial design changes for vision" (p.7).
+- **MAE pipeline**: Random masking → Encode visible patches → Add mask tokens → Reconstruct (p.9–12). (보충) MSE loss on masked patches only.
+- **Mask token [M]**: marks a missing patch; in MAE it is added **after** the encoder, before the decoder (p.11, 31). (보충) one shared, learned vector + positional embedding.
+- **BERT-like**: Transformers / ViT — "Less inductive bias", "Non-overlapping tokenization", "Easier for masked auto-encoding", "Scalable" (p.21).
+- **BERT-unlike 1, mask ratio**: BERT 15% vs MAE "75% - 80% is about optima" (p.23).
+- **BERT-unlike 2, encoder-decoder**: BERT "encoder-only pre-training" (p.24) vs MAE "Large encoder on visible tokens", "Small decoder on all tokens", "Projection layer to connect the two" (p.25).
+- **Efficiency**: "Very efficient when coupled with high mask ratio (75%)" (p.25); "Wall-clock speed still efficient thanks to MAE design" (p.36).
+- **Downstream**: "just throw away the decoder"; "Encoder is used for representations with full-sequence input" (p.26).
+- **ft vs lin**: "end-to-end tuning with MAE as an initialization" vs "linear probing, a single classifier on top of frozen encoder features" (p.28).
+- **Decoder size**: 512-dim, 8 blocks is the default; depth helps lin a lot, ft barely (p.29).
+- **Mask ratio curve**: ~75% best for lin (73.5), ft flat around 60–75%; 90% hurts both (p.30).
+- **[M] in encoder**: "Encoder w/[M] is default in BERT"; "Big domain gap for linear probing"; w/o [M] better and 3.3× cheaper (p.31).
+- **Reconstruction target**: per-patch normalized pixels best; PCA keeps only low frequencies; dVAE token "from DALLE, expensive to compute" (p.32).
+- **Augmentation**: "MAE can work with minimal data augmentation" ↔ "For Siamese learning, augmentation is crucial" (p.33–34).
+- **Scalability**: longer training, larger models (ViT-B → L → H keep improving; the p.38 box reports a new SOTA of 87.8% on IN-1K without extra data, model not named on the slide), transfer gains (COCO +4.0%, ADE20K +3.7%) (p.36–40); sequence length longer only in pre-training (p.41).
+- **Take-away**: "Masked auto-encoders can serve as scalable vision learners" (p.42).

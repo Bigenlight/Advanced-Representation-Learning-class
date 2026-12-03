@@ -1,0 +1,75 @@
+<figure class="viz" id="viz-l12-masking">
+  <div class="viz-head"><span class="viz-tag">인터랙티브</span><p class="viz-title">mask ratio를 올리면 encoder가 보는 patch가 줄어: BERT 15% vs MAE 75%</p><span class="illus">illustrative</span></div>
+  <div class="viz-scroll">
+  <svg viewBox="0 0 680 340" role="img" aria-label="a 14 by 14 grid of 196 image patches; a random subset is masked according to the mask ratio, and bars compare how many tokens a BERT-style encoder and the MAE encoder process">
+    <text class="t t-m" x="24" y="30">196 patch (예: 224×224 사진 · 16×16 patch)</text>
+    <g data-grid></g>
+    <g transform="translate(24,318)">
+      <rect class="f-acc" x="0" y="-11" width="14" height="14" rx="2"/><text class="t" x="20" y="1">visible → encoder</text>
+      <rect class="f-m" style="fill-opacity:.45" x="132" y="-11" width="14" height="14" rx="2"/><text class="t" x="152" y="1">masked → 복원 대상</text>
+    </g>
+    <text class="t b" data-r x="310" y="52" style="font-size:17px"></text>
+    <text class="t" data-k x="310" y="82"></text>
+    <text class="t" data-v x="310" y="106"></text>
+    <text class="t t-m" x="310" y="142">encoder가 처리하는 token 수</text>
+    <text class="t" x="310" y="166">BERT식: [M]까지 전부</text>
+    <rect class="f-m" style="fill-opacity:.45" x="310" y="172" width="300" height="16" rx="3"/>
+    <text class="t mono" x="616" y="185" style="font-size:13px">196</text>
+    <text class="t" x="310" y="212">MAE: visible만</text>
+    <rect class="f-acc" data-bar x="310" y="218" width="83" height="16" rx="3"/>
+    <text class="t mono" data-bn x="316" y="231" style="font-size:13px"></text>
+    <text class="t t-acc b" data-ratio x="310" y="258"></text>
+    <text class="t t-trap" data-z1 x="310" y="286"></text>
+    <text class="t t-trap" data-z2 x="310" y="306"></text>
+  </svg>
+  </div>
+  <div class="viz-ctrl">
+    <label for="viz-l12-masking-r">mask ratio <input type="range" id="viz-l12-masking-r" min="5" max="95" step="5" value="75"></label><output data-out>75%</output>
+    <button type="button" data-set="15">BERT 15%</button>
+    <button type="button" data-set="75">MAE 75%</button>
+    <button type="button" data-shuffle>다른 무작위 mask</button>
+  </div>
+  <figcaption>칸 하나가 patch 하나야 (14×14 = 196칸은 224×224 사진을 16×16 patch로 자른 예, 설명용). 파란 칸 = <b>visible patch</b>라서 encoder에 들어가고, 회색 칸 = <b>masked patch</b>라서 encoder엔 안 들어가고 decoder가 복원해. 슬라이더로 mask ratio r을 바꾸면 encoder가 처리하는 token 수가 196 × (1 − r)로 줄어. BERT는 단어 15%만 가려도 "challenging task"가 되지만, 사진은 이웃 patch끼리 정보가 많이 겹쳐서 조금만 가리면 주변에서 쉽게 메꿔 (이 이유는 논문 보충). 그래서 MAE는 75%를 가리고 encoder는 196개 중 <b>49개만</b> 봐 → "Very efficient when coupled with high mask ratio (75%)" (p.25). 오른쪽 아래 주황 문장의 숫자는 p.30 실제 측정점(10–90%, 75%)의 값이야. 슬라이더가 그 사이 값(예: 85%)일 땐 "p.30 참고"로 가까운 측정점 값을 보여 줘. MAE 설정은 p.23의 "75% - 80% is about optima"야. 막대는 token 수만 비교한 거라, p.31의 FLOPs 3.3×(전체 학습 계산량 기준, 논문 보충)와 같은 숫자는 아니야. 어느 칸을 가릴지는 매번 무작위야 ("Random masking"). (개념 그림, L12 p.9 · p.23 · p.25 · p.30)</figcaption>
+  <script>
+  (function(){
+    var root=document.getElementById('viz-l12-masking'); if(!root) return;
+    var inp=root.querySelector('input'), out=root.querySelector('[data-out]');
+    var gg=root.querySelector('[data-grid]'), bar=root.querySelector('[data-bar]');
+    var q=function(s){return root.querySelector(s);};
+    var N=14, T=N*N, perm=[], seed=11;
+    function rnd(){seed=(seed*16807)%2147483647; return seed/2147483647;}
+    function shuffle(){
+      perm=[]; for(var i=0;i<T;i++) perm.push(i);
+      for(var j=T-1;j>0;j--){var k=Math.floor(rnd()*(j+1)); var t=perm[j]; perm[j]=perm[k]; perm[k]=t;}
+    }
+    function draw(){
+      var r=parseInt(inp.value,10)/100; out.textContent=Math.round(r*100)+'%';
+      var km=Math.round(T*r), nv=T-km, masked={}, h='';
+      for(var i=0;i<km;i++) masked[perm[i]]=1;
+      for(var c=0;c<T;c++){
+        var x=24+(c%N)*18, y=44+Math.floor(c/N)*18;
+        h+=masked[c]?'<rect class="f-m" style="fill-opacity:.45" x="'+x+'" y="'+y+'" width="16" height="16" rx="2"/>'
+                    :'<rect class="f-acc" x="'+x+'" y="'+y+'" width="16" height="16" rx="2"/>';
+      }
+      gg.innerHTML=h;
+      q('[data-r]').textContent='mask ratio r = '+Math.round(r*100)+'%';
+      q('[data-k]').textContent='가린 patch (회색): '+km+' / '+T;
+      q('[data-v]').textContent='encoder 입력 = visible patch: '+nv+'개';
+      var w=Math.max(4,300*nv/T); bar.setAttribute('width',w.toFixed(1));
+      var bn=q('[data-bn]'); bn.textContent=nv;
+      if(w>40){bn.setAttribute('x',(310+w-6).toFixed(1)); bn.setAttribute('text-anchor','end'); bn.style.fill='var(--bg)';}
+      else{bn.setAttribute('x',(316+w).toFixed(1)); bn.setAttribute('text-anchor','start'); bn.style.fill='var(--ink)';}
+      q('[data-ratio]').textContent='→ MAE encoder는 BERT식 token의 '+Math.round(100*nv/T)+'%만 처리';
+      var z1,z2, p=Math.round(r*100);
+      if(p<40){z1='적게 가림: 이웃 patch로 쉽게 메꿔 (해석)'; z2='p.30 참고: 10–30%에서 lin 54.6–61.7';}
+      else if(p<=80){z1='40–80%: ft는 84.5–85.0으로 거의 평평 (p.30)'; z2='lin 최고는 75%의 73.5 · MAE는 75–80% (p.23)';}
+      else{z1='너무 많이 가림: 남은 단서가 모자라 (해석)'; z2='p.30 참고: 90%에서 ft 83.0 · lin 66.1';}
+      q('[data-z1]').textContent=z1; q('[data-z2]').textContent=z2;
+    }
+    inp.addEventListener('input',draw);
+    root.querySelectorAll('button[data-set]').forEach(function(b){b.addEventListener('click',function(){inp.value=b.getAttribute('data-set'); draw();});});
+    q('button[data-shuffle]').addEventListener('click',function(){shuffle(); draw();});
+    shuffle(); draw();
+  })();
+  </script>
+</figure>
