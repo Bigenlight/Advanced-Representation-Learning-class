@@ -442,7 +442,7 @@ logits = linear_head(feats)                      # a single classifier
 loss = F.cross_entropy(logits, labels)
 loss.backward(); opt.step()                      # only linear_head is updated
 ```
-**Answer**: no_grad (accept: `encoder.requires_grad_(False)`로 따로 얼린 답. `inference_mode`는 안 돼 — inference tensor는 뒤의 linear head backward에 못 써서 RuntimeError가 나)
+**Answer**: no_grad (accept: `no_grad` 하나만. `encoder.requires_grad_(False)`나 `feats.detach()`도 frozen 효과는 같지만 `torch.______()` 자리에 들어가지 않는 다른 구현이야. `inference_mode`는 안 돼 — inference tensor는 뒤의 linear head backward에 못 써서 RuntimeError가 나)
 - **Process (EN)**: This is linear probing: the decoder is thrown away, and the frozen encoder receives the full, unmasked sequence of patches. Its features are computed without gradients, and only a single linear classifier on top is trained with labels, so the score shows the quality of the frozen features. In fine-tuning, the encoder would also be updated end-to-end.
 - **해설**: "'lin': linear probing, a single classifier on top of frozen encoder features" (p.28), "just throw away the decoder" / "full-sequence input" (p.26). (보충) mean pooling은 단순화한 거야. 원 구현은 class token 등을 써.
 

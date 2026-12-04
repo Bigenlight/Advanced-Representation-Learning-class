@@ -5039,6 +5039,7 @@ with torch.no_grad(): score = D(enc(x_pool)).squeeze(1)        # selection time;
     <div class="pc-h"><span class="m-name">MAL: entropy minimax (F min, C max)</span><span class="m-src">AL-12 · p.28–29</span></div>
     <pre><code>f_l = F.normalize(Fenc(x_l), dim=1)                            # Step 1: normalized feature F(x^l)/||F(x^l)|| (p.28)
 L_ce = F.cross_entropy(C(f_l) / T, y_l)                        # L_CE with σ((1/T) Wᵀ F(x)/||F(x)||): F and C on labeled data (p.28)
+opt_FC.zero_grad(); L_ce.backward(); opt_FC.step()             # Step 1 update: F and C both descend on L_CE (p.28)
 logp = (C(F.normalize(Fenc(u), dim=1)) / T).log_softmax(dim=1) # Step 2: log p(y = k | u) on unlabeled data (p.28)  # slide 밖: log_softmax = 안정한 log
 <span class="hl">L_ent = -(logp.exp() * logp).sum(dim=1).mean()</span>                 # L_Ent = −Σ_k p log p (p.28)
 gF = torch.autograd.grad(L_ent, list(Fenc.parameters()), retain_graph=True); gC = torch.autograd.grad(L_ent, list(C.parameters()))

@@ -290,7 +290,7 @@ with torch.no_grad():
 | WS-13 | Seeds (p.27) | 2 | `seed = torch.full_like(cls, 255)` | `255` | 확실한 곳만 seed로 쓰고 애매한 중간은 비워 둬 |
 | WS-14 | SEC (p.30–32) | 2 | `f.flatten(1).sort(dim=1, descending=True)` | `sort` | seed로 시작해서, GWRP로 image label까지 넓히고, CRF로 경계에 맞춰 |
 | WS-15 | SEAM (p.35–36) | 2 | `(A(cam_o) - cam_t).abs().mean()` | `A` | 입력을 변환하면 CAM도 똑같이 변환되게 맞춰 |
-| WS-16 | Hide-and-Seek (p.37–38) | 2 | `torch.rand(B, 1, S, S) > p_hide` | `rand` | 학습 때 patch를 무작위로 가려서 다른 부분도 보게 해 |
+| WS-16 | Hide-and-Seek (p.37–38) | 2 | `torch.rand(B, 1, H // S, W // S) > p_hide` | `rand` | 학습 때 patch를 무작위로 가려서 다른 부분도 보게 해 |
 | WS-17 | Webly: Model-T filter (p.44–47) | 2 | `conf = p[torch.arange(N), query]` | `query` | 검색어 label을 깨끗한 data로 학습한 Model-T로 걸러 |
 | WS-18 | CD-CLIP: CDA (p.65–69) | 2 | `S_d = (1 - D_js) / tau` | `1` | class 분포가 비슷한 patch끼리 affinity를 살려서 CAM을 퍼뜨려 |
 | WS-19 | WISH: matching cost (p.88–90, 94) | 2 | `.min(dim=-1).values` | `min` | class · prompt · mask cost를 더해서 Hungarian으로 짝지어 |
@@ -515,7 +515,7 @@ loss = L_cls + L_er                          # (+ ECR loss with PCM, not shown)
 ### WS-16. Hide-and-Seek — random patch hiding
 
 ```python
-keep = (torch.______(B, 1, S, S) > p_hide).float()     # one keep/hide flag per grid patch
+keep = (torch.______(B, 1, H // S, W // S) > p_hide).float()  # one keep/hide flag per S×S patch (S = patch side, p.37)
 mask = F.interpolate(keep, size=(H, W), mode='nearest')  # [B, 1, H, W], 1 = visible
 x = img * mask + mean_pixel * (1 - mask)               # hidden patches -> mean pixel value
 loss = F.cross_entropy(classifier(x), labels)          # training only; test uses the full image
@@ -524,7 +524,7 @@ loss.backward()
 
 **Answer**: `rand` (`randn`은 정규분포라 `> p_hide`가 "확률 p_hide로 숨김"이 안 돼)
 
-**Process (EN)**: This code implements one training step of Hide-and-Seek. It splits each training image into an S×S grid, hides patches at random by filling them with the mean pixel value, and trains the classifier on the hidden image with the image-level label as the target, which updates the classifier; at test time the full image is used. The blank is `rand`, because the hidden patches are chosen randomly in every iteration, which forces the network to discover other visible object parts instead of relying on one discriminative region.
+**Process (EN)**: This code implements one training step of Hide-and-Seek. It splits each training image into a grid of S×S-pixel patches, hides patches at random by filling them with the mean pixel value, and trains the classifier on the hidden image with the image-level label as the target, which updates the classifier; at test time the full image is used. The blank is `rand`, because the hidden patches are chosen randomly in every iteration, which forces the network to discover other visible object parts instead of relying on one discriminative region.
 
 **풀이**: 얼굴이 가려진 iteration에선 몸통으로 맞혀야 해. 매번 다른 patch가 가려지니까 network가 물체 여러 부분을 다 쓰게 돼. 그래서 CAM이 물체를 더 넓게 덮어 ("CAM gradually covers a larger portion of the object", p.37).
 
@@ -1161,6 +1161,7 @@ pick = score.topk(b, largest=False).indices                    # lowest "labeled
 ```python
 f_l = F.normalize(Fenc(x_l), dim=1)                            # Step 1: normalized feature F(x^l)/||F(x^l)|| (p.28)
 L_ce = F.cross_entropy(C(f_l) / T, y_l)                        # L_CE with σ((1/T) Wᵀ F(x)/||F(x)||): F and C on labeled data (p.28)
+opt_FC.zero_grad(); L_ce.backward(); opt_FC.step()             # Step 1 update: F and C both descend on L_CE (p.28)
 logp = (C(F.normalize(Fenc(u), dim=1)) / T).log_softmax(dim=1) # Step 2: log p(y = k | u) on unlabeled data (p.28)  # slide 밖: log_softmax = 안정한 log
 L_ent = -(logp.exp() * logp).sum(dim=1).mean()                 # L_Ent = −Σ_k p log p (p.28)
 gF = torch.autograd.grad(L_ent, list(Fenc.parameters()), retain_graph=True); gC = torch.autograd.grad(L_ent, list(C.parameters()))
@@ -1193,6 +1194,7 @@ with torch.no_grad():
 **근거**: p.23 "Extend VAAL by combining representativeness and uncertainty.", "Select samples that are both underrepresented and highly uncertain." p.24 "Feature Encoder F • Learn a shared latent space for labeled and unlabeled data. • Reduce the distribution gap between the two domains." p.25 "Classifier C • Maximize prediction entropy on unlabeled samples. • Identify informative (uncertain) samples." p.28 "Step 1. Supervised Training (1) First F and C are trained on labeled samples by a simple cross entropy loss to achieve good classification results,", $\mathcal L_{CE}=-\mathbb E_{(\mathbf x^l,y)\sim\mathcal X}\sum_{k=1}^K\mathbb 1[k=y]\log\big(\sigma(\frac1T\frac{\mathbf W^\top F(\mathbf x^l)}{\|F(\mathbf x^l)\|})\big)$, "Step 2. Minimax Training on Unlabeled Data (2) When training on the unlabeled examples, MAL relies on a minimax game setup", $\mathcal L_{Ent}=-\sum_{k=1}^K p(y=k|\mathbf u)\log p(y=k|\mathbf u)$, $\theta^*_F,\theta^*_C=\min_F\max_C\mathcal L_{Ent}$, $\theta_F\leftarrow\theta_F-\alpha_1\nabla\mathcal L_{Ent}$, $\theta_C\leftarrow\theta_C+\alpha_2\nabla\mathcal L_{Ent}$. p.29 Roles.
 
 **단순화**:
+- `opt_FC`는 F와 C의 parameter를 같이 가진 보통 optimizer야 (예: `torch.optim.SGD(list(Fenc.parameters()) + list(C.parameters()), lr=lr)`). Step 1은 평범한 descent라 optimizer로 쓰고, Step 2는 F와 C의 방향이 달라서 손으로 썼어. 이 줄은 반드시 Step 2 forward **전에** 와야 해. Step 2의 in-place update 뒤로 옮기면 autograd가 RuntimeError를 내.
 - `C`는 bias 없는 linear($\mathbf W^\top$)로 뒀어. 슬라이드 식엔 $\mathbf W$만 있어.
 - Step 1과 Step 2를 한 batch에서 어떤 순서·비율로 도는지, $\alpha_1,\alpha_2$ 값은 슬라이드에 없어.
 - D의 학습(labeled vs unlabeled BCE, 그림의 $\mathcal L_{BCE}$)은 이 카드에서 뺐어. AL-11의 $\mathcal L_D$와 같은 모양이야.

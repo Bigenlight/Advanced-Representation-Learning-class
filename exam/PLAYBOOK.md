@@ -133,6 +133,19 @@
 - 검수 19건 모두 HIGH 0, MID 합계 약 70. 정답 가린 pool 풀이는 C 23/23, D 11/11. code card는 torch env(`acl`)에서 54개 check (틀린 답을 넣으면 의미가 달라지는지까지).
 - 슬라이드 p.43 "Next Week: masked video and audio"는 L01 일정표상 W16 VideoMAE+라 기말 뒤야. 노트·페이지엔 "기말 범위 밖으로 보여"로 hedge했어.
 
+**전범위 모의고사에서 얻은 교훈** (2026-12-03, L08–L12, Opus 작성 5 + 단원 검수 5 + 난이도 검수 1 + 교체 문항 재검수 1)
+- **사용자 요청: 실전은 중간 수준으로, 그 전에 쉬운 연습판부터.** 중간 실제 시험이 우리 모의고사보다 어렵게 느껴졌는데, 처음부터 어려운 판만 풀면 가혹하다고 했어. 그래서 형식은 같고(20 = T/F 10 + MCQ 5 + 코드 5) 난이도만 다른 두 판을 만들었어: `exam/mock_quiz_final_practice.md` → `exam/mock_quiz_final_real.md`.
+  - **연습판**: 사실 하나짜리 T/F·식별 MCQ, 코드엔 word bank 3개 + 영어 설명 문장 틀, 문항마다 접힌 한국어 힌트.
+  - **실전판**: TF1 = 정의 / label은 누가 만드나, TF2 = 2–3단계 과정 설명(F면 한 단계만 틀림), MCQ = "What is X for?"(보기 4개 다 그럴듯), 코드 = 힌트 없이 빈칸 + 과정 설명.
+- **원본은 `exam/_mock_final/`**: 단원별 `parts/LNN.md`(연습 4 + 실전 4, 정답·채점 키워드 포함)와 `parts/test_LNN.py`(코드 문항을 md에서 읽어 torch로 실행), `assemble.py`가 두 판을 조립해. 문항을 고칠 땐 parts를 고치고 다시 조립해.
+- **BRIEF에 T/F 정답과 MCQ 정답 글자를 단원별로 고정**해 두니 전체 비율(연습 T5:F5, 실전 T4:F6, MCQ 글자 분산)이 첫 판에서 맞았어. 형식은 `mocklib.check`로 검사해.
+- **단원 검수만으로는 "지엽적"을 못 잡아.** 단원 검수 5건은 정답 가린 풀이 40/40 일치, HIGH 0이었어. 그런데 전체를 보는 난이도 검수자가 실전 MCQ 5개 중 3개가 1장짜리 방법·부품 세부(PCL cluster, softplus, projection layer)라 중간("InfoNCE 목적", "SimCLR g 역할")보다 지엽적이라고 잡았어. 작성자가 "미니 모의고사와 겹치지 않게"를 지키려다 뒤쪽 작은 방법으로 밀려난 거야. → 실전 MCQ는 **단원 core idea 목록**(L08 co-occurrence/ill-posed, L11 reparameterization, L12 asymmetric 설계 등)에서 고르라고 brief에 적어. 미니와의 겹침은 해설에 표시만 하면 돼 (중간에서도 같은 방법이 T/F와 코드로 두 번 나왔어).
+- **모범 답안은 템플릿 첫 단어(`True.` / `False.`)로 시작**하게 통일해. 작성자마다 달랐어.
+- **문항을 만들면서 기존 자료 오류 셋을 찾았어** (슬라이드를 다시 보고 코드를 실제로 돌려서):
+  - L09 p.37 Hide-and-Seek의 `S`는 **patch 한 변의 길이**야 (300dpi로 재 보니 화살표가 칸 하나 폭). pool·WS-16 카드가 "S×S grid"(개수)로 쓰고 있었어 → 코드도 `torch.rand(B, 1, H // S, W // S)`로 고쳤어.
+  - AL-12(MAL) 카드가 Step 1 `L_ce`를 계산만 하고 update를 안 했어. numpy 미러 테스트가 Step 1을 따로 학습시켜서 못 잡았어 → `opt_FC` 한 줄 추가 (`L_ce` 바로 뒤여야 해. Step 2 in-place update 뒤에 두면 autograd RuntimeError).
+  - L12 pool F10이 `with torch.______():` 빈칸에 `encoder.requires_grad_(False)`를 정답으로 받고 있었어 → `no_grad`만.
+
 ---
 
 ## 1. 먼저 정하는 것: 독자와 시험
@@ -382,6 +395,7 @@ Hard negatives are … but they provide less informative supervision than easy n
 - 문항마다 `[L04]` 출처 태그(pseudo code면 `[L04·PC]`)와 `>` 답란을 달고, 정답은 맨 아래에 모아. (중간 땐 답란을 1회에만 나중에 추가했어. 처음부터 다 달아.)
 - 정답 해설 끝에 출처 문항을 달아 (`← pool: 04_Contrastive_Learning_II Q1`).
 - pool에서 뽑되 앞 회차와 겹치지 않게 해.
+- **기말 전범위 모의고사는 쉬운 연습판 → 중간 수준 실전판 두 단계**로 만들어 (0.3 "전범위 모의고사에서 얻은 교훈"). 원본은 `exam/_mock_final/`.
 - 푼 답은 `>` 답란에 적어.
   - 헷갈리면 `False?`처럼 `?`를 붙여. 맞았어도 `?` 붙은 문제는 다시 봐.
   - 틀린 문제는 해당 노트·카드로 돌아가.
