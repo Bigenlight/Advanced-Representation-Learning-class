@@ -1,0 +1,119 @@
+<h3 id="l12-p3">Key Design Principles (p.20–26)</h3>
+  <p>p.7의 "BERT-like algorithm, but with crucial design changes for vision"을 풀어 쓴 파트야. BERT와 <b>같은 점</b> 하나(Transformer, p.21–22), <b>다른 점</b> 둘(mask ratio p.23, encoder–decoder p.24–25), 그리고 학습이 끝난 뒤 쓰는 법(encoder only, p.26)이야. 슬라이드 제목이 "BERT-like"인지 "BERT-unlike"인지가 그대로 T/F 함정 재료야.</p>
+  <div class="methods">
+    <div class="m" id="l12-3-1"><div><span class="m-name">BERT-like: Transformers (ViT)</span><span class="m-src">Dosovitskiy 2021 · p.21–22</span><small class="m-full"><span class="ab">ViT = <b>Vi</b>sion <b>T</b>ransformer</span><span class="pt">An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ICLR 2021)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>BERT처럼 Transformer를 써. 사진을 겹치지 않는 patch로 잘라 단어(token)처럼 다루는 <a href="#t-vit">ViT</a>가 MAE의 encoder이고, decoder도 Transformer block을 쌓은 거야 (논문 보충, 슬라이드엔 block 수 · 폭 표만 있어).</p>
+      <p><span class="k">문제</span>vision은 오랫동안 CNN(convolution을 쌓은 network)이 기본이었어. L02 Context Encoders도 CNN이었어. CNN은 격자 위를 작은 filter로 훑기 때문에 "일부 patch만 넣기"나 "가린 자리를 따로 표시하기"가 자연스럽지 않아 (해석). BERT의 masked modeling을 옮기려면 사진도 token sequence로 다룰 수 있어야 해.</p>
+      <p><span class="k">핵심</span>p.21 원문이야.</p>
+      <ul>
+        <li>"Vision Transformer (ViT)" [Dosovitskiy et al, ICLR 2021]</li>
+        <li>"Less <a href="#t-inductive-bias">inductive bias</a>": inductive bias는 모델 구조에 미리 박아 둔 가정이야. CNN은 "가까운 pixel끼리 관련 있다"(locality), "물체가 옮겨 가도 같은 filter로 찾는다" 같은 가정을 구조로 가져. ViT는 이런 가정이 적어서 data에서 더 많이 배워야 하지만, data가 충분하면 가정에 묶이지 않아.</li>
+        <li>"Non-overlapping tokenization": patch끼리 안 겹치게 잘라서 token으로 만들어. (해석) 그래서 patch 하나를 빼면 그 내용이 다른 token에 남지 않아 가리기가 깔끔해.</li>
+        <li>"Easier for masked auto-encoding": token을 빼거나 mask token을 끼우기 쉬워 (12-2-2의 "왜 돼?").</li>
+        <li>"Scalable — with larger models — on larger datasets".</li>
+      </ul>
+      <p>p.21 오른쪽 ViT 그림은 아래에서 위로 읽어. 사진을 patch로 자름 → "Linear Projection of Flattened Patches"(patch를 일렬로 펼쳐 벡터로) → "Patch + Position Embedding"(0–9 번호 칸이 위치, 0*은 분류용 extra learnable [class] embedding) → "Transformer Encoder" → "MLP Head" → Class(Bird, Ball, Car …).</p>
+      <!--slot:l12-in09-->
+      <p><span class="k">어떻게</span>ViT가 사진 한 장을 처리하는 순서야.</p>
+      <ol>
+        <li>사진을 겹치지 않는 patch로 잘라.</li>
+        <li>각 patch를 일렬로 펼치고 linear projection으로 token 벡터로 바꿔.</li>
+        <li>위치 정보(position embedding)를 더해.</li>
+        <li>Transformer encoder: self-attention으로 모든 token이 서로를 보고 정보를 섞어.</li>
+        <li>분류할 땐 [class] token 위의 MLP head가 class를 내놔. MAE pre-training에선 이 head 대신 decoder가 붙어.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>p.22 그래프가 "Scalable"의 근거야. 가로축은 pre-training dataset(ImageNet → ImageNet-21k → JFT-300M, 오른쪽일수록 큼), 세로축은 ImageNet Top1 정확도, 회색 띠는 BiT<span class="fn">(<b>Bi</b>g <b>T</b>ransfer, CNN 계열)</span>야. 가장 작은 ImageNet에선 큰 ViT(ViT-L/16 등)가 BiT 띠 아래쪽에 있어. data가 커질수록 큰 ViT가 올라가서, JFT-300M에선 ViT-H/14가 맨 위야. inductive bias가 적은 모델은 data가 많을 때 빛나. MAE는 label 없이 data를 늘릴 수 있으니까(12-1-1) 이 모델과 궁합이 맞아 (해석).</p>
+      <p><span class="k">차이</span>BERT와 <b>같은</b> 점이야 (그래서 BERT-<b>like</b>): 둘 다 Transformer야. CNN과는 locality 가정이 적고 patch = token이라는 점이 달라. MAE에서 Transformer는 두 번 나와: 큰 encoder(ViT-Large, 24 blocks, 1024-dim, p.28–29)와 작은 decoder(512-dim, p.28).</p>
+      <!--keep:L12C-1-->
+    </div></div>
+
+    <div class="m" id="l12-3-2"><div><span class="m-name">BERT-unlike: Mask ratio</span><span class="m-src">Devlin 2019 · He 2022 · p.23</span><small class="m-full"><span class="pt">p.23 cite: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (NAACL 2019)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>BERT는 15%만 가려도 충분히 어려운 문제가 되는데, MAE는 75–80%의 높은 비율이 대략 최적(about optima)이야.</p>
+      <p><span class="k">문제</span>몇 %를 가려야 "충분히 어렵지만 풀 수는 있는" 과제가 될까? 언어에서 통하던 15%가 사진에서도 통할까?</p>
+      <p><span class="k">핵심</span>p.23 원문 두 줄이야.</p>
+      <ul>
+        <li>"BERT: <b>15%</b> is enough to create a challenging task"</li>
+        <li>"MAE: a high ratio of <b>75% - 80%</b> is about optima" ← 원문 'optima' 그대로야. "대략 최적"이라는 뜻으로 읽어. "about"이라는 hedge도 같이 외워.</li>
+      </ul>
+      <p>두 문장의 동사를 같이 봐. BERT 쪽은 "<b>enough</b> to create a challenging task"(이 정도면 충분히 어렵다)이고, MAE 쪽은 "a <b>high</b> ratio … is about optima"(높아야 대략 최적)야. "15%면 MAE에도 충분하다", "75%는 BERT에서도 최적이다"처럼 두 문장을 섞은 지문을 조심해.</p>
+      <p>그림은 버스 사진을 많이 가린 입력 → MAE 복원 → 원본이야. 대부분을 가려도 (그림엔 비율 표기가 없어) 버스의 윤곽, 창문 줄, 색이 흐릿하게나마 복원돼.</p>
+      <!--slot:l12-in10-->
+      <p><span class="k">어떻게</span>masking 단계(12-2-1)의 비율 하나만 바꾼 거야. 12-4-3(p.30)에서 10–90%를 다 돌려 봤어. fine-tuning은 60%에서 가장 높고(85.0) 40–80%에서 거의 평평해(84.5–85.0). linear probing은 75%에서 가장 높아(73.5). 80%는 둘 다 75%보다 낮고, 90%에선 크게 떨어져.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. patch 수를 N, mask ratio를 r이라고 하면 가린 patch는 N·r개, encoder가 보는 visible patch는 N·(1 − r)개야. N = 196으로 넣어 보면:</p>
+        <ul>
+          <li>r = 0.15 (BERT식): 약 29개 가림, 167개 보임. 가린 patch 거의 모두 바로 옆에 보이는 patch가 있어.</li>
+          <li>r = 0.75 (MAE 기본): 147개 가림, 49개 보임. 보이는 patch가 사진 전체에 드문드문 흩어져.</li>
+          <li>r = 0.90: 약 176개 가림, 약 20개 보임. 단서가 너무 적어져. p.30에서 ft · lin 둘 다 크게 떨어지는 구간이야.</li>
+        </ul>
+        <p>encoder가 처리하는 token 수는 (1 − r)에 비례해서, r = 0.75면 BERT식(전부 처리)의 1/4이야.</p></div>
+      <!--slot:l12-in11v-->
+      <p><span class="k">왜 돼?</span>(해석) 단어 하나는 뜻이 꽉 차 있어 (정보 밀도가 높아). 문장에서 15%만 빼도 문맥을 이해해야 맞힐 수 있어. 사진은 이웃 patch끼리 비슷해서 (정보가 중복돼서) 15%만 빼면 옆 patch를 이어 붙이는 것으로 채워져. 많이 빼야 "이건 버스고, 창문이 이렇게 반복된다" 같은 전체 이해가 필요해져. 계산 면에서도 이득이야: 비율이 높을수록 encoder가 처리할 token이 줄어 (p.25 "Very efficient when coupled with high mask ratio (75%)"). 반대로 90%까지 가면 남은 단서가 너무 적어서 복원 과제가 지나치게 어려워지고, 정확도가 다시 떨어져 (p.30, 해석). "어렵지만 풀 수는 있는" 지점이 75% 근처야. 그래서 "75% - 80%"라는 범위와 "about"이 같이 붙어 있어.</p>
+<!--slot:l12-vz02-->
+      <p><span class="k">차이</span>숫자 짝 BERT <b>15%</b> ↔ MAE <b>75%</b>를 뒤바꾼 지문이 단골이야. 이 차이 때문에 제목이 "BERT-<b>unlike</b>"야. 원문을 비튼 지문 예: "BERT needs a high mask ratio to create a challenging task"(틀림: BERT는 15%로 "enough"), "MAE always performs best at 80%"(틀림: "about optima"이고 p.30에서 80%는 75%보다 낮아). SimCLR 같은 contrastive 방법엔 mask ratio라는 손잡이가 없어. 과제 난이도는 augmentation 세기와 negative가 정해 (해석). 그리고 BERT는 가린 자리를 [MASK]로 바꿔 encoder에 넣고, MAE는 가린 patch를 encoder에서 빼 (12-2-2). L02 Context Encoders와 비교하면, 거긴 가린 영역이 사진 가운데 한 덩어리였고, MAE는 가린 비율은 훨씬 크지만 작은 조각으로 흩어져 있어. 그래서 보이는 조각이 사진 전체에 퍼져 있어서 "전체 모양"을 추론할 단서는 남아 (해석).</p>
+      <!--keep:L12C-2-->
+    </div></div>
+
+    <div class="m" id="l12-3-3"><div><span class="m-name">BERT-unlike: Encoder-Decoder</span><span class="m-src">Devlin 2019 · He 2022 · p.24–25</span><small class="m-full"><span class="ab">NSP = <b>N</b>ext <b>S</b>entence <b>P</b>rediction (BERT의 두 번째 pre-training 과제)</span><span class="pt">p.24 cite: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (NAACL 2019) · p.25 내용은 MAE (CVPR 2022) ← slide엔 p.25도 [Devlin et al, NAACL 2019] (p.24에서 복사된 것으로 보임)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>BERT는 encoder 하나로 pre-training하지만(encoder-only), MAE는 <b>큰 encoder</b>와 <b>작은 decoder</b>로 나눈 비대칭(asymmetric) 구조야. 큰 encoder는 보이는 token만, 작은 decoder는 전체 token을 처리하고, projection layer가 둘을 이어.</p>
+      <p><span class="k">문제</span>BERT의 예측 대상은 단어라서 encoder 마지막 출력에 작은 분류 head만 붙이면 돼. MAE의 예측 대상은 pixel이야. 의미 수준의 representation에서 pixel 하나하나까지 내려가는 일을 누군가 해야 해 (해석). 또 encoder가 가린 자리까지 처리하면 75%가 낭비야.</p>
+      <p><span class="k">핵심</span>p.24는 BERT, p.25는 MAE야.</p>
+      <ul>
+        <li>p.24 "BERT: <b>encoder-only</b> pre-training". 그림은 아래에서 위로 읽어: 입력 "[CLS] my dog is [MASK] [SEP] he likes [MASK] ##ing [SEP]" → BERT(큰 encoder 하나) → 위 출력 줄에서 [MASK] 자리의 단어를 맞혀 ("fat", "eat"). [CLS] · [SEP]는 문장 시작 · 구분 표시, ##ing은 단어를 쪼갠 조각(subword), 출력 맨 앞 NSP는 두 문장이 이어지는지 맞히는 과제야 (보충).</li>
+      </ul>
+      <!--slot:l12-in12-->
+      <ul>
+        <li>p.25 MAE 원문: "<b>Large encoder</b> on <b>visible</b> tokens" · "<b>Small decoder</b> on <b>all</b> tokens" · "<b>Projection layer</b> to connect the two" · "Very efficient when coupled with high mask ratio (75%)".</li>
+        <li>그림에서 "projection layer" 화살표는 encoder 출력(하늘색 열)과 decoder 입력 열(하늘색 + 회색) 사이를 가리켜. (해석) encoder 폭(ViT-L 1024-dim, p.29)과 decoder 폭(512-dim, p.28)이 달라서, 그 사이를 맞추는 linear layer야.</li>
+        <li>논문 보충 (슬라이드엔 없음): 기본 decoder는 8 blocks · 512-dim이고, token 하나당 계산이 encoder의 10% 미만이야.</li>
+      </ul>
+      <!--slot:l12-in13-->
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>큰 encoder가 visible token(25%)만 처리해.</li>
+        <li>projection layer로 encoder 출력 폭을 decoder 폭에 맞춰.</li>
+        <li>mask token을 채워 전체 token(100%)을 만들어.</li>
+        <li>작은 decoder가 전체 token을 처리해 pixel을 예측해.</li>
+        <li>pre-training이 끝나면 decoder는 버려 (12-3-4).</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 계산이 가장 무거운 큰 encoder는 token 1/4만 보고, 전체 token을 보는 쪽은 가벼운 decoder라서 전체 비용이 작아. 그래서 "high mask ratio와 같이 쓸 때(when coupled with)" 특히 효율적이야. mask ratio가 낮으면 encoder가 처리할 token이 늘어서 이 이득이 줄어. 역할도 나뉘어: encoder는 downstream에 쓸 representation에 집중하고, pixel 복원의 세부는 decoder가 맡아. decoder 크기를 바꾼 실험은 12-4-2(p.29)야.</p>
+      <!--slot:l12-in14v-->
+      <p><span class="k">차이</span>BERT와 나란히 놓으면 이래.</p>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>BERT (p.24)</th><th>MAE (p.25)</th></tr></thead>
+        <tbody>
+          <tr><td>구조</td><td>encoder-only</td><td>큰 encoder + 작은 decoder (asymmetric) + projection layer</td></tr>
+          <tr><td>encoder 입력</td><td>전체 token, [MASK] 포함 ("Encoder w/[M] is default in BERT", p.31)</td><td><b>visible</b> token만</td></tr>
+          <tr><td>mask token 위치</td><td>encoder 입력</td><td>decoder 입력 (encoder 뒤)</td></tr>
+          <tr><td>mask ratio</td><td>15%</td><td>75%</td></tr>
+          <tr><td>예측 대상</td><td>단어 (분류, 보충)</td><td>pixel (regression, 보충)</td></tr>
+          <tr><td>pre-training 뒤</td><td>encoder를 그대로 씀</td><td>decoder는 버리고 encoder만 씀</td></tr>
+        </tbody>
+      </table></div>
+      <p>p.25–26 슬라이드 아래 cite는 [Devlin et al, NAACL 2019](BERT)로 적혀 있어 ← 앞 슬라이드 cite가 복사된 것으로 보여. 내용은 MAE(He et al., CVPR 2022)야.</p>
+      <!--keep:L12C-3-->
+    </div></div>
+
+    <div class="m" id="l12-3-4"><div><span class="m-name">MAE for Downstream Tasks: Encoder Only</span><span class="m-src">He 2022 · p.26</span><small class="m-full"><span class="pt">Masked Autoencoders Are Scalable Vision Learners (CVPR 2022) ← slide엔 [Devlin et al, NAACL 2019] (p.24에서 복사된 것으로 보임)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>pre-training이 끝나면 decoder는 버리고, encoder에 가리지 않은 전체 patch(full sequence)를 넣어서 나온 representation을 downstream task에 써.</p>
+      <p><span class="k">문제</span>pre-training 땐 75%를 가린 입력만 봤는데, 실제 task에선 사진 전체가 들어와. decoder는 pixel 복원 전용이라 분류 · detection엔 필요 없어. 무엇을 남기고 입력을 어떻게 넣을지 정해야 해.</p>
+      <p><span class="k">핵심</span>p.26 원문 두 줄이야.</p>
+      <ul>
+        <li>"After MAE pre-training, just <b>throw away the decoder</b>"</li>
+        <li>"<b>Encoder</b> is used for representations with <b>full-sequence input</b>". full sequence = 모든 patch야. 이제 masking도, mask token도 없어.</li>
+      </ul>
+      <p>그림은 가리지 않은 사진 전체 → encoder → 화살표(downstream으로)야.</p>
+      <!--slot:l12-in15-->
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>decoder(와 mask token)를 버려.</li>
+        <li>사진 전체를 patch로 잘라 모든 token을 encoder에 넣어.</li>
+        <li>encoder 출력 위에 task head를 붙여. 분류면 classifier, detection · segmentation이면 그 task의 head야 (p.40 COCO · ADE20K).</li>
+        <li>평가는 두 방식이야 (p.28, 12-4-1): <b>ft</b>(<a href="#t-fine-tuning">fine-tuning</a>, encoder까지 같이 학습)와 <b>lin</b>(<a href="#t-linear-probing">linear probing</a>, encoder는 고정하고 linear classifier 하나만 학습).</li>
+      </ol>
+      <p>두 평가가 재는 게 달라. lin은 encoder를 손대지 않으니 "pre-training이 만든 feature가 그대로 얼마나 쓸 만한가"를 정직하게 보여 줘. L02 p.48의 "Linear classifiers on fixed features"와 같은 평가야. ft는 encoder까지 다시 맞추니 "좋은 출발점(initialization)인가"를 봐. 그래서 같은 설계 변화가 lin에선 크게, ft에선 작게 보이는 경우가 많아 (파트 4의 표들, 해석).</p>
+      <p><span class="k">왜 돼?</span>(해석) Transformer는 token 수가 달라도 돌아가서, 25%로 학습한 encoder에 100%를 넣어도 구조상 문제가 없어. 그리고 MAE encoder는 pre-training 때도 진짜 patch만 봤어. 그래서 학습 때만 있던 가짜 token(mask token)이 test 때 사라지는 문제가 없어. 반대로 encoder에 [M]을 넣고 학습했다면, pre-training 땐 encoder 입력의 75%가 [M]인데 평가(전체 사진) 땐 [M]이 0%라서 학습 입력과 평가 입력이 크게 달라져 (해석). 이게 p.31의 "Big domain gap for linear probing"이야 (12-4-4). decoder를 버려도 되는 건, decoder의 일(pixel 복원)이 pre-training 과제에만 필요하기 때문이야.</p>
+      <p><span class="k">차이</span>L04 SimCLR의 projection head g도 학습 땐 쓰고 끝나면 버렸어 (L04 p.25 "throw away g"). "학습 신호를 만드는 데만 쓰는 부품은 버리고 encoder만 남긴다"는 점이 같아 (해석). BERT는 원래 encoder 하나뿐이라 버릴 decoder가 없어. ⚠️ 버리는 건 <b>decoder</b>, 남기는 건 <b>encoder</b>야. 거꾸로 쓴 지문 조심.</p>
+      <!--keep:L12C-4-->
+    </div></div>
+  </div>
+  

@@ -1,0 +1,178 @@
+<h2>공통 패턴: L08–L12에 계속 나오는 부품</h2>
+  <p>이 표들이 잡히면 "이건 어느 방법?" 문제가 거의 풀려.</p>
+
+  <h3>왜 같은 부품이 계속 나오나</h3>
+  <p>L08엔 <a href="#t-instance">instance</a> label이 없어. 그래서 모든 방법이 두 가지를 정해.</p>
+  <ol>
+    <li><b>window 점수를 어떻게 모으나</b> (label은 사진, 점수는 window 단위).</li>
+    <li><b>instance target을 누가 만드나.</b> 모델이 직접 만들면 틀린 target이 굳어서(locking) 다른 단서·모델을 빌려.</li>
+  </ol>
+
+  <h3>window 점수를 어떻게 모으나</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>모으는 연산</th><th>gradient가 가는 곳</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>Standard MIL <span class="m-src">p.20–21</span></td><td><b>max</b> <span class="math">max<sub>b</sub> A(x<sub>b</sub>)</span></td><td>1등 window 하나</td><td>사진당 positive 1개, 처음 선택에 민감</td></tr>
+        <tr><td>Relaxing max <span class="m-src">p.22</span></td><td><b>log-sum-exp</b> <span class="math">log Σ<sub>b</sub> exp A(x<sub>b</sub>)</span></td><td>여러 window (softmax 비중, 보충)</td><td>여러 positive 활용, 덜 민감</td></tr>
+        <tr><td>WSDDN <span class="m-src">p.34 · 36</span></td><td>softmax(proposal) × softmax(class) → <b>proposal 합</b></td><td>모든 proposal</td><td>hard 선택 없는 end-to-end, instance 점수는 implicit</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>pseudo label은 어디서 오나</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>instance target을 만드는 쪽</th><th>target이 되는 것</th><th>locking · 품질 장치</th></tr></thead>
+      <tbody>
+        <tr><td>Standard MIL <span class="m-src">p.20</span></td><td>직전 detector</td><td>1등 window</td><td>없음</td></tr>
+        <tr><td>Multifold MIL <span class="m-src">p.24</span></td><td>그 사진을 안 본 detector</td><td>1등 window</td><td>held-out fold</td></tr>
+        <tr><td>Pairwise similarity <span class="m-src">p.25</span></td><td>positive 사진 전체 joint 선택</td><td>서로 닮은 window</td><td>사진 간 consistency</td></tr>
+        <tr><td>Objectness <span class="m-src">p.28</span></td><td>detector + class-independent prior</td><td><span class="math">λA + (1−λ)Obj</span> 1등</td><td>whole object 쪽 유도</td></tr>
+        <tr><td>Motion <span class="m-src">p.31</span></td><td>비디오 motion segmentation</td><td>tube의 box</td><td>사진 밖 단서(시간)</td></tr>
+        <tr><td>WSDDN <span class="m-src">p.34</span></td><td>없음</td><td>image label만</td><td>hard 선택 없음</td></tr>
+        <tr><td>OICR <span class="m-src">p.36</span></td><td>앞 단계 head</td><td>최고 proposal + 주변</td><td>단계마다 refine</td></tr>
+        <tr><td>PCL <span class="m-src">p.37</span></td><td>앞 단계 점수의 graph</td><td>cluster별 pseudo object</td><td>사진 속 여러 물체</td></tr>
+        <tr><td>Ren <span class="m-src">p.38</span></td><td>MIST(Multiple Instance Self-Training): 처음 s<sub>w</sub>, 이후 앞 Student</td><td>top p% + 주변</td><td>Concrete DropBlock (relevant 부위 가리기)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>L09: pixel target은 어디서 오나</h3>
+  <p>L08의 "어느 box가 target인가"가 L09에선 "<b>어느 pixel</b>"이 돼. 대부분 <a href="#t-cam">CAM</a>에서 시작해 다른 단서로 메워.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>target을 만드는 쪽</th><th>target이 되는 것</th><th>추가 단서 · 장치</th></tr></thead>
+      <tbody>
+        <tr><td>CAM → seeds <span class="m-src">p.24–27</span></td><td>classifier(GAP + linear)의 CAM</td><td>threshold seed (<b>high</b> → foreground, <b>low</b> → background)</td><td>없음 → 두 문제 남음</td></tr>
+        <tr><td>SEC <span class="m-src">p.30–32</span></td><td>CAM seed + image label + CRF</td><td>seed, image label(GWRP), CRF mask</td><td>Seed · Expand · Constrain loss (CRF도 loss 안)</td></tr>
+        <tr><td>Saliency-guided (Oh) <span class="m-src">p.33–34</span></td><td>CAM + saliency → Guide Labeller</td><td>class-specific pseudo mask</td><td>외부 saliency (물체 전체 범위)</td></tr>
+        <tr><td>SEAM <span class="m-src">p.35–36</span></td><td>affine 변환한 다른 view</td><td>상대 view의 CAM (변환 보정)</td><td>equivariance (ER · ECR), PCM</td></tr>
+        <tr><td>Hide-and-Seek <span class="m-src">p.37–38</span></td><td>사람의 image label</td><td>image label (가린 사진)</td><td>random patch hiding → CAM 확장</td></tr>
+        <tr><td>Adversarial Erasing <span class="m-src">p.39–41</span></td><td>단계별 classifier heatmap</td><td>지운 영역의 합</td><td>제일 센 영역 지우고 재학습</td></tr>
+        <tr><td>Webly (Shen) <span class="m-src">p.45–50</span></td><td>Web-SEC + Model-T의 CAM</td><td>두 label을 fuse</td><td>깨끗한 web 사진, Model-T filtering</td></tr>
+        <tr><td>Boxly (Khoreva) <span class="m-src">p.54–60</span></td><td>사람의 box → 이후 직전 round 예측</td><td>box로 만든 mask (GrabCut+ 등)</td><td>convnet의 noise robustness</td></tr>
+        <tr><td>CD-CLIP <span class="m-src">p.66–72</span></td><td>frozen CLIP(class) + frozen DINO(영역)</td><td>CDA CAM + prototype CAM</td><td>JS divergence, super-class prototype</td></tr>
+        <tr><td>Learning from the Web (Liu) <span class="m-src">p.79–83</span></td><td>caption + 이전 step model</td><td>caption label + pixel pseudo label</td><td>caption으로 rehearsal</td></tr>
+        <tr><td>WISH <span class="m-src">p.87–91</span></td><td>frozen SAM이 weak label을 prompt로 번역</td><td>짝지은 query의 class · prompt latent · SAM mask</td><td>Hungarian matching</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>L09: CAM의 두 문제와 처방</h3>
+  <p>p.28의 두 문제가 p.29–41의 뼈대야.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>문제</th><th>슬라이드 처방 (자리)</th><th>무엇을 바꾸나</th></tr></thead>
+      <tbody>
+        <tr><td>1. mask가 <b>not sharp</b> (경계)</td><td>해상도 높이기 (p.29) · SEC · Oh · SEAM</td><td>해상도, CRF, saliency, equivariance</td></tr>
+        <tr><td>2. <b>discriminative area only</b> (범위)</td><td>Hide-and-Seek · Adversarial Erasing</td><td>입력을 가려 다른 부위도 보게</td></tr>
+        <tr><td>둘 다</td><td>CD-CLIP (p.62–74)</td><td>CDA로 넓히고, SBE로 경계에서 멈춤</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><p>슬라이드는 SEC · Oh · SEAM을 <b>1번</b> 밑에 뒀어. Expansion loss(p.31)·saliency(p.34)는 2번과도 닿지만, T/F는 슬라이드 자리 기준으로 답해.</p></div>
+
+  <h3>L10: target이 아니라 "어느 sample에 label을 다나"</h3>
+  <p>label은 사람이 달고, <b>어느 sample에 달지</b>를 모델이 골라. 그 점수가 <a href="#t-acquisition-function">acquisition function</a> U(x)야.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>모델 수</th><th>쓰는 정보</th><th>점수 U(x)</th><th>고르는 방향</th></tr></thead>
+      <tbody>
+        <tr><td>Least Confidence <span class="m-src">p.11</span></td><td>1</td><td>top-1 확률</td><td><span class="math">1 − P(ŷ|x)</span></td><td>큰 것</td></tr>
+        <tr><td>Margin <span class="m-src">p.12</span></td><td>1</td><td>top-2 확률</td><td><span class="math">P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span></td><td><b>작은 것</b></td></tr>
+        <tr><td>Entropy <span class="m-src">p.13</span></td><td>1</td><td>분포 전체</td><td><span class="math">−Σ<sub>y</sub> P(y|x) log P(y|x)</span></td><td>큰 것</td></tr>
+        <tr><td>Voter Entropy <span class="m-src">p.16</span></td><td>C (committee)</td><td>모델별 label(표)만</td><td><span class="math">H(V(y) / C)</span></td><td>큰 것</td></tr>
+        <tr><td>Consensus Entropy <span class="m-src">p.17</span></td><td>C</td><td>평균 분포 P<sub>C</sub></td><td><span class="math">H(P<sub>C</sub>)</span></td><td>큰 것</td></tr>
+        <tr><td>KL Divergence <span class="m-src">p.18</span></td><td>C</td><td>각 분포와 P<sub>C</sub>의 거리</td><td><span class="math">(1/C) Σ<sub>c</sub> D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span></td><td>큰 것</td></tr>
+        <tr><td>BALD (DBAL) <span class="m-src">p.28–29</span></td><td>network 1개 × dropout T번</td><td>forward별 p<sub>t</sub> + 평균 p̄</td><td><span class="math">H[p̄(y|x)] − (1/T) Σ<sub>t</sub> H[p<sub>t</sub>(y|x)]</span></td><td>큰 것 (epistemic)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>L10: "여러 모델"은 어디서 오나</h3>
+  <p>QBC · ensemble · BALD 모두 여러 모델의 예측이 갈리는지 봐. 차이는 <b>얻는 비용</b>.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>여러 모델을 얻는 법</th><th>비용</th><th>슬라이드 평가</th></tr></thead>
+      <tbody>
+        <tr><td>Naïve Ensemble <span class="m-src">p.26 · 33–34</span></td><td>N개 따로 학습</td><td>학습 · 추론 비쌈</td><td><b>가장 reliable</b> (p.33)</td></tr>
+        <tr><td>QBC committee <span class="m-src">p.14 · 23</span></td><td>committee 여러 개 학습</td><td>모델 C개</td><td>disagreement 측정</td></tr>
+        <tr><td>MC Dropout <span class="m-src">p.27</span></td><td><b>inference</b> 때 dropout mask 바꿔 여러 번 forward</td><td>학습 1번, low memory</td><td>best trade-off 중 하나 (p.35)</td></tr>
+        <tr><td>Snapshot Ensemble <span class="m-src">p.34</span></td><td>cyclic learning rate로 checkpoint 저장</td><td>학습 1번</td><td>서로 다른 local minima = implicit ensemble</td></tr>
+        <tr><td>DEE <span class="m-src">p.34</span></td><td>shared backbone + dropout</td><td>backbone 공유</td><td>예측 다양성 유도</td></tr>
+        <tr><td>Multi-head / Split-head <span class="m-src">p.34</span></td><td>extractor 1개 + head 여러 개</td><td>head만 추가</td><td>lightweight member</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>정리 (p.35): 정확도는 Naïve &gt; 근사, 효율은 근사 &gt; Naïve.</p>
+  <div class="note trap"><span class="tag">시험 함정</span><p><b>Margin만</b> U가 <b>작을수록</b> 먼저 (p.12). Consensus Entropy와 BALD 첫 항은 같은 모양(평균 예측의 entropy)이라 aleatoric·epistemic을 못 가려. BALD는 둘째 항을 빼서 epistemic만 남겨 (p.29–31). Entropy Sampling(p.13)은 모델 <b>하나</b>의 entropy라 Case 2(각자 확신, 서로 다름)에선 <b>낮아</b>. High인 건 평균 예측의 entropy야 (p.31).</p></div>
+  <div class="note easy"><span class="tag">쉽게 말하면</span><p>pseudo label(FixMatch)은 <b>확신하는</b> sample의 예측을 label로 쓰고, active learning은 <b>확신 못 하는</b> sample을 사람에게 물어.</p></div>
+<!--slot:fin-vz03-->
+
+  <h3 id="pat-l11">L11: 고르는 점수를 무엇으로 정하나 (uncertainty · 학습 · 분포)</h3>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>기준 (p.32, 정리)</th><th>점수를 만드는 쪽</th><th>쓰는 정보</th><th>고르는 sample</th><th>학습되는 부품</th></tr></thead>
+      <tbody>
+        <tr><td>MC Dropout + BALD <span class="m-src">L10 p.27–29</span></td><td>Uncertainty</td><td>dropout forward T번</td><td>예측 T개</td><td>BALD 큰 것</td><td>task model</td></tr>
+        <tr><td>Bayes by Backprop <span class="m-src">p.4–9</span></td><td>Uncertainty (explicit)</td><td><span class="math">q(w|θ)</span>에서 뽑은 weight들</td><td>예측 변동</td><td>변동 큰 것 (추정)</td><td>weight별 μ, ρ</td></tr>
+        <tr><td>Learning Loss <span class="m-src">p.10–15</span></td><td>Learning Impact 쪽</td><td>loss prediction module</td><td>intermediate feature</td><td>predicted loss top-K</td><td>target model + module</td></tr>
+        <tr><td>VAAL <span class="m-src">p.16–22</span></td><td>Representativeness</td><td>discriminator D</td><td>β-VAE latent z</td><td>D가 <b>unlabeled</b>로 본 것</td><td>β-VAE + D</td></tr>
+        <tr><td>MAL <span class="m-src">p.23–31</span></td><td>Uncertainty + Representativeness</td><td>C entropy + D score</td><td>shared F(x)</td><td><b>high entropy</b> + D score <b>≈ 0</b></td><td>F · C · D</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>L11: 누가 누구와 싸우나 (adversarial · minimax)</h3>
+  <p>network 둘이 반대 목표로 학습해.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>줄이는 쪽 (min)</th><th>키우는 쪽 (max) / 구별하는 쪽</th><th>싸우는 대상</th><th>결과로 얻는 것</th></tr></thead>
+      <tbody>
+        <tr><td>Concrete DropBlock <span class="m-src">L08 p.38 (w · θ 역할은 논문 기준)</span></td><td>detector w</td><td>DropBlock θ</td><td>detection loss</td><td>relevant 부위 없이도 맞히는 detector</td></tr>
+        <tr><td>VAAL <span class="m-src">p.17–18</span></td><td>β-VAE: D 속이기 (<span class="math">L<sup>adv</sup><sub>VAE</sub></span>)</td><td>D: labeled(1) ↔ unlabeled(0) (<span class="math">L<sub>D</sub></span>)</td><td>z의 출신 집합</td><td>그래도 unlabeled로 잡힌 것 = least represented</td></tr>
+        <tr><td>MAL <span class="m-src">p.28–29</span></td><td>F: entropy <b>min</b> (<span class="math">θ<sub>F</sub> − α<sub>1</sub>∇</span>)</td><td>C: entropy <b>max</b> (<span class="math">θ<sub>C</sub> + α<sub>2</sub>∇</span>)</td><td>unlabeled entropy <span class="math">L<sub>Ent</sub></span></td><td>compact feature + entropy 점수</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><p>MAL: <b>F가 minimize, C가 maximize</b> (p.29). VAAL: D가 <b>unlabeled</b>로 본 것을 고르고, confidence에 <b>안 기댐</b> (p.19, 22). Loss Prediction: MSE 회귀 말고 <b>pair ranking</b> (p.12–13). MC Dropout은 <b>mask</b>, BBB(Bayes by Backprop)는 <b>weight</b>를 sample. BBB가 더 principled하지만 비쌈 (p.9).</p></div>
+  <div class="note easy"><span class="tag">쉽게 말하면</span><p>L10은 사람이 정한 식, L11은 점수를 network가 <b>배워</b>. 결론은 <b>여러 기준 섞기</b> (p.32).</p></div>
+
+  <h3 id="pat-l12">L12: label 0개, target은 사진 자체</h3>
+  <p>p.6의 두 가족: <b>가리고 pixel 맞히기</b>(reconstructive, x̂ → encoder → decoder → x) vs <b>두 view 맞추기</b>(contrastive / Siamese).</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>방법</th><th>target이 되는 것</th><th>loss가 걸리는 곳</th><th>encoder 입력</th><th>pre-training 뒤 버리는 것</th><th>augmentation</th></tr></thead>
+      <tbody>
+        <tr><td>Context Encoders <span class="m-src">L02 p.24–28</span></td><td>가린 영역 pixel</td><td>가린 영역 (L2 + adversarial)</td><td>가린 사진 전체</td><td>decoder</td><td>언급 없음</td></tr>
+        <tr><td>BERT <span class="m-src">p.23–24 · L02 p.14</span></td><td>가린 token</td><td>[MASK] 자리</td><td>[MASK] 섞인 <b>전체</b> 문장 (p.31)</td><td>없음 (encoder-only)</td><td>해당 없음</td></tr>
+        <tr><td>MAE <span class="m-src">p.9–12 · p.25–26</span></td><td>가린 patch pixel (per-patch norm)</td><td>가린 patch만, MSE (논문 보충)</td><td><b>visible patch만</b> ([M] 없음)</td><td><b>decoder</b></td><td><b>minimal</b></td></tr>
+        <tr><td>SimCLR · Siamese <span class="m-src">L04 · p.6 · p.34</span></td><td>다른 view (+ negative)</td><td>두 view의 z = g(h) 사이</td><td>augmented view</td><td>projection head g</td><td><b>crucial</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>L12: MAE 부품마다 "What is it for?"</h3>
+  <p>숫자는 ft / lin(fine-tuning / linear probing) 정확도.</p>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>부품</th><th>역할 (What is it for?)</th><th>빼거나 바꾸면</th></tr></thead>
+      <tbody>
+        <tr><td>High mask ratio (75%) <span class="m-src">p.23 · p.30</span></td><td>task를 어렵게 + encoder엔 token 약 25%만</td><td>BERT 15% vs MAE 75–80%가 최적 근처 (p.23). (논문 보충) 사진은 이웃 patch가 중복이라 높게 가려야 어려워</td></tr>
+        <tr><td>Visible-only encoder <span class="m-src">p.10 · p.25</span></td><td>visible patch만으로 representation 학습 → 큰 encoder가 짧은 sequence만 처리</td><td>[M] 넣으면 lin 73.5 → 59.6, FLOPs 3.3×</td></tr>
+        <tr><td>[M] in decoder <span class="m-src">p.11 · p.31</span></td><td>가린 자리를 표시해 어디를 복원할지 알려 줌</td><td>encoder로 옮기면 linear probing에서 domain gap 큼</td></tr>
+        <tr><td>Small decoder <span class="m-src">p.25 · p.29</span></td><td>pre-training 때만 all tokens로 pixel 복원, 이후 버림</td><td>depth는 <b>lin에만</b> 크게 영향 (1 → 8: lin 65.5 → 73.5, ft 84.8 → 84.9)</td></tr>
+        <tr><td>Projection layer <span class="m-src">p.25</span></td><td>큰 encoder ↔ 작은 decoder 연결</td><td>실험 없음. (해석) 1024 → 512-dim</td></tr>
+        <tr><td>Per-patch norm target <span class="m-src">p.32</span></td><td>tokenizer 없는 단순 target</td><td>w/o norm · PCA · dVAE token보다 좋음</td></tr>
+        <tr><td>Minimal augmentation <span class="m-src">p.33–34</span></td><td>최소 augmentation으로도 돼 (Siamese는 augmentation이 <b>crucial</b>)</td><td>color jitter 넣으면 오히려 하락. (논문 보충) masking이 augmentation 역할</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><p>MAE encoder엔 [M]이 <b>없어</b> (BERT는 있음, p.31). encoder는 <b>large</b> · <b>visible</b>, decoder는 <b>small</b> · <b>all</b> tokens (p.25). 끝나면 <b>decoder</b>를 버리고 encoder에 <b>full-sequence</b> 입력 (p.26). 정규화는 <b>patch마다</b> (p.32).</p></div>
+  <div class="note easy"><span class="tag">쉽게 말하면</span><p>MAE는 L02식 "가리고 맞히기"에 ViT · 높은 mask ratio · 비대칭 encoder-decoder를 더해 scalable하게 만든 거야 (p.36–38).</p></div>
+</section>
+
+<!-- ============ Pseudo code ============ -->
+<section id="code">
+  

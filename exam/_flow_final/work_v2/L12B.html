@@ -1,0 +1,89 @@
+<h3 id="l12-p2">How Masked Autoencoders Work (p.8–19)</h3>
+  <p>p.9–12는 그림 하나가 한 단계씩 자라. 색: 입력의 회색 칸 = 가린 patch, 하늘색 = encoder가 만든 visible token, decoder 입력의 회색 = mask token, 빨강 = decoder 출력, 오른쪽 사진 = target(원본). p.13–19는 복원 결과야.</p>
+  <div class="methods">
+    <div class="m" id="l12-2-1"><div><span class="m-name">Random masking</span><span class="m-src">He 2022 · p.9</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진을 겹치지 않는 <a href="#t-patch">patch</a>로 자르고, 대부분(기본 <a href="#t-mask-ratio">mask ratio</a> 75%)을 <b>무작위로</b> 골라 encoder 입력에서 빼.</p>
+      <p><span class="k">문제</span>조금만 가리면 옆 patch를 이어 붙이는 것(보간)만으로 풀려서 배울 게 없어. 늘 같은 자리만 가리면 그 자리에 맞춘 꼼수가 생겨 (해석).</p>
+      <p><span class="k">핵심</span>많이, 흩어지게, 매번 다르게 가려.</p>
+      <ul>
+        <li>patch 하나 = Transformer의 <a href="#t-token">token</a> 하나. ViT-L/16의 "/16"이 patch 한 변의 pixel 수야.</li>
+        <li><b>많이</b>: 75% (p.23, p.25). BERT는 15%.</li>
+        <li><b>매번 새로</b>: 사진을 넣을 때마다 mask를 새로 뽑아 (논문 구현 보충). 같은 사진도 epoch마다 다른 빈칸 문제가 돼.</li>
+        <li>구현 (논문 보충): patch 순서를 섞고(shuffle) → 앞 25%만 남기고(keep) → 원래 순서를 기억해 decoder 앞에서 되돌려(unshuffle). mask는 0 = visible, 1 = masked인 0/1 벡터야.</li>
+      </ul>
+      <!--slot:l12-in03-->
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. 224×224 사진을 16×16 patch로 자르면 196개. 75%를 가리면 49개만 encoder에 들어가. BERT처럼 15%만 가리면 167개가 남아서, 거의 모든 빈칸 바로 옆에 보이는 patch가 있어.</p></div>
+      <p><span class="k">왜 돼?</span>(해석) 사진은 이웃 pixel끼리 비슷해(redundant). 많이, 흩어지게 가려야 전체 모양을 추론해야만 채울 수 있어.</p>
+      <p><span class="k">차이</span>BERT는 15%를 [MASK]로 <b>바꿔서</b> encoder에 그대로 넣어. MAE는 75%를 encoder 입력에서 <b>빼</b>. L02 Context Encoders는 주로 가운데 큰 영역 하나를 가렸고, MAE는 작은 patch 여러 개를 <b>무작위로</b> 가려. ⚠️ "고정된 가운데 block을 가린다" · "masking 대신 augmentation으로 두 view를 만든다"는 둘 다 False.</p>
+      <!--keep:L12B-1-->
+    </div></div>
+
+    <div class="m" id="l12-2-2"><div><span class="m-name">Encode visible patches</span><span class="m-src">He 2022 · p.10</span></div><div class="m-body">
+      <p><span class="k">한 줄</span><b>visible</b> patch(25%)만 encoder(ViT)에 넣어 patch마다 token을 만들어. 가린 patch도 mask token도 encoder엔 <b>안 들어가</b>.</p>
+      <p><span class="k">문제</span>BERT식으로 가린 자리에 [MASK]를 넣으면 encoder 입력의 3/4이 빈칸 표시뿐인 token이라 계산 낭비야. (해석) 게다가 pre-training 땐 encoder 입력의 75%가 [MASK]인데 평가 땐 0%라 입력 모양이 크게 달라져. p.31은 이걸 linear probing의 "Big domain gap"이라 불러 (12-4-4).</p>
+      <p><span class="k">핵심</span>p.10 그림의 하늘색 칸 수 = visible patch 수. 회색 칸은 이 단계에 없어.</p>
+      <ol>
+        <li>visible patch 하나 → linear projection → token. patch가 원래 어디였는지 알려 주는 <a href="#t-positional-embedding">positional embedding</a>을 더해.</li>
+        <li>Transformer block들이 visible token끼리만 self-attention 해.</li>
+        <li>visible token 수만큼의 출력(하늘색)이 다음 단계로 가.</li>
+      </ol>
+      <!--slot:l12-in04-->
+      <div class="note easy"><span class="tag">예시로 보면</span><p>token 196개 → 49개면 self-attention 쌍은 38,416 → 2,401(약 1/16), 나머지 계산은 1/4로 줄어 (설명용). p.31 실측: encoder에 [M]을 넣으면 <a href="#t-flops">FLOPs</a> 3.3×, 빼면 1×.</p></div>
+      <p><span class="k">왜 돼?</span>(해석) Transformer는 token 개수가 달라도 돌아가고, 자리 정보는 positional embedding이 들고 다녀. 그래서 구멍 난 입력도 문제없어.</p>
+      <p><span class="k">차이</span>BERT는 encoder가 [MASK]까지 포함한 전체 sequence를 처리해 (p.31: BERT의 기본값). MAE encoder는 visible만 처리해. MAE encoder는 학습 땐 25%, downstream에선 100%(full sequence, p.26)를 받아 (12-3-4).</p>
+      <p class="src-q"><span class="k">원문</span>"Encode visible patches" (p.10)</p>
+      <!--keep:L12B-2-->
+    </div></div>
+
+    <div class="m" id="l12-2-3"><div><span class="m-name">Add mask tokens → Reconstruct</span><span class="m-src">He 2022 · p.11–12</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>visible token 사이 가린 자리마다 <a href="#t-mask-token">mask token</a>을 끼워 원래 길이로 되돌리고, 작은 decoder가 모든 자리의 pixel을 예측해 원본(target)과 비교해.</p>
+      <p><span class="k">문제</span>encoder 출력엔 visible 자리만 있어. decoder에게 어디가 비었는지 알려 줄 자리와, 예측을 무엇과 비교할지(학습 신호)가 필요해.</p>
+      <p><span class="k">핵심</span></p>
+      <ul>
+        <li>p.11 Add mask tokens: 하늘색 사이에 회색(mask token)이 끼어 원래 patch 수만큼 길어져.</li>
+        <li>p.12 Reconstruct: decoder → 빨간 열(patch별 예측 pixel) → target과 비교.</li>
+        <li>mask token = 모든 가린 자리가 <b>같이 쓰는</b> 학습 vector 하나 (논문 보충). positional embedding을 더해 자리마다 구별돼.</li>
+        <li>target = 입력 사진의 원래 pixel. 사람 label이 필요 없어.</li>
+      </ul>
+      <p>loss (논문 보충, 슬라이드엔 식 없음): <span class="math">𝓛 = (1/|M|) Σ<sub>i∈M</sub> ‖x̂<sub>i</sub> − x<sub>i</sub>‖²</span></p>
+      <ul>
+        <li><span class="math">M</span> = 가린 patch 집합, <span class="math">x<sub>i</sub></span> = 원래 pixel, <span class="math">x̂<sub>i</sub></span> = decoder 예측. MSE(차이 제곱의 평균)를 <b>가린 patch에서만</b> 재. ⚠️ 12-1-2 도식의 x̂(망가뜨린 입력)와 뜻이 달라.</li>
+      </ul>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>encoder 출력을 projection layer로 decoder 폭에 맞춰 (p.25).</li>
+        <li>가린 자리마다 mask token을 넣어 원래 순서로 되돌리고(unshuffle), 모든 token에 positional embedding을 더해.</li>
+        <li>작은 decoder가 <b>전체</b> token을 처리하고, 마지막 linear layer가 token마다 patch 하나 분량의 pixel을 내놔 (논문 보충).</li>
+        <li>가린 patch에서만 MSE를 재서 encoder · decoder · mask token을 같이 update해.</li>
+      </ol>
+      <!--slot:l12-in05-->
+      <p><span class="k">왜 돼?</span>(해석) 보이는 patch는 encoder가 이미 봤으니 다시 내놓기 쉬워. 그 점수를 빼야 안 보이는 걸 추론하는 연습에만 집중해.</p>
+      <p><span class="k">차이</span>BERT는 [MASK]를 <b>encoder 입력</b>에 넣고 단어를 고르는 분류를 해 (보충). MAE는 mask token을 <b>encoder 뒤 · decoder 입력</b>에만 넣고 pixel 값을 regression해. ⚠️ "MAE encoder에 mask token이 들어간다"는 False.</p>
+      <!--keep:L12B-3-->
+    </div></div>
+
+    <div class="m" id="l12-2-4"><div><span class="m-name">Reconstruction examples · MAE can generalize</span><span class="m-src">He 2022 · p.13–19</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>80%를 가린 사진도 그럴듯하게 복원하고, 학습에 안 쓴(<b>unseen</b>) 사진이나 더 많이 가린 사진(85% · 95%)에서도 복원이 돼.</p>
+      <p><span class="k">문제</span>복원이 잘 되는 게 사진 구조를 배워서인지, 학습 사진을 외워서인지 보려면 안 본 사진 · 다른 조건에서 시험해야 해.</p>
+      <p><span class="k">핵심</span>세 칸이 한 묶음: 가린 입력 → MAE 복원 → 원본. 큰 구조를 비교해.</p>
+      <ul>
+        <li>p.13–15: Masked input 80% → MAE's guess(나비) → Ground truth. 날개 윤곽 · 무늬는 따라가고 세부는 흐려.</li>
+      </ul>
+      <!--slot:l12-in06-->
+      <ul>
+        <li>p.16 ImageNet val, p.17 COCO val: 둘 다 <b>unseen</b> (학습에 안 쓴 사진). COCO는 pre-training(ImageNet-1K, p.28)과 다른 dataset이라 복잡한 장면은 많이 흐려도, 큰 윤곽 · 색은 대체로 따라가.</li>
+      </ul>
+      <!--slot:l12-in07-->
+      <ul>
+        <li>p.18–19 MAE Can Generalize: 같은 사진을 75 · 85 · 95% 가려도 버스 · 버섯 같은 것이 나와. 비율이 오를수록 원본과 달라져. 학습은 75%로 했어 (논문 보충, 슬라이드엔 학습 비율 없음).</li>
+      </ul>
+      <!--slot:l12-in08-->
+      <div class="note easy"><span class="tag">예시로 보면</span><p>196개 patch에서 95%를 가리면 약 10개만 보여 (설명용). 옆 patch 베끼기는 불가능하고, 버스가 대개 어떻게 생겼는지 알아야 채울 수 있어.</p></div>
+      <p><span class="k">왜 돼?</span>(해석) 흐린 이유는 MSE야. 정답이 여러 개 가능한 자리에선 평균값을 내야 제곱오차가 제일 작아서 털 무늬 · 글자 같은 세부가 뭉개져 (pixel이 반반 확률로 0 또는 1이면 0.5를 낼 때 기대 오차가 0.25로 최소).</p>
+      <p><span class="k">차이</span>복원 품질은 목적이 아니야. 목적은 encoder의 representation이고, decoder는 pre-training 뒤 <b>버려</b> (p.26). 평가는 downstream 정확도(fine-tuning · linear probing, 파트 4)로 해. L02 Context Encoders는 흐림을 줄이려 adversarial loss를 더했지만, MAE는 pixel MSE 하나만 써 (논문 보충).</p>
+      <p class="src-q"><span class="k">원문</span>"ImageNet val set (unseen)" (p.16)</p>
+      <!--keep:L12B-4-->
+    </div></div>
+  </div>
+
+  

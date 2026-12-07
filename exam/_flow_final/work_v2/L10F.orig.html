@@ -1,0 +1,206 @@
+<div class="m" id="l10-5-4"><div><span class="m-name">DBAL</span><span class="m-src">Gal et al. 2017 · p.28, 32</span><small class="m-full"><span class="ab"><b>D</b>eep <b>B</b>ayesian <b>A</b>ctive <b>L</b>earning</span><span class="pt">Deep Bayesian Active Learning with Image Data (ICML 2017)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>MC Dropout으로 epistemic uncertainty를 재고(BALD), 가장 높은 sample에 label을 다는 deep active learning이야.</p>
+      <p><span class="k">문제</span>Goal (p.28): We want to find "<b>samples that the model is truly unsure about.</b>" "truly"는 확률이 그냥 애매한 게 아니라 모델이 진짜 몰라서(epistemic) 애매하다는 뜻으로 읽어 (해석). 10-2의 점수는 모델 하나의 확률만 봐서 흐린 사진(aleatoric)도 높게 쳐 (10-5-1). 보통 deep network는 "얼마나 모르는지"를 따로 내지도 못해 (보충).</p>
+      <p><span class="k">핵심</span>Key Idea (p.28): "Approximate Bayesian inference using <b>MC Dropout</b>", "Estimate epistemic uncertainty by running multiple forward passes with different dropout masks", "Query samples with the highest uncertainty". 곧 10-5-3의 MC Dropout으로 모델 T개를 흉내 내고, 10-5-5의 <a href="#t-bald">BALD</a>로 점수를 매겨.</p>
+      <p><span class="k">어떻게</span>Pipeline (p.28). 순서 그대로 외워.</p>
+      <ol>
+        <li>Train a classifier with dropout: dropout을 넣은 classifier를 지금 labeled data로 학습해.</li>
+        <li>Perform multiple stochastic forward passes: unlabeled sample마다 dropout을 켠 채 T번 forward해.</li>
+        <li>Estimate predictive uncertainty (<b>BALD</b>): T개 예측으로 BALD 점수를 계산해.</li>
+        <li>Select the most informative unlabeled samples: BALD가 큰 순서로 골라.</li>
+        <li>Query labels and retrain: 사람이 label을 달고, 다시 학습한 뒤 1로 돌아가.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>BALD는 이론상 label로 줄일 수 있는 몫(epistemic)만 남긴 점수야 (해석). 그래서 같은 budget을 흐린 사진이 아니라 모델이 진짜 모르는 sample에 쓰게 돼. 슬라이드의 굵은 결론은 이거야: "<b>More informative samples → Higher accuracy with the same labeling budget</b>" (p.32).</p>
+      <p><span class="k">결과</span>p.32 (그래프, 수치는 비중 낮음): "MC Dropout consistently outperforms random sampling." "Bayesian uncertainty leads to better sample selection."</p>
+      <!--slot:l10-in08-->
+      <p>"BALD measures how much the models disagree with each other. It selects samples with high epistemic uncertainty, where acquiring labels is expected to provide the greatest improvement in model performance." (p.32) 범례 보충: Var Ratios · Max Entropy도 같은 MC Dropout 예측으로 계산한 점수야. 그중 Max Entropy는 평균 예측의 entropy, 곧 BALD 첫째 항만 쓴 점수야. p.32 그래프에선 Max Entropy도 BALD와 비슷하게 나와. 슬라이드가 주장하는 건 "MC Dropout consistently outperforms random sampling", 곧 random 대비 우위뿐이야.</p>
+      <p><span class="k">차이</span>10-1-1의 active learning loop 그대로야. <span class="math">U(x)</span> 자리에 BALD를 넣고, QBC의 committee 자리를 dropout mask가 대신해. 함정 세 개: pipeline 순서(stochastic forward → BALD → select), dropout은 inference 때도 켜, 점수가 <b>높은</b> sample을 골라.</p>
+      <!--keep:L10F-1-->
+    </div></div>
+
+    <div class="m" id="l10-5-5"><div><span class="m-name">BALD</span><span class="m-src">p.29–31</span><small class="m-full"><span class="ab"><b>B</b>ayesian <b>A</b>ctive <b>L</b>earning by <b>D</b>isagreement</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>"평균 예측이 얼마나 헷갈리나"에서 "모델 하나하나가 평균적으로 얼마나 헷갈리나"를 빼서, 모델끼리 갈리는 몫(epistemic)만 남겨.</p>
+      <p><span class="k">문제</span>평균 예측의 entropy(Consensus Entropy, 10-3-3)는 흐린 사진(aleatoric)도 높게 쳐. 거기 label을 사면 budget 낭비야. 모델 하나의 entropy(Entropy Sampling, 10-2-4)는 반대로, 각 모델이 확신하면 낮게 나와서 모델끼리 갈리는 sample을 놓쳐 (해석).</p>
+      <p><span class="k">핵심</span>"BALD measures the <b>mutual information between the label y of sample x and the model parameters θ</b>." (p.29)</p>
+      <p><span class="math">BALD(x) = I(y, θ | x, 𝒟) = ℋ[p(y | x, 𝒟)] − 𝔼<sub>p(θ|𝒟)</sub>[ℋ[p(y | x, θ)]]</span></p>
+      <p><span class="math">BALD(x) ≈ ℋ[p̄(y | x)] − (1/T) Σ<sub>t=1</sub><sup>T</sup> ℋ[p<sub>t</sub>(y | x)]</span></p>
+      <p>"<b>BALD = Entropy of mean prediction − Mean entropy of predictions</b>" (p.29)</p>
+      <ul>
+        <li><a href="#t-entropy">ℋ[·]</a>: Shannon entropy, <span class="math">ℋ[p] = −Σ<sub>y</sub> p(y) log p(y)</span>. 확률이 고르게 퍼질수록 커. 2-class면 (0.5, 0.5)일 때 최대 ln 2 ≈ 0.693이고, 한쪽이 1이면 0이야.</li>
+        <li><a href="#t-mutual-information">mutual information</a> <span class="math">I(y, θ)</span>: y를 알면 θ에 대한 불확실성이 얼마나 줄어드나. 곧 "이 sample의 label이 모델에 대해 얼마나 알려 주나"야.</li>
+        <li><span class="math">p(θ|𝒟)</span>: data 𝒟를 본 뒤 parameter의 분포(posterior). <span class="math">𝔼<sub>p(θ|𝒟)</sub>[·]</span>는 여기서 θ를 뽑아 평균한다는 뜻이야. MC Dropout에선 mask 하나가 여기서 뽑은 θ 하나 역할이야.</li>
+        <li><span class="math">p̄(y|x) = (1/T) Σ<sub>t</sub> p<sub>t</sub>(y|x)</span>: T번 forward의 평균 예측 = "Mean prediction". 첫째 항은 "How uncertain is the average of all models?"</li>
+        <li><span class="math">p<sub>t</sub>(y|x)</span>: t번째 forward(mask t)의 예측. 둘째 항은 "How uncertain is each model individually?"</li>
+      </ul>
+      <!--slot:l10-in06-->
+      <p><span class="k">어떻게</span>MC Dropout 예측 T개로 계산하는 순서야 (p.29 근사식).</p>
+      <ol>
+        <li>dropout을 켠 채 x를 T번 forward해서 <span class="math">p<sub>1</sub>(y|x), …, p<sub>T</sub>(y|x)</span>를 얻어.</li>
+        <li>평균 <span class="math">p̄(y|x)</span>를 내고 그 entropy를 계산해 (첫째 항).</li>
+        <li>각 <span class="math">p<sub>t</sub></span>의 entropy를 따로 계산해서 평균 내 (둘째 항).</li>
+        <li>첫째 항 − 둘째 항 = BALD(x). 순서를 뒤집으면 안 돼 ("Entropy <b>of mean</b> − <b>Mean</b> entropy").</li>
+        <li>BALD가 <b>큰</b> sample부터 골라.</li>
+      </ol>
+      <p><span class="k">어떻게 읽나</span>두 경우로 보면 바로 보여.</p>
+      <ul>
+        <li><b>Case 1: Aleatoric uncertainty</b> (Inherently ambiguous data, p.30): "All models make similar predictions and are equally uncertain." Sample x (blurred image). 모델마다 Entropy High, 평균 Entropy High → "BALD(x) ≈ High − High ≈ 0 (Small)" → "Labeling this sample is unlikely to significantly improve the model."</li>
+        <li><b>Case 2: Epistemic uncertainty</b> (Model lacks knowledge, p.31): "Different models make different predictions, while each model is individually confident." Sample x (ambiguous image) ← p.25는 "Intrinsic ambiguity"를 aleatoric 예시로 들었어. 여기 "ambiguous"는 "모델끼리 갈린다"는 뜻으로 읽어. 모델마다 Entropy Low, 평균 Entropy High → "BALD(x) ≈ High − Low = Large" → "Labeling this sample is expected to provide the greatest improvement to the model."</li>
+      </ul>
+      <!--slot:l10-in07-->
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야 (T = 4, 2-class cat/dog, 자연로그). ℋ(0.5, 0.5) = 0.693, ℋ(0.9, 0.1) = 0.325.</p>
+        <div class="tbl"><table>
+          <thead><tr><th></th><th>Case 1 (aleatoric)</th><th>Case 2 (epistemic)</th></tr></thead>
+          <tbody>
+            <tr><td>각 예측 p<sub>t</sub></td><td>네 개 모두 (0.5, 0.5)</td><td>(0.9, 0.1) 두 개, (0.1, 0.9) 두 개</td></tr>
+            <tr><td>평균 p̄</td><td>(0.5, 0.5)</td><td>(0.5, 0.5)</td></tr>
+            <tr><td>첫째 항 ℋ[p̄]</td><td>0.693 (High)</td><td>0.693 (High)</td></tr>
+            <tr><td>둘째 항 (1/T)Σℋ[p<sub>t</sub>]</td><td>0.693 (High)</td><td>0.325 (Low)</td></tr>
+            <tr><td><b>BALD</b></td><td><b>0</b> → 안 골라</td><td><b>0.368</b> → 골라</td></tr>
+          </tbody>
+        </table></div>
+        <p>첫째 항은 두 case가 똑같아. 그래서 첫째 항만 쓰는 점수로는 둘을 못 갈라.</p></div>
+      <p><span class="k">왜 돼?</span>첫째 항(평균의 entropy)은 두 경우 다 높아. 전체 불확실성이라서야. 둘째 항(entropy의 평균)은 모델 하나하나가 느끼는 헷갈림이라 data noise 몫이 여기 들어가. 그래서 빼면 모델끼리 갈리는 몫, 곧 epistemic이 남아. 모델끼리 갈릴 땐 label 하나가 "어느 모델이 맞나"를 정해 주니까 얻는 정보가 커. 이 "전체 = aleatoric + epistemic" 분해 해석과 "BALD ≥ 0"(entropy가 concave라서)은 노트 보충이야.</p>
+      <!--slot:l10-in07c-->
+      <p><span class="k">차이</span>Consensus Entropy(10-3-3)와 평균 예측의 entropy(p.32 범례의 Max Entropy, 보충)는 첫째 항만 써서 case 1도 높게 쳐. Entropy Sampling(10-2-4)은 첫째 항이 아니라 <b>모델 하나</b>의 entropy야: case 1(흐린 사진)엔 높고, case 2처럼 그 모델이 확신하면 <b>낮아서</b> 오히려 놓쳐. BALD는 둘째 항을 빼서 case 1만 0 근처로 내려. 식 모양은 QBC의 KL 평균(10-3-4 보충 유도)과 같고, committee 대신 dropout mask에서 모델을 뽑는다는 것만 달라. 이름 보충: BALD라는 이름과 식은 Houlsby et al. 2011 "Bayesian Active Learning for Classification and Preference Learning"에서 왔어 (슬라이드엔 약자 풀이와 cite가 없어).</p>
+      <!--keep:L10F-2-->
+    </div></div>
+
+    <div class="m" id="l10-5-6"><div><span class="m-name">Beyond MC Dropout</span><span class="m-src">p.33–35</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>가장 믿을 만한 건 naive ensemble인데 비싸서, 학습 한 번이나 network 하나로 ensemble을 흉내 내는 근사들이 있어.</p>
+      <p><span class="k">문제</span>Limitation (p.33): "<b>Naïve ensembles</b> provide the <b>most reliable</b> uncertainty estimates." "However, training many independent networks is <b>computationally expensive</b>." naïve ensemble은 꾀를 안 부린 ensemble, 곧 network N개를 처음부터 따로 학습하는 방식이야 (10-5-2).</p>
+      <p><span class="k">핵심</span>Efficient Ensemble Approximations (p.34):</p>
+      <ul>
+        <li><b>Snapshot Ensemble</b>: "Save multiple checkpoints from <b>one training run</b> using a <b>cyclic learning rate</b>." "Different local minima act as an implicit ensemble." cyclic learning rate는 learning rate를 주기적으로 크게 올렸다 내리는 schedule이야. 작아질 때마다 loss의 골짜기 하나(local minimum)에 내려앉고, 그때마다 weight를 저장(checkpoint)해.</li>
+        <li><b>Diversity Encouraging Ensemble (DEE)</b>: "Initialize multiple models from a <b>shared backbone</b>." "Encourage prediction diversity with <b>dropout</b>." backbone은 입력을 feature로 바꾸는 network 앞부분이야. 그림: pretrained backbone 하나로 모델 여러 개를 초기화한 뒤, 모델마다 dropout을 넣어 fine-tune(이어서 조금 더 학습)해.</li>
+        <li><b>Multi-head / Split-head Network</b>: "Share <b>one feature extractor</b>." "Use <b>multiple prediction heads</b> as lightweight ensemble members." head는 feature를 받아 class 확률을 내는 작은 끝부분이야. head 하나 = ensemble member 하나.</li>
+      </ul>
+      <p>세 방법 모두 슬라이드에 cite가 없어. 보충 (시험 범위 아님): Snapshot Ensemble은 Huang et al. "Snapshot Ensembles: Train 1, Get M for Free" (ICLR 2017)야.</p>
+      <!--slot:l10-in09-->
+      <p><span class="k">왜 돼?</span>ensemble이 쓸모 있으려면 member끼리 달라야 disagreement가 생겨. 세 근사는 다양성의 출처(다른 local minima · dropout · 다른 head)는 남기고, 비싼 부분(학습 run · backbone)을 공유해서 비용을 줄여 (해석).</p>
+      <p><span class="k">결론</span>Takeaway (p.35): "Accuracy: <b>Naïve Ensemble &gt; Efficient Approximations</b>", "Efficiency: <b>Efficient Approximations &gt; Naïve Ensemble</b>", "<b>MC Dropout remains one of the best trade-offs</b> between uncertainty quality and computational cost." 부등호 방향과 "one of"를 그대로 외워.</p>
+      <p><span class="k">차이</span>다섯 방법을 "몇 번 학습하나 · 다양성은 어디서 오나"로 나누면 이래.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>방법</th><th>학습</th><th>모델(부품) 수</th><th>다양성은 어디서</th></tr></thead>
+        <tbody>
+          <tr><td>Naïve Ensemble (p.34 그림 1)</td><td>N번, from scratch</td><td>network N개</td><td>"Train N models independently from scratch"</td></tr>
+          <tr><td>Snapshot (p.34)</td><td>1번</td><td>checkpoint K개</td><td>cyclic LR로 다른 local minima</td></tr>
+          <tr><td>DEE (p.34)</td><td>backbone 1번 + fine-tune N번</td><td>모델 N개 (같은 초기화)</td><td>dropout</td></tr>
+          <tr><td>Multi-head (p.34)</td><td>1번 (해석)</td><td>feature extractor 1 + head N개</td><td>head마다 다른 parameter (슬라이드엔 설명 없음)</td></tr>
+          <tr><td>MC Dropout (p.27)</td><td>1번</td><td>network 1개, forward T번</td><td>test 때 dropout mask</td></tr>
+        </tbody>
+      </table></div>
+      <!--keep:L10F-3-->
+    </div></div>
+  </div>
+
+  <p>이 강의의 acquisition function을 한 표로 모으면 이래.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>U(x)</th><th>모델 수</th><th>쓰는 것</th><th>먼저 고르는 쪽</th><th>흐린 사진(case 1)</th></tr></thead>
+    <tbody>
+      <tr><td>Least Confidence (p.11)</td><td>1</td><td>top-1 확률</td><td>U 큼</td><td>높게 쳐</td></tr>
+      <tr><td>Margin (p.12)</td><td>1</td><td>top-2 확률</td><td><b>U 작음</b></td><td>높게 쳐</td></tr>
+      <tr><td>Entropy (p.13)</td><td>1</td><td>분포 전체</td><td>U 큼</td><td>높게 쳐</td></tr>
+      <tr><td>Voter Entropy (p.16)</td><td>C</td><td>예측 label (표)</td><td>U 큼</td><td>정해지지 않음 (0.5 : 0.5면 표가 동률)</td></tr>
+      <tr><td>Consensus Entropy (p.17)</td><td>C</td><td>평균 분포</td><td>U 큼</td><td>높게 쳐 (BALD 첫째 항)</td></tr>
+      <tr><td>KL Divergence (p.18)</td><td>C</td><td>각 분포와 평균의 거리</td><td>U 큼</td><td>낮게 쳐 (모델끼리 같으면 0)</td></tr>
+      <tr><td>BALD (p.29)</td><td>T번 forward (MC Dropout)</td><td>평균의 entropy − entropy의 평균</td><td>U 큼</td><td>≈ 0 (p.30)</td></tr>
+    </tbody>
+  </table></div>
+  <p>"흐린 사진" 열에서 LC · Margin · Entropy · Consensus 줄은 p.30처럼 모든 모델이 (0.5, 0.5) 근처라고 둘 때의 계산이고, KL 줄은 노트 보충 유도에서 나와.</p>
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유라서 시험 범위가 아니야. 각 줄의 단서까지 같이 봐.</p>
+    <ul>
+      <li>active learning loop(고르기 → 사람 label → 재학습) ↔ DAgger의 expert query. 단 기본 DAgger는 policy가 방문한 state 전부에 expert label을 받아. 불확실할 때만 사람을 부르는 변형(ThriftyDAgger 같은 interactive imitation learning)이 active learning과 같은 구도야. robot data 수집 · VLA fine-tuning에서 "어느 demo를 더 받을까"가 이 질문이야.</li>
+      <li>epistemic uncertainty ↔ exploration bonus. ensemble disagreement로 탐험하는 Bootstrapped DQN은 shared torso + head K개라서 10-5-6 Multi-head와 같은 모양이야. 단 Bootstrapped DQN은 head마다 bootstrap mask로 다른 data를 보여 줘.</li>
+      <li>aleatoric uncertainty ↔ stochastic environment의 noise. prediction error로 curiosity를 주면 noise 많은 화면(noisy TV)에 끌려가. BALD가 둘째 항을 빼서 흐린 사진을 거르는 것과 같은 처방이야(줄일 수 없는 noise 몫을 빼).</li>
+      <li>BALD = <span class="math">I(y; θ)</span> ↔ VIME 같은 information gain 탐험(dynamics model parameter에 대한 정보 이득). 단 VIME은 transition에 대한 정보, BALD는 label에 대한 정보야.</li>
+      <li>Expected Model Change ↔ prioritized experience replay(TD error가 큰 transition = update가 큰 것부터). 단 PER은 이미 reward가 있는 transition 중에서 고르고, active learning은 label이 없는 것 중에서 label을 살 것을 골라.</li>
+      <li>MC Dropout ↔ model-based RL에서 dynamics model의 불확실성을 dropout으로 싸게 재는 것. ensemble(PETS류)이 더 믿을 만하지만 비싼 것까지 p.35 trade-off와 같아.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>LC는 <b>top-1만</b>, Margin은 <b>top-2</b>, Entropy는 <b>전체 분포</b> (p.11–13). "Entropy uses only the highest probability" 같은 뒤섞기 조심.</li>
+    <li>방향: LC "Lower confidence → <b>Higher priority</b>", Margin "<b>Small</b> margin → High uncertainty", Entropy "<b>Higher</b> entropy → Higher uncertainty". Margin만 U가 작은 쪽을 골라 (p.11–13).</li>
+    <li>Voter = <b>final class labels only</b>, Consensus = <b>full probability distributions</b>, KL = <b>distance between distributions</b> (p.19).</li>
+    <li>Consensus entropy는 <b>평균 분포의 entropy</b>야. p.19 풀이의 "on average"를 entropy의 평균으로 읽으면 BALD 둘째 항과 헷갈려 (p.17).</li>
+    <li>KL은 <span class="math">D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span>: 각 모델과 <b>committee 평균</b> 사이야. 모델끼리나 정답 label과의 거리가 아니야 (p.18).</li>
+    <li>Aleatoric = data noise, more data로 <b>못</b> 줄여. Epistemic = limited model knowledge, more labeled data로 <b>줄여</b>. Active learning은 <b>epistemic</b>을 노려 (p.25).</li>
+    <li>MC Dropout은 dropout을 <b>inference 때도</b> 켜. network는 <b>하나</b>야 ("Single network", "Low memory", p.27).</li>
+    <li>BALD = <b>평균의 entropy − entropy의 평균</b>. 순서를 뒤집으면 음수가 돼. BALD는 label y와 <b>parameter θ</b>의 mutual information이야 (p.29).</li>
+    <li>Case 1(aleatoric, 흐린 사진): High − High ≈ 0, label 효과 작음. Case 2(epistemic): High − Low = Large, label 효과 큼 (p.30–31). p.31 sample 이름 "ambiguous image"에 끌려 aleatoric으로 답하지 마.</li>
+    <li>Naïve ensemble = <b>most reliable</b>이지만 비싸. Accuracy는 Naïve > Efficient, Efficiency는 Efficient > Naïve. MC Dropout은 "<b>one of the best trade-offs</b>"야. 유일한 최고라고 쓰면 틀려 (p.33–35).</li>
+    <li>Snapshot = 학습 <b>한 번</b> + cyclic LR checkpoint. DEE = shared backbone + dropout. Multi-head = feature extractor 공유 + head 여러 개 (p.34).</li>
+    <li>p.23 한계 세 묶음: hand-crafted, computationally expensive, separate objectives. "No single strategy works best for all tasks".</li>
+  </ul></div>
+  <div class="note next"><span class="tag">다음으로</span><p>p.36은 "Next Week.. Deep Active Learning .."으로 끝나. 다음 강의는 W13 Active Learning II(11/26)이야. p.23의 질문 "Can we learn the acquisition function directly using deep neural networks?"가 아직 열려 있어. 이번 강의의 deep active learning은 uncertainty를 <b>재는</b> 쪽(ensemble · MC Dropout · BALD)까지였어. 내용은 그 강의에서 확인해.</p></div>
+  <!--enw:l10-->
+  <div class="enw" id="enw-l10">
+    <p class="quiz-h">영어로 써 보기: pipeline · 답안 템플릿 · 설명 연습</p>
+    <p>중간고사 20문제 중 15개가 <b>영어로 쓰는</b> 문제였고, 교수님이 본 건 "이 방법은 무엇을 위해 이렇게 생겼나"였어 (<code>exam/midterm_recall.md</code> 4장). 그래서 L10 방법 셋의 순서를 영어로 정리하고, 답안 틀 세 개와 직접 써 볼 질문 여섯 개를 뒀어. 질문은 먼저 써 보고 열어.</p>
+    <p>중간 땐 "target을 만드는 쪽 / gradient를 받는 쪽"을 물었어. active learning에선 그 자리가 <b>점수를 내는 쪽 / label을 다는 쪽 / 다시 학습되는 쪽</b>이야. 각 pipeline 밑 회색 줄이 그거야.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">Active learning loop</span><span class="m-src">p.5–7, 11–13</span>
+      <ol class="en">
+        <li>Train the current model on the small labeled set.</li>
+        <li>Use the acquisition function to give every unlabeled sample an informativeness score U(x).</li>
+        <li>Select the b most informative samples: the largest U for least confidence and entropy, the smallest margin for margin sampling.</li>
+        <li>A human annotator labels them, and they move from the unlabeled pool to the labeled set.</li>
+        <li>Retrain the model and repeat until the labeling budget B is used up.</li>
+      </ol>
+      <span class="who"><b>Score:</b> the current model · <b>Labels:</b> human annotator · <b>Retrained:</b> the model, on the larger labeled set</span>
+    </div>
+    <p>슬라이드 원문 순서는 "Select informative samples → Human annotation → Retrain the model → Repeat"(p.5)야. 1번(처음 labeled set으로 학습), "move to the labeled set", "until the labeling budget B is used up", b(= batch size, p.6)는 해석이야. 3번의 고르는 방향은 p.11–13이 근거야.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">Query-by-Committee (QBC)</span><span class="m-src">p.14–19</span>
+      <ol class="en">
+        <li>Train multiple models, the committee.</li>
+        <li>Each model predicts the unlabeled sample independently.</li>
+        <li>Measure their disagreement: voter entropy counts the votes, consensus entropy uses the averaged probabilities, and KL divergence measures how far each model is from the committee average.</li>
+        <li>Select the samples with the largest disagreement and send them for labeling.</li>
+      </ol>
+      <span class="who"><b>Score:</b> disagreement among the committee members · <b>Labels:</b> human annotator · <b>Retrained:</b> the committee (해석: 슬라이드엔 재학습 줄이 없어)</span>
+    </div>
+
+    <div class="enw-p">
+      <span class="enw-n">DBAL: MC Dropout + BALD</span><span class="m-src">p.28–31</span>
+      <ol class="en">
+        <li>Train a classifier with dropout.</li>
+        <li>Perform multiple stochastic forward passes, keeping dropout on, so each pass uses a different dropout mask.</li>
+        <li>Estimate predictive uncertainty with BALD: the entropy of the mean prediction minus the mean entropy of the predictions.</li>
+        <li>Select the most informative unlabeled samples.</li>
+        <li>Query labels and retrain.</li>
+      </ol>
+      <span class="who"><b>Score:</b> BALD from T passes of one dropout network · <b>Labels:</b> human annotator · <b>Retrained:</b> the dropout classifier</span>
+    </div>
+    <p>1 · 4 · 5번은 p.28 Pipeline 원문 그대로야. 3번의 "entropy of the mean prediction minus the mean entropy of the predictions"는 p.29 식이고, 2번의 "keeping dropout on"은 p.27("apply dropout during inference")을 붙인 거야.</p>
+
+    <p class="quiz-h">답안 틀 세 개 (L10 예)</p>
+    <div class="enw-t">
+      <p><span class="tpl">T/F True: "True. [Method] [does X] because [mechanism]."</span><span class="en">True. Margin sampling uses the top two probabilities because a small gap between them means the model can hardly decide between two classes, which is high uncertainty (p.12).</span> (해석: "can hardly decide" 부분은 "Small margin → High uncertainty"를 풀어 쓴 말이야.)</p>
+      <p><span class="tpl">T/F False: "False. [Method] does not [X]; instead, it [Y]." + Corrected</span>(가정한 틀린 문장: "Active learning mainly targets aleatoric uncertainty.") <span class="en">False. Active learning does not mainly target aleatoric uncertainty; instead, it targets epistemic uncertainty, because aleatoric uncertainty comes from data noise and cannot be reduced by collecting more data, while epistemic uncertainty can be reduced with more labeled data (p.25). Corrected: Active learning mainly targets epistemic uncertainty.</span></p>
+      <p><span class="tpl">Code: "This code implements [step] of [method]. It [step 1], then [step 2]. The blank is [token], which [role]."</span><span class="en">This code implements the acquisition step of DBAL. It runs T stochastic forward passes with dropout kept on, then computes BALD as the entropy of the mean prediction minus the mean entropy of the predictions. The blank is <code>train</code> (i.e., <code>model.train()</code>), which keeps dropout active at inference so that every pass uses a different dropout mask.</span> (해석: L10 슬라이드엔 코드가 없어. 실제 시험 형식(짧은 코드 조각 + 빈칸 1개)을 연습하려고 가정한 PyTorch 조각이야. 예: <code>model.train()</code>으로 dropout을 켠 채 T번 forward.)</p>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-h">직접 써 볼 질문 6개: 영어 2–3문장</p>
+      <!--keep:L10F-4-->
+      <!--keep:L10F-5-->
+      <!--keep:L10F-6-->
+      <!--keep:L10F-7-->
+      <!--keep:L10F-8-->
+      <!--keep:L10F-9-->
+    </div>
+  </div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <!--keep:L10F-10-->
+    <!--keep:L10F-11-->
+    <!--keep:L10F-12-->
+  </div>
+  <label class="done"><input type="checkbox" id="done-l10" data-done="l10">다 봤음</label>
+</section>
+
+<section id="l11">
+  <div class="ch-head"><span class="ch-num">L11</span>

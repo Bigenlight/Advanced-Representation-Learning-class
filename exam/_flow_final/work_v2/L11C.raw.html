@@ -1,0 +1,103 @@
+<h3 id="l11-p3">Adversarial Setup: VAAL (p.16–22)</h3>
+  <p>앞 두 파트는 "모델이 얼마나 모르나 / 얼마나 틀리나"를 쟀어. 이 파트는 질문을 바꿔: "<b>labeled set이 이 sample을 얼마나 대표하나?</b>" L10 p.20의 diversity sampling("Select representative samples that cover the data distribution")을 학습으로 푼 방법이야.</p>
+  <div class="methods">
+    <div class="m" id="l11-3-1"><div><span class="m-name">Variational Adversarial Active Learning</span><span class="m-src">Sinha 2019 · p.16</span><small class="m-full"><span class="ab"><b>V</b>ariational <b>A</b>dversarial <b>A</b>ctive <b>L</b>earning (VAAL)</span><span class="pt">Variational Adversarial Active Learning (ICCV 2019)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>labeled sample과 unlabeled sample을 구분하는 discriminator를 학습해서, "아직 labeled set과 영 다르게 생긴" unlabeled sample부터 label을 달아.</p>
+      <p><span class="k">문제</span>uncertainty 점수는 task model의 예측을 믿어야 나와. 그런데 active learning 초반엔 labeled data가 적어서 모델이 덜 배웠고, 그 모델의 confidence가 정확하다는 보장이 없어 (해석). p.22 "Why?"가 이걸 뒤집어 적었어: VAAL은 "Does <b>not</b> rely on prediction confidence or <b>calibrated</b> probabilities." calibrated는 "확률 0.8이라고 하면 실제로 80% 맞는" 상태야. 그리고 uncertainty만 보면 비슷한 sample이 한꺼번에 뽑힐 수 있어 (L10 p.20의 redundant 문제와 연결, 해석).</p>
+      <p><span class="k">핵심</span>Key Idea (p.16)야.</p>
+      <ul>
+        <li>"Learn the <b>data distribution</b> instead of the task uncertainty."</li>
+        <li>"Learn a latent representation using a <b>β-VAE</b>." <a href="#t-vae">VAE</a>(Variational AutoEncoder)는 입력을 작은 <a href="#t-latent-space">latent</a> 벡터 z로 압축(encoder)했다가 다시 복원(decoder)하도록 학습하는 모델이야. β는 latent를 정돈하는 KL 항의 무게야 (11-3-2).</li>
+        <li>"Train a discriminator to distinguish labeled samples / unlabeled samples." discriminator는 입력이 어느 쪽에서 왔는지 맞히는 이진 분류기야.</li>
+        <li>"Select unlabeled samples that are <b>most different from the labeled set</b>."</li>
+      </ul>
+      <p>Acquisition Strategy (p.16)가 질문을 바꿔. Instead of asking "Which sample is <b>most uncertain</b>?", VAAL asks "Which sample is <b>least represented</b> by the current labeled set?"</p>
+      <p><span class="k">어떻게</span>p.17–20의 네 단계를 한 줄씩 미리 보면 이래 (자세한 건 11-3-2).</p>
+      <ol>
+        <li>Learn a shared latent space: labeled · unlabeled 둘 다 β-VAE로 latent z에 넣어.</li>
+        <li>Train a discriminator: z가 labeled에서 왔나 unlabeled에서 왔나 맞혀.</li>
+        <li>Select informative samples: discriminator가 "unlabeled"라고 보는 sample을 골라.</li>
+        <li>Update the labeled set: label을 달아 넣고 task learner를 다시 학습해.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) discriminator가 "이건 확실히 unlabeled 쪽이야"라고 맞힐 수 있다는 건, 그 sample 근처에 labeled sample이 거의 없다는 뜻이야. 그런 곳에 label을 달면 labeled set이 덮는 영역이 넓어져. 반대로 labeled sample과 섞여서 구분이 안 되는 sample은 이미 비슷한 게 label돼 있어.</p>
+      <p><span class="k">차이</span>uncertainty 방법(L10, BBB, Loss Prediction)은 <b>task model의 예측</b>에서 점수를 내. VAAL은 <b>data 분포</b>(β-VAE latent + discriminator)에서 점수를 내. p.20 문장: "Representative samples are selected by <b>distribution coverage</b>, not prediction uncertainty." L10 diversity sampling과 목적은 같고, VAAL은 그걸 adversarial 학습으로 해.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain VAAL in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> Uncertainty-based methods rely on the task model's prediction confidence, which may not be well calibrated. VAAL learns the data distribution instead of the task uncertainty: a β-VAE maps labeled and unlabeled samples into a latent space, and a discriminator is trained to tell labeled from unlabeled samples. It selects the unlabeled samples that are most different from the labeled set, asking "Which sample is least represented by the current labeled set?" instead of "Which sample is most uncertain?"</p>
+        <p class="en"><b>Definition.</b> "Learn the data distribution instead of the task uncertainty." (p.16) <b>↔ Trap.</b> "VAAL selects the unlabeled samples on which the task model has the highest prediction entropy." → <b>False.</b> Corrected: "VAAL selects the unlabeled samples that are <i>least represented by the labeled set</i>, i.e., those the discriminator classifies as unlabeled; it does not rely on prediction confidence."</p>
+        <p class="en"><b>What is it for?</b> <i>The discriminator</i>: it measures how different a sample is from the labeled set; without it, there is no score for representativeness. <i>The β-VAE</i>: it gives a shared latent space in which similar samples are close.</p>
+        <ol class="en">
+          <li>Encode labeled and unlabeled data with a β-VAE into a shared latent space.</li>
+          <li>Train a discriminator to predict whether a latent feature comes from the labeled set or the unlabeled pool.</li>
+          <li>Query the samples the discriminator classifies as unlabeled.</li>
+          <li>Add them to the labeled set and retrain the task learner.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: the discriminator on the β-VAE latent / Labels: the oracle / Retrained: the task learner.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-3-2"><div><span class="m-name">VAAL: four steps and losses</span><span class="m-src">Sinha 2019 · p.17–20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>VAE는 labeled · unlabeled를 같은 latent에 섞어 놓으려 하고, discriminator는 둘을 구분하려 해. 그 싸움이 끝나고도 "unlabeled"로 구분되는 sample이 label 대상이야.</p>
+      <p><span class="k">문제</span>"labeled set이 덮지 못한 곳"을 재려면 ① sample들을 비교할 공간과 ② 그 공간에서 labeled와 얼마나 다른지 재는 점수가 필요해 (해석). 원본 이미지 pixel끼리 비교하면 의미가 비슷한지 알기 어려워.</p>
+      <p><span class="k">핵심</span>그림 (p.17–20) 읽는 법: 왼쪽 위 <b>Task learner</b>는 labeled set <span class="math">(x<sub>L</sub>, y<sub>L</sub>)</span>로 학습돼. 가운데 아래 <b>Enc → latent space → Dec</b>가 β-VAE고, latent에서 위로 올라가는 <span class="math">L<sub>ADV</sub></span> 화살표가 Discriminator로 이어져. 오른쪽 <b>Discriminator</b>가 "labeled?" / "unlabeled?"를 맞혀. 위쪽 <b>Budget → Oracle</b>이 고른 <span class="math">x<sub>U</sub></span>에 label <span class="math">(x<sub>U</sub>, y)</span>를 달아. 단계마다 빨간 상자가 그 단계의 부분이야.</p>
+      <!--slot:l11-in08-->
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li><b>① Learn a shared latent space</b> (p.17): "Encode both labeled and unlabeled data using a β-VAE." "Similar samples are mapped to nearby latent features." VAE loss는 <span class="math">𝓛<sub>VAE</sub> = λ<sub>1</sub>𝓛<sup>rec</sup><sub>VAE</sub> + λ<sub>2</sub>𝓛<sup>adv</sup><sub>VAE</sub></span>야.
+          <ul>
+            <li><span class="math">𝓛<sup>rec</sup><sub>VAE</sub> = 𝔼[log p<sub>θ</sub>(x<sup>l</sup>|z<sup>l</sup>)] − βKL(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>) ‖ p(z̃)) + 𝔼[log p<sub>θ</sub>(u|z<sup>u</sup>)] − βKL(q<sub>φ</sub>(z<sup>u</sup>|u) ‖ p(z̃))</span>: labeled x와 unlabeled u 둘 다 복원을 잘하고(log p<sub>θ</sub> 항), latent 분포는 prior <span class="math">p(z̃)</span> 쪽으로 정돈해(β·KL 항). <span class="math">q<sub>φ</sub></span> = encoder, <span class="math">p<sub>θ</sub></span> = decoder야. ← 이 줄은 키울 값(ELBO) 꼴로 적혀 있어서, 줄이는 loss로 읽을 땐 부호를 뒤집어 (해석). β가 1보다 크면 latent를 더 강하게 정돈하는 β-VAE야 (보충).</li>
+            <li><span class="math">𝓛<sup>adv</sup><sub>VAE</sub> = −𝔼[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − 𝔼[log D(q<sub>φ</sub>(z<sup>u</sup>|u))]</span>: labeled든 unlabeled든 D가 "labeled(1)"라고 믿게 만들어. 곧 VAE가 discriminator를 <b>속이려는</b> 항이야 (식 해석, <a href="#t-adversarial">adversarial</a>).</li>
+          </ul></li>
+        <li><b>② Train a discriminator</b> (p.18): "Input: latent feature z", "Predict whether the feature comes from labeled set / unlabeled pool". <span class="math">𝓛<sub>D</sub> = −𝔼[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − 𝔼[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span>. labeled의 z엔 D = 1, unlabeled의 z엔 D = 0을 내도록 하는 binary cross-entropy야.</li>
+        <li><b>③ Select informative samples</b> (p.19): "Samples classified as unlabeled are poorly represented." "Query these samples for annotation." (해석) <span class="math">𝓛<sub>D</sub></span> 기준으로 D 출력이 0에 가까운(= 확실히 unlabeled 같은) sample부터 고른다고 보면 돼.</li>
+        <li><b>④ Update the labeled set</b> (p.20): "Add newly labeled samples." "Retrain the task learner."</li>
+      </ol>
+      <!--slot:l11-in08b-->
+      <p><span class="k">왜 돼?</span>(해석) VAE와 D는 GAN처럼 겨뤄. VAE가 잘 학습되면 labeled와 비슷하게 생긴 unlabeled sample은 latent에서 labeled 근처에 놓여서 D가 구분을 못 해. labeled set에 비슷한 게 없는 sample은 VAE가 아무리 섞으려 해도 따로 떨어져 있어서, D가 "unlabeled"라고 맞혀. 그 sample이 "least represented"야. 점수가 task learner와 무관해서, task learner가 아직 엉성해도 고를 수 있어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. labeled set에 고양이 · 개 사진만 있고 unlabeled pool엔 배 사진도 섞여 있다고 해 보자. unlabeled 고양이 사진은 latent에서 labeled 고양이 옆에 놓여 D = 0.8 ("labeled 같아")쯤이 나와. 배 사진은 근처에 labeled가 없어서 D = 0.05가 나와. VAAL은 배 사진부터 label을 달아. 모델이 배를 얼마나 헷갈리는지는 묻지 않아.</p></div>
+      <p><span class="k">차이</span>GAN의 generator ↔ discriminator 구도를 빌렸지만, 여기서 VAE는 그림을 만드는 게 아니라 labeled · unlabeled를 섞으려고 해 (해석). task learner는 labeled set으로 따로 학습되고, 점수 계산엔 안 들어가 (p.17 그림, 해석). MAL(11-4)은 같은 D 아이디어를 task model과 공유하는 feature 위에 올려.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Describe the four steps of VAAL and what the VAE and the discriminator each try to do.</span></summary>
+        <p class="en"><b>Summary.</b> VAAL first encodes both labeled and unlabeled data with a β-VAE, so similar samples are mapped to nearby latent features. A discriminator takes the latent feature z and predicts whether it comes from the labeled set or the unlabeled pool, while the VAE's adversarial loss tries to make both look labeled. The samples still classified as unlabeled are poorly represented, so they are queried for annotation, added to the labeled set, and the task learner is retrained.</p>
+        <p class="en"><b>Definition.</b> "Samples classified as unlabeled are poorly represented. Query these samples for annotation." (p.19) <b>↔ Trap.</b> "VAAL queries the samples that the discriminator classifies as labeled, because they are the most typical." → <b>False.</b> Corrected: "VAAL queries the samples that the discriminator classifies as <i>unlabeled</i>, because they are poorly represented by the labeled set."</p>
+        <p class="en"><b>What is it for?</b> <i>𝓛<sup>adv</sup><sub>VAE</sub></i>: it pushes the VAE to map labeled and unlabeled data so that the discriminator cannot tell them apart; without it, nothing would make the two feature distributions overlap, and the discriminator's output would not measure how poorly a sample is represented. <i>𝓛<sub>D</sub></i>: it trains the discriminator to output 1 for labeled and 0 for unlabeled features.</p>
+        <ol class="en">
+          <li>Learn a shared latent space with a β-VAE.</li>
+          <li>Train a discriminator on the latent feature z.</li>
+          <li>Select the samples classified as unlabeled.</li>
+          <li>Update the labeled set and retrain the task learner.</li>
+        </ol>
+      </details>
+    </div></div>
+
+    <div class="m" id="l11-3-3"><div><span class="m-name">VAAL: observation and why</span><span class="m-src">Sinha 2019 · p.21–22</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>VAAL은 uncertainty 방법들보다 꾸준히 좋았고, 특히 label이 적은 초반에 강했어. 이유는 "불확실한 것"이 아니라 "덜 대표된 것"을 골라서야.</p>
+      <p><span class="k">문제</span>"분포를 덮는 것"이 정말 "불확실한 것"보다 나은지, 언제 나은지를 확인해야 해 (해석).</p>
+      <p><span class="k">핵심</span>Observation (p.21)이야.</p>
+      <ul>
+        <li>"VAAL <b>consistently outperforms uncertainty-based methods</b> (MC Dropout, DBAL)."</li>
+        <li>"<b>Particularly effective</b> when the labeling budget is <b>small</b>."</li>
+        <li>"Works consistently across CIFAR-10, CIFAR-100, Caltech-256, and ImageNet." 그래프는 x축 % of Labeled Data, y축 Mean Accuracy야.</li>
+      </ul>
+      <p>Why? (p.22)</p>
+      <ul>
+        <li>"Selects <b>underrepresented</b> samples rather than merely uncertain ones."</li>
+        <li>"Does <b>not rely on prediction confidence</b> or calibrated probabilities."</li>
+        <li>"Learns the overall data distribution in the latent space."</li>
+      </ul>
+      <p>Takeaway (p.22): "Distribution-aware acquisition <b>can be</b> more effective than uncertainty-based sampling, <b>especially in the early stages</b> of active learning." ← "can be", "especially"를 "always"로 바꾸면 틀려.</p>
+      <p><span class="k">어떻게</span>세 "Why"를 앞 카드 단계에 붙여 읽어 (정리).</p>
+      <ol>
+        <li>underrepresented → ③에서 D가 unlabeled로 보는 sample을 골라서.</li>
+        <li>not rely on confidence → 점수가 task learner 출력이 아니라 D에서 나와서.</li>
+        <li>overall data distribution → ①에서 labeled · unlabeled 전부로 β-VAE를 학습해서.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) budget이 작을 땐 task model이 덜 배워서 그 confidence로 고르면 엉뚱한 곳을 고를 수 있어. 그때는 "아직 아무것도 label 안 된 영역"을 고르게 덮는 게 확실한 이득이야. label이 쌓이면 분포는 이미 꽤 덮였고, 모델이 어디서 헷갈리는지가 더 중요해질 수 있어. 그래서 takeaway가 "early stages"라고 한정했어. (해석) 이 한계가 MAL(11-4)이 uncertainty를 다시 붙이는 동기로 읽혀 (p.23은 "Extend VAAL by combining representativeness and uncertainty"만 적었어).</p>
+      <p><span class="k">차이</span>MC Dropout · DBAL(L10)은 task model의 예측 갈림을 보고, VAAL은 labeled와의 분포 차이를 봐. 텍스트가 지목한 비교 대상이 "uncertainty-based methods (MC Dropout, DBAL)"이라는 것도 짝으로 외워 (그래프엔 Random · Core-set 등도 있어). Loss Prediction의 비교 대상(random · entropy · core-set, p.15)과 헷갈리지 마.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Why can VAAL outperform uncertainty-based methods, especially early in active learning?</span></summary>
+        <p class="en"><b>Summary.</b> VAAL consistently outperforms uncertainty-based methods such as MC Dropout and DBAL, and it is particularly effective when the labeling budget is small. It selects underrepresented samples rather than merely uncertain ones, does not rely on prediction confidence or calibrated probabilities, and learns the overall data distribution in the latent space. Therefore, distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning.</p>
+        <p class="en"><b>Definition.</b> "Distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning." (p.22) <b>↔ Trap.</b> "VAAL relies on well-calibrated prediction probabilities of the task model to select samples." → <b>False.</b> Corrected: "VAAL does <i>not</i> rely on prediction confidence or calibrated probabilities; it selects underrepresented samples using the discriminator."</p>
+        <p class="en"><b>What is it for?</b> <i>Distribution-aware acquisition</i>: it spreads the labels over regions that the labeled set does not yet cover; without it, early selection depends on the confidence of a poorly trained model.</p>
+      </details>
+    </div></div>
+  </div>
+
+  

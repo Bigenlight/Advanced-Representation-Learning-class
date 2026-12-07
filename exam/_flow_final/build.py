@@ -28,6 +28,7 @@ html,body{margin:0}
 img{max-width:100%;height:auto}
 [hidden]{display:none!important}
 .local-note{font-size:.9rem;color:var(--muted);margin:0 0 1.2rem}
+.src-q{font-size:.86rem;color:var(--muted)}
 /* slide figures */
 .fig{margin:1.1rem 0 1.3rem;display:grid;gap:.45rem;justify-items:center}
 .fig a.zoom{display:block;width:100%;max-width:32.5rem;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
@@ -249,6 +250,7 @@ def main():
     ap.add_argument('--chapter')
     ap.add_argument('--base', help='base.html 대신 쓸 파일 (미리보기용)')
     ap.add_argument('--out', help='전체 페이지를 exam/flow_final.html 대신 여기에 (이미지 경로는 절대경로)')
+    ap.add_argument('--name', help='exam/ 아래 다른 파일 이름으로 (상대 이미지 경로 유지, 예: flow_final_v2.html)')
     a = ap.parse_args()
     head, body = split_base(a.base)
     (FLOW / 'preview').mkdir(exist_ok=True)
@@ -276,7 +278,7 @@ def main():
             out.write_text(wrap(head, page, dark, preview=True), encoding='utf-8')
             print(out)
         return
-    out = pathlib.Path(a.out).resolve() if a.out else OUT
+    out = pathlib.Path(a.out).resolve() if a.out else (REPO / 'exam' / a.name if a.name else OUT)
     out.write_text(wrap(head, filled), encoding='utf-8')
     print(out, f'{out.stat().st_size/1024:.0f} KB')
 

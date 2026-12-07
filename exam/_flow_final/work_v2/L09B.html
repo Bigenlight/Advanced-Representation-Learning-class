@@ -1,0 +1,125 @@
+<h3 id="l09-p3">CAM 보강: not sharp · discriminative only (p.28–42)</h3>
+  <p>CAM의 두 문제에 처방(⇢)을 하나씩 붙여 가는 파트야. 처방 목록은 파트 끝 표에 있어.</p>
+  <div class="methods">
+    <div class="m" id="l09-3-1"><div><span class="m-name">Good, but not good enough</span><span class="m-src">p.28–29</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>CAM mask의 두 한계야 (p.28).</p>
+      <ol>
+        <li><b>not sharp</b>: mask 경계가 흐릿해.</li>
+        <li><b>discriminative area only</b>: 물체의 일부만 켜져.</li>
+      </ol>
+      <!--slot:l09-in10-->
+      <p><span class="k">왜 어려워?</span>not sharp는 해상도가 낮아서, discriminative only는 분류엔 그 부분이면 충분해서야(L08 <a href="#t-discriminative-part">discriminative part</a>).</p>
+      <p><span class="k">어떻게</span>1번의 첫 처방은 top layer 해상도 키우기야 (p.29). feature map이 14x14라 upsample해도 뭉개져.</p>
+    </div></div>
+
+    <div class="m" id="l09-3-2"><div><span class="m-name">SEC</span><span class="m-src">Kolesnikov &amp; Lampert 2016 · p.30–32</span><small class="m-full"><span class="ab"><b>S</b>eed, <b>E</b>xpand, <b>C</b>onstrain</span><span class="pt">Seed, Expand and Constrain: Three Principles for Weakly-Supervised Image Segmentation (ECCV 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>CAM 확신 영역을 seed로 잡고(Seed) 넓히고(Expand) 경계에 맞추는(Constrain) 세 loss로 segmentation network를 학습해.</p>
+      <p><span class="k">문제</span>CAM은 작고 거칠고, discriminative 영역만 켜고, 경계가 나빠 (p.31).</p>
+      <p><span class="k">핵심</span>문제마다 loss를 하나씩 둬 (three complementary losses).</p>
+      <ul>
+        <li><b>Seeding Loss</b>: CAM에서 확신 높은 곳을 foreground seed로 써. seed pixel에서만 cross-entropy를 걸어.</li>
+        <li><b>Expansion Loss</b>: seed 밖으로 넓히게 밀어. image label을 GWRP(Global Weighted Rank Pooling)로 써.</li>
+        <li><b>Constrain-to-boundary Loss</b>: <a href="#t-crf">CRF</a>로 다듬어 mask를 image 경계에 맞춰.</li>
+      </ul>
+      <!--slot:l09-in11-->
+      <p><span class="k">어떻게</span>GWRP는 pixel 점수를 큰 순서로 세워 순위가 낮을수록 작은 weight <span class="math">d<sup>j−1</sup></span>로 평균해(논문 보충). max(d = 0)와 average(d = 1)의 중간이라 넓게 켜져야 점수가 올라. max는 1등만 봐서 넓힐 이유가 없어.</p>
+      <p><span class="k">왜 돼?</span>seed는 좁지만 거의 맞아서 세게 학습해도 돼. 넓히다 경계를 넘는 건 CRF가 막아.</p>
+<!--slot:l09-vz04-->
+      <p><span class="k">차이</span>헤더는 1번 처방(boundary-aware propagation, p.30)이지만 expansion은 2번도 겨냥해. CRF는 L08 p.25와 이름만 같아 (L08은 node = 사진, 여기는 node = pixel).</p>
+      <p class="src-q"><span class="k">원문</span>"Expand: Grow seeds to cover the entire object using image-level supervision." (p.31)</p>
+    </div></div>
+
+    <div class="m" id="l09-3-3"><div><span class="m-name">Saliency-guided (Oh)</span><span class="m-src">Oh 2017 · p.33–34</span><small class="m-full"><span class="pt">Exploiting Saliency for Object Segmentation from Image Level Labels (CVPR 2017)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>미리 학습한 saliency 모델에서 물체 범위를, CAM에서 class를 빌려 와 합친 <a href="#t-pseudo-mask">pseudo mask</a>로 학습해.</p>
+      <p><span class="k">문제</span>CAM은 discriminative part만 켜. image label엔 물체 범위 정보가 없어.</p>
+      <p><span class="k">핵심</span>두 단서의 장단점이 정반대야 (p.34).</p>
+      <ul>
+        <li><b>CAM</b>: <b>class-specific</b> 위치는 주지만 discriminative 영역만 덮어.</li>
+        <li><b>Saliency</b>: 물체 전체 범위(<b>complete object extent</b>)는 주지만 <b>class-agnostic</b>(class를 모름)이야.</li>
+      </ul>
+      <ol>
+        <li><b>Seeder</b>: CAM에서 class별 seed를 뽑아.</li>
+        <li><b>Saliency</b>: foreground 영역을 추정해.</li>
+        <li><b>Guide Labeller</b>: 두 단서를 합쳐 pseudo mask를 만들어.</li>
+        <li><b>Segmentation CNN</b>: 그걸로 pixel별 예측 학습.</li>
+      </ol>
+      <!--slot:l09-in12-->
+      <p><span class="k">차이</span>처방 이름은 transfer learning (p.33): 다른 data로 학습한 saliency 모델을 가져와. SEC는 seed를 <b>loss로</b> 넓히고, 이건 pseudo mask를 <b>학습 전에</b> 넓혀 둬.</p>
+      <p class="src-q"><span class="k">원문</span>"Combine CAM and saliency to generate class-specific pseudo masks" (p.34)</p>
+    </div></div>
+
+    <div class="m" id="l09-3-4"><div><span class="m-name">SEAM</span><span class="m-src">Wang 2020 · p.35–36</span><small class="m-full"><span class="ab"><b>S</b>elf-supervised <b>E</b>quivariant <b>A</b>ttention <b>M</b>echanism</span><span class="pt">Self-supervised Equivariant Attention Mechanism for Weakly Supervised Semantic Segmentation (CVPR 2020)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>원본 사진과 변환한 사진의 CAM이 변환만큼만 다르게 나오도록(equivariance) classifier를 학습해.</p>
+      <p><span class="k">문제</span>CAM은 자주 거칠고 일관성이 없어. 입력을 조금만 바꿔도(예: 크기) CAM 모양이 달라질 수 있어 (p.36).</p>
+      <p><span class="k">핵심</span><a href="#t-equivariance">equivariance</a>는 입력을 변환하면 출력도 똑같이 변환되는 성질이야: <span class="math">F(A(I)) = A(F(I))</span>. invariance는 <span class="math">F(A(I)) = F(I)</span>. 분류 답은 <b>invariant</b>, CAM과 mask는 <b>equivariant</b>해야 해.</p>
+      <ol>
+        <li>I와 affine 변환한 A(I)를 weight 공유 Siamese network에 넣어 CAM ŷ<sup>o</sup>, ŷ<sup>t</sup>를 만들어.</li>
+        <li>PCM(Pixel Correlation Module)이 CNN feature의 pixel 간 <a href="#t-affinity">affinity</a>로 CAM을 같은 물체 안 다른 pixel로 퍼뜨려 y<sup>o</sup>, y<sup>t</sup>를 내.</li>
+        <li>변환을 보정(compensating: 원본 쪽 map에 A를 걸어, 논문 보충)한 뒤 둘을 맞춰. loss는 Classification · ER(Equivariant Regularization) · ECR(두 view 정렬). ← slide의 ECR 풀네임은 약자와 안 맞아 (논문: Equivariant Cross Regularization).</li>
+      </ol>
+      <!--slot:l09-in13-->
+      <p><span class="k">왜 돼?</span>A는 우리가 직접 걸었으니 정답 관계를 label 없이 알아. 그래서 self-supervised야.</p>
+      <p><span class="k">차이</span>L08 p.29 Equivariance prior의 CAM판이야. SEC는 <b>segmentation network</b>, SEAM은 <b>CAM을 내는 classifier</b>의 loss를 바꿔.</p>
+      <p class="src-q"><span class="k">원문</span>"Activation maps should be equivariant to the input" (p.35)</p>
+    </div></div>
+
+    <div class="m" id="l09-3-5"><div><span class="m-name">Hide-and-Seek</span><span class="m-src">Singh &amp; Lee 2017 · p.37–38</span><small class="m-full"><span class="ab">HaS = <b>H</b>ide-<b>a</b>nd-<b>S</b>eek</span><span class="pt">Hide-and-Seek: Forcing a Network to be Meticulous for Weakly-supervised Object and Action Localization (ICCV 2017) ← slide엔 "Wang et al. CVPR 2020"</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>학습할 때 사진의 patch 몇 개를 <b>무작위로</b> 가려서, classifier가 가장 쉬운 부분 하나에만 기대지 못하게 해.</p>
+      <p><span class="k">문제</span>CAM이 가장 discriminative한 영역만 켜 (p.37). 개 얼굴만 봐도 dog를 맞히니까.</p>
+      <p><span class="k">핵심</span>peek-a-boo(까꿍) 놀이 (p.38).</p>
+      <ol>
+        <li>학습 사진을 격자 patch로 나누고, epoch마다 다른 patch를 무작위로 가려.</li>
+        <li>남은 부분으로 평범하게 분류를 학습해 → 더 완전한 localization map.</li>
+      </ol>
+      <!--slot:l09-in14-->
+      <p><span class="k">왜 돼?</span>얼굴이 가려진 epoch엔 다리·몸통으로 맞혀야 해. 그래서 CAM이 점점 더 넓게 덮어 (p.37).</p>
+      <!--slot:l09-in15-->
+      <p><span class="k">차이</span>바뀌는 건 <b>학습 data</b>뿐이고, 가릴 곳을 모델 보고 고르지 <b>않아</b>(random). 여기서 <a href="#l09-3-6">Adversarial Erasing</a>과 갈려.</p>
+      <p class="src-q"><span class="k">원문</span>"Random hiding encourages the network to discover complementary object parts instead of relying on a single discriminative region." (p.37)</p>
+    </div></div>
+
+    <div class="m" id="l09-3-6"><div><span class="m-name">Adversarial Erasing</span><span class="m-src">Wei 2017 · p.39–41</span><small class="m-full"><span class="pt">Object Region Mining with Adversarial Erasing: A Simple Classification to Semantic Segmentation Approach (CVPR 2017) ← slide엔 학회 없이 "Wei et al. 2017"</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>Adversarial Erasing(AE)은 CAM이 제일 센 곳을 지우고 재학습하길 반복해, 지운 영역들을 모아 물체 전체를 찾아.</p>
+      <p><span class="k">문제</span>Hide-and-Seek와 같아 (discriminative part만 켜짐).</p>
+      <p><span class="k">핵심</span><b>random 대신 adversarial</b> erasure야 (p.39). 지금 classifier가 제일 믿는 곳을 골라 <a href="#t-erasing">지워(erasing)</a>.</p>
+      <ol>
+        <li>I<sub>t</sub>로 classifier를 image label로 학습해.</li>
+        <li>CAM heatmap H<sub>t</sub>를 threshold로 잘라 제일 센 영역 F<sub>t</sub>를 얻어.</li>
+        <li>그 영역을 지워 <span class="math">I<sub>t+1</sub> = I<sub>t</sub> ⊖ F<sub>t</sub></span>를 만들고 1번부터 반복해 (Recurrent).</li>
+        <li>지운 영역 F<sub>1</sub>–F<sub>3</sub>를 합쳐(mined object region) segmentation의 foreground pseudo label로 써.</li>
+      </ol>
+      <!--slot:l09-in16-->
+      <!--slot:l09-in17-->
+      <p><span class="k">왜 돼?</span>제일 믿는 단서를 빼앗는 방해꾼(adversary)이라 다음 discriminative 부분을 찾게 돼. 다 모아도 물체 <b>전부는 아니야</b> (p.40).</p>
+      <p><span class="k">결과</span>p.41(<a href="#t-miou">mIoU</a>): image label만 쓴 방법 중 AE-PSL 55.7이 최고. box supervision(62.2, 64.2)보단 낮아.</p>
+      <p><span class="k">차이</span>HaS는 <b>random</b> 가리기를 한 번의 학습에, AE는 <b>CAM 최고 영역</b> 지우기 + 재학습을 여러 step. L08 <a href="#l08-6-4">Ren</a>은 지울 곳을 min-max로 학습했어.</p>
+<!--slot:l09-vz05-->
+    </div></div>
+  </div>
+
+  <p>p.42 Takeaways는 표시(✗ ~ ✔)까지 외워. 표시를 바꾼 T/F가 나오기 좋아.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Takeaway (p.42) 요지</th><th>표시</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>classifier만 학습 → segmentation 기대</td><td>✗</td><td>저절로 안 나와</td></tr>
+      <tr><td>spatial continuity priors</td><td>~</td><td>CRF 같은 이웃 pixel 가정. 돕지만 한계</td></tr>
+      <tr><td>training 수정 → object extent 덮기</td><td>✔</td><td><b>학습 방식을 바꿔</b> 물체 전체를 덮게 하면 효과 (HaS, AE, SEC)</td></tr>
+      <tr><td>careful changes → significant improvements</td><td>~</td><td>신중히 바꾸면 크게 좋아질 수 있어</td></tr>
+      <tr><td>⇒ image-level → pixel-level 어디까지?</td><td></td><td>다음 파트 질문 (web, box 등 추가 정보)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>한 표로 모으면 이래. 헤더 열 = 처방이 붙은 문제 번호 (1 = not sharp, 2 = discriminative only).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>방법</th><th>슬라이드 헤더</th><th>처방 (슬라이드 표현)</th><th>더 쓰는 것</th><th>어디를 바꾸나</th></tr></thead>
+    <tbody>
+      <tr><td>Resolution (p.29)</td><td>1</td><td>top layers resolution</td><td>없음</td><td>network 구조</td></tr>
+      <tr><td>SEC (p.30–32)</td><td>1 (실제론 2도)</td><td>boundary-aware propagation</td><td>CAM seed, GWRP, CRF</td><td>segmentation loss</td></tr>
+      <tr><td>Saliency (p.33–34)</td><td>1 (실제론 2도)</td><td>transfer learning</td><td>saliency 모델 (class-agnostic)</td><td>pseudo mask 단계</td></tr>
+      <tr><td>SEAM (p.35–36)</td><td>1</td><td>Enforce equivariance</td><td>변환한 view, PCM</td><td>classifier loss</td></tr>
+      <tr><td>Hide-and-Seek (p.37–38)</td><td>2</td><td>peek-a-boo</td><td>random patch hiding</td><td>학습 data</td></tr>
+      <tr><td>Adversarial Erasing (p.39–41)</td><td>2</td><td>adversarial peek-a-boo</td><td>CAM 최고 영역 erasing</td><td>학습 data (반복)</td></tr>
+    </tbody>
+  </table></div>
+
+

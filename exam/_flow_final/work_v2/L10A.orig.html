@@ -1,0 +1,61 @@
+<h2>Active Learning I</h2><p class="ch-meta">36p · W12 · Active learning</p><a class="to-sum" href="#sum-l10">↑ 요약</a></div>
+  <p class="ch-q"><span class="k">질문</span>label budget이 한정돼 있을 때, 어느 unlabeled sample에 label을 달아야 하나?</p>
+  <p>L08–L09는 label을 <b>약하게</b> 줘서 비용을 아꼈어. image label만 주고 box나 pixel은 모델이 찾게 했지. L10은 다른 길로 가. label은 사람이 단 정답 그대로 주되, <b>몇 개에만</b> 줘. unlabeled data는 넘치고 labeling budget은 적으니까, "어느 sample에 label을 달면 모델이 제일 많이 좋아지나?"를 모델이 직접 골라. 이게 <a href="#t-active-learning">active learning</a>이야.</p>
+  <p>흐름은 이래. 고르는 기준은 sample마다 점수를 매기는 <a href="#t-acquisition-function">acquisition function</a> <span class="math">U(x)</span>야. 앞 절반(p.8–23)은 고전 전략이야: 모델 하나가 얼마나 헷갈리나(LC · Margin · Entropy) → 모델 여러 개가 얼마나 갈리나(QBC) → uncertainty 말고 다른 기준(diversity · expected model change · hybrid) → 한계. 뒤 절반(p.24–35)은 deep network로 가. uncertainty를 <a href="#t-aleatoric">aleatoric</a>과 <a href="#t-epistemic">epistemic</a>으로 나누고, active learning이 노리는 epistemic을 <a href="#t-ensemble">ensemble</a>로 재. 비싼 ensemble 대신 <a href="#t-mc-dropout">MC Dropout</a>을 쓰고, 그걸로 <a href="#t-bald">BALD</a>를 계산하는 게 DBAL이야. 끝은 ensemble 근사들의 정확도 · 비용 trade-off야.</p>
+
+  <h3 id="l10-p1">Introduction to Active Learning Framework (p.3–7)</h3>
+  <div class="methods">
+    <div class="m" id="l10-1-1"><div><span class="m-name">Active Learning</span><span class="m-src">p.4–5</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>label을 달 sample을 모델이 골라서, 적은 label로 최대한 좋은 모델을 만드는 학습 방식이야.</p>
+      <p><span class="k">문제</span>Motivation (p.4)은 세 줄이야. "Huge amounts of <b>unlabeled data</b>", "Only a <b>limited labeling budget</b>", "Human annotation is <b>expensive and time-consuming</b>".</p>
+      <ul>
+        <li>unlabeled data는 정답(label)이 안 달린 data야. 사진은 긁어 오면 끝이라 넘쳐.</li>
+        <li>annotation은 사람이 data에 정답을 다는 일이야. 사람 손이 들어가서 비싸고 느려.</li>
+        <li><a href="#t-labeling-budget">labeling budget</a>은 label을 달 수 있는 최대 개수야 (p.6의 <span class="math">B</span>).</li>
+      </ul>
+      <p>그래서 Key question (p.4)이 하나로 모여: "If we can label only a small subset, which samples should we choose?"</p>
+      <p><span class="k">핵심</span>Goal (p.4): "Select the <b>most informative</b> unlabeled samples", "Maximize model improvement with <b>minimum annotation cost</b>". Objective (p.5): "Achieve the highest accuracy", "With the fewest labeled examples".</p>
+      <p>informative는 "그 sample의 label을 알게 되면 모델이 많이 나아진다"는 뜻이야. 같은 label 수면 정확도가 높을수록, 같은 정확도면 label이 적을수록 좋은 전략이야.</p>
+      <p><span class="k">어떻게</span>Workflow (p.5)를 budget이 바닥날 때까지 반복해. 한 바퀴를 round라고 부르자 (노트 용어, 슬라이드엔 없음).</p>
+      <ol>
+        <li><b>Select informative samples</b>: 지금 모델로 unlabeled sample마다 점수를 매기고, 가장 informative한 몇 개를 골라.</li>
+        <li><b>Human annotation</b>: 고른 sample만 사람에게 보내 정답을 받아.</li>
+        <li><b>Retrain the model</b>: 늘어난 labeled set으로 모델을 다시 학습해.</li>
+        <li><b>Repeat</b>: 모은 label 수가 budget에 닿을 때까지 1–3을 반복해.</li>
+      </ol>
+      <!--slot:l10-in01-->
+      <p><span class="k">왜 돼?</span>전제는 "<b>Not all</b> unlabeled samples are <b>equally informative</b>." (p.9)야. 모델이 이미 확실히 맞히는 sample에 label을 달면 budget만 쓰고 모델은 거의 안 변해. 그래서 p.5는 이 질문으로 끝나: "How do we measure which samples are the most informative?" 이 강의 나머지가 전부 이 질문의 답이야.</p>
+      <p>왜 한 번에 다 고르지 않고 round를 도는지도 봐 둬 (해석). 고르는 점수가 <b>지금 모델</b>에서 나와. 새 label로 모델이 바뀌면 "어디가 애매한가"도 바뀌어. 그래서 조금씩 고르고 → 학습하고 → 다시 골라. p.32 그래프가 이 objective를 그대로 그려: x축 = label 받은 이미지 수, y축 = test accuracy야. "More informative samples → Higher accuracy with the same labeling budget" (p.32).</p>
+      <p>(보충, 시험 범위 아님) 첫 모델을 학습하려면 처음에 작은 labeled set이 있어야 해. 슬라이드엔 이 얘기가 없어.</p>
+      <p><span class="k">차이</span>weakly-supervised(L08–L09)는 label의 <b>종류</b>를 싸게 바꿔(box 대신 image label). active learning은 label의 <b>개수</b>를 줄여. label 자체는 사람이 단 정답 그대로야. semi-supervised(L06–L07)는 label 달린 set이 이미 정해져 있고, 나머지 unlabeled data에 <b>모델이</b> pseudo label을 붙여 끌어 써. active learning은 <b>사람이</b> 정답을 달고, 핵심은 <b>어느 sample에 label을 달지 고르는 것</b>이야.</p>
+      <!--keep:L10A-1-->
+    </div></div>
+
+    <div class="m" id="l10-1-2"><div><span class="m-name">Acquisition Function</span><span class="m-src">p.6–7</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>unlabeled sample마다 "label을 달 가치" 점수를 매기는 함수 <span class="math">U(x)</span>야.</p>
+      <p><span class="k">문제</span>Core Question (p.7): "Which unlabeled sample should we label next?" 후보가 수만 개면 sample끼리 비교할 수 있는 <b>숫자 하나</b>가 있어야 줄을 세워 고를 수 있어 (해석).</p>
+      <p><span class="k">핵심</span>"Assigns an <b>informativeness score</b> to each unlabeled sample." (p.7) 점수를 매기는 대상은 <b>unlabeled</b> sample이야. 이미 label이 있는 sample엔 다시 label을 달 필요가 없으니까.</p>
+      <p>"The process of identifying the most valuable examples to label next is referred to as "<b>sampling strategy</b>" or "<b>query strategy</b>"." (p.7) 두 이름은 같은 뜻이야. acquisition function은 <b>점수를 매기는 함수</b>고, sampling(query) strategy는 그 점수로 <b>다음 sample을 찾는 과정</b>이야 (후반 "그 점수로"는 해석). query는 "사람에게 label을 물어본다"는 뜻이야.</p>
+      <p>p.6 Notations에서 꼭 알아 둘 기호야.</p>
+      <ul>
+        <li><span class="math">U(x)</span>: "Scoring function for active learning selection". 곧 <a href="#t-acquisition-function">acquisition function</a>이야.</li>
+        <li><span class="math">P<sub>θ</sub>(y|x)</span>: "A softmax classifier parameterized by θ". softmax는 class별 점수를 0–1 사이, 합이 1인 확률로 바꾸는 함수야. 그래서 이건 입력 x에 대한 길이 K짜리 확률 벡터고, θ는 모델의 weight야.</li>
+        <li><span class="math">ŷ = argmax<sub>y</sub> P<sub>θ</sub>(y|x)</span>: "The most confident prediction by the classifier". argmax는 값이 가장 큰 칸의 <b>위치</b>(class)를 돌려줘. 곧 모델의 예측 class야.</li>
+        <li><span class="math">(x<sup>l</sup>, y) ~ 𝒳</span>: labeled dataset이야. y는 one-hot(정답 칸만 1, 나머지 0인 벡터)이고 l은 labeled 표시야. <span class="math">u ~ 𝒰</span>: unlabeled dataset, <span class="math">𝒟 = 𝒳 ∪ 𝒰</span>: 전체, K: class 수야.</li>
+        <li>B: "Labeling budget (the maximum number of samples to label)", b: "Batch size"</li>
+      </ul>
+      <p>헷갈리는 표기 셋이야. ① 필기체 <span class="math">𝒰</span> = unlabeled <b>dataset</b>, 이탤릭 <span class="math">U(x)</span> = <b>scoring function</b>. ② 여기서 <span class="math">𝒳</span>는 입력 공간이 아니라 <b>labeled dataset</b>이야. ③ B(전체 상한) ↔ b(한 번에 고르는 개수).</p>
+      <!--slot:l10-in02-->
+      <p><span class="k">어떻게</span>한 round는 이렇게 돌아 (노트 보충, 슬라이드엔 기호와 workflow만 있어).</p>
+      <ol>
+        <li>지금 모델로 𝒰의 모든 x에 <span class="math">U(x)</span>를 계산해.</li>
+        <li>점수가 가장 "informative"한 쪽부터 b개 골라 사람에게 label을 받아. b는 슬라이드에 "Batch size"로만 적혀 있어. 한 round에 고르는 개수로 읽는 게 자연스러워 (해석).</li>
+        <li>고른 sample을 𝒰에서 𝒳로 옮기고 다시 학습해.</li>
+        <li>쓴 label 수가 B에 닿을 때까지 반복해. 대략 B / b round야.</li>
+      </ol>
+      <p><span class="k">차이</span>뒤에 나오는 LC · Margin · Entropy · Voter · Consensus · KL · BALD는 전부 <span class="math">U(x)</span>를 정의하는 방법이야. 틀(점수 계산 → 고르기 → label → 재학습)은 같고 점수만 바꿔 끼워. 고르는 <b>방향</b>은 조심해: 대부분 U가 <b>클수록</b> 먼저 고르는데, Margin(p.12)만 U가 <b>작을수록</b> 먼저야. U가 없으면 남는 건 random sampling이고, p.32 그래프의 Random 곡선이 그 비교 기준이야.</p>
+      <!--keep:L10A-2-->
+    </div></div>
+  </div>
+
+  

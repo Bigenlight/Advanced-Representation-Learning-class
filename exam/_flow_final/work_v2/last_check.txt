@@ -1,0 +1,87 @@
+마지막 체크: 이 68줄은 영어로 바로 나와야 해
+ 시험 전날 이것만 다시 봐. L08–L12 기말 범위 전부야. 읽는 법은 이래.
+ 영어 문장을 소리 내서 말해 보고, 막히면 밑의 한국어 풀이를 봐.
+ 굵은 단어는 T/F 함정이나 빈칸으로 나오기 좋은 자리야. 그 단어가 짝꿍 단어로 바뀐 문장(train ↔ test, bags ↔ instances, most ↔ least, high ↔ low, random ↔ most discriminative, equivariant ↔ invariant, aleatoric ↔ epistemic, small ↔ large margin, dropout masks ↔ network weights, prior ↔ posterior, MSE ↔ ranking, labeled ↔ unlabeled, minimize ↔ maximize, 15% ↔ 75%, visible ↔ all tokens, large ↔ small, encoder ↔ decoder, frozen ↔ end-to-end, minimal ↔ no augmentation, per-patch ↔ per-image 등)이 나오면 False일 가능성이 커.
+ L08 Weakly-Supervised Learning I
+ Weak supervision: lower degree (or cheaper) annotation at train time than the required output at test time.WSOD가 대표 예야: test 때 box를 내야 하는데 train엔 class 이름만 줘. p.4
+ MIL: each image is a bag of candidate windows, and only the bag label is known.bags = images, instances = windows야. 어느 window가 물체인지는 안 알려 줘. p.15
+ Standard MIL alternates re-train and re-localize; it is sensitive to initialization and prone to locking.box로 detector를 학습하고 detector로 box를 다시 골라. locking = 틀린 box가 계속 뽑히는 악순환이야. p.16, p.23
+ Re-localize picks the highest scoring window, so there is only one positive instance per image.arg maxb A(xb). supervised detection과 달리 positive 사진의 negative도 안 써. p.20–21
+ Relaxing max: replace the hard max with log-sum-exp to learn from multiple high-scoring proposals."Hedge your bets". initialization에 덜 민감해져. p.22
+ Multifold MIL: train on positives in all folds but k and all negatives, so the detector localizes images it has never seen.cross-validation처럼 해서 자기가 학습한 box를 또 고르는 걸 막아. p.24
+ Objectness is a class-independent prior that guides WSOD toward complete objects.arg maxb λA(xb) + (1−λ)Obj(b). 배경과 부품 대신 물체 전체 쪽으로 밀어. p.28
+ WSDDN: the first end-to-end WSOD method; the classification stream scores classes per region, and the localization stream compares regions per class.두 stream을 곱하고 proposal을 합쳐서 image label로 학습해. p.34
+ WSDDN detects discriminative parts and does not learn bounding box regression.multiple positive instances와 positive 사진의 negative instances도 못 써. p.35
+ OICR: WSDDN sets the initial instance labels, and an instance classifier iteratively refines them.WSDDN → Pseudo labels → Instance classifier → Better pseudo labels. 사진이 아니라 instance를 직접 분류해. p.36
+ PCL: OICR uses a single pseudo object per image, but PCL uses clusters as independent pseudo objects.top-ranking proposals로 undirected graph를 만들고 연결이 많은 vertex를 cluster centre로 뽑아. p.37
+ Concrete DropBlock drops the most relevant regions, so the detector must attend to the entire object.detector(w)는 loss를 줄이고 DropBlock(θ)은 loss를 키워: arg minw maxθ. p.38
+ L09 Weakly-Supervised Learning II
+ Weakly supervised segmentation uses image-level labels at training time to produce pixel-level labels at test time.정답 mask를 직접 안 주니까 indirectly supervised야. p.4, p.19
+ Priors are what we believe independent of any particular image; hints are indirect supervision received for each image.prior = size · shape · boundaries · saliency 같은 믿음, hint = image label · click · box · scribble 같은 사진별 label이야. p.5
+ Gradient saliency is extremely noisy (salt-and-pepper); SmoothGrad adds noise, computes a gradient for each copy, and averages the gradients.pixel 단위 민감도라서 점이 흩어져. 평균 내는 건 사진이 아니라 gradient야. p.21–22
+ CAM removes the FC layer, adds GAP, and sums the last feature maps with the class weights, so no separate gradient calculation is needed.Mc = Σk wkc fk. class마다 지도가 하나씩 나와 (per-class maps). p.24–26
+ Thresholded CAMs give seeds: high scores become foreground, and low scores become background.확실한 영역만 seed로 써서 첫 학습 data를 만들어. p.27
+ CAM masks are not sharp and focus on the discriminative area only.경계 문제(1번)와 범위 문제(2번). 뒤의 방법들이 이 둘 중 어느 쪽을 고치나로 나뉘어. p.28
+ SEC: Seed keeps CAM seeds, Expand uses image-level labels via GWRP, and Constrain aligns masks to boundaries with a CRF.loss 세 개를 같이 걸어. GWRP와 CRF의 자리를 바꾼 지문이 함정이야. p.31
+ CAM gives class-specific but partial localization; saliency gives the complete object extent but is class-agnostic.Oh는 둘을 Guide Labeller로 합쳐 class-specific pseudo mask를 만들어. p.34
+ SEAM enforces that activation maps are equivariant (not invariant) to input transformations.원본과 affine 변환한 사진의 CAM을 변환을 보정해서 맞춰 (ER · ECR loss). p.35–36
+ Hide-and-Seek hides random patches; adversarial erasing erases the most discriminative region the classifier currently uses.둘 다 다른 부위를 보게 만들지만, 가리는 곳을 고르는 방법이 달라. p.37, p.39
+ Webly supervision trades annotation cost for label noise; Web-SEC learns a pixel classifier from clean, single-object web images.Model-T가 web 사진을 filter하고 target 사진의 CAM을 만들어. 두 label을 fuse해서 최종 model을 학습해. p.44–47
+ Boxly: "Convnets are robust to noise" — train on rough box masks, then use the predictions as pseudo-labels for the next round.round를 거듭할수록 mask가 좋아지고, 좋은 초기 mask면 full supervision의 ~95%까지 가 (slide title: "GrabCut++", 그래프 범례는 Grabcut+). p.56–60
+ CD-CLIP compares patches by their class distributions using JS divergence: CDA completes the CAM, and SBE fixes the boundaries.JS가 작을수록 같은 영역이야. boundary loss는 super-class가 2개 이상일 때만 걸어. p.65–74
+ Liu et al. store captions, not images, and use the web as external memory; WISH maps tags, points, and boxes into SAM's prompt space.Liu: class name이 사진을 찾고 caption이 label을 정해. WISH: 섞인(heterogeneous) weak label을 한 모델이 배워. p.81–82, p.88
+ L10 Active Learning I
+ Active learning selects the most informative unlabeled samples to maximize model improvement with minimum annotation cost.Workflow: Select informative samples → Human annotation → Retrain the model → Repeat. p.4–5
+ An acquisition function assigns an informativeness score to each unlabeled sample; the selection process is called a sampling (query) strategy.기호로 U(x). B = labeling budget, b = batch size. p.6–7
+ Uncertainty sampling labels the samples the current model is least confident about; samples near the decision boundary often provide the greatest learning benefit."Not all unlabeled samples are equally informative". p.9
+ Least confidence uses only the highest predicted probability: U(x) = 1 − P(ŷ|x); lower confidence means higher priority.top-1 하나만 봐서 나머지 class가 어떻게 퍼졌는지는 무시해. p.11
+ Margin sampling uses the top two probabilities; a small margin means high uncertainty.U(x) = P(ŷ1|x) − P(ŷ2|x). 다른 점수와 달리 U가 작은 sample을 골라. p.12
+ Entropy sampling uses the entire probability distribution; higher entropy means higher uncertainty.U(x) = −Σy P(y|x) log P(y|x). p.13
+ QBC measures uncertainty by disagreement among multiple models (a committee) instead of relying on a single model.모델마다 따로 예측하고, disagreement가 제일 큰 sample을 골라. p.14
+ Voter entropy uses final class labels only; consensus entropy uses the averaged full probability distributions; KL divergence measures how far each model is from the committee average.H(V(y) / C) · H(PC) · (1/C) Σc DKL(Pθc ‖ PC). p.16–19
+ Diversity sampling selects representative samples that cover the data distribution and avoids redundant ones; hybrid strategies combine uncertainty with representativeness.Expected model change는 label을 달면 모델이 제일 많이 바뀔 sample을 골라 (large parameter update · large loss reduction). p.20–22
+ Aleatoric uncertainty comes from data noise and cannot be reduced with more data; epistemic uncertainty comes from limited model knowledge and can be reduced with more labeled data."Active Learning mainly targets Epistemic Uncertainty". p.25
+ MC Dropout keeps dropout on at inference and runs multiple stochastic forward passes; different dropout masks act like different models.single network · low memory · Bayesian inference 근사. 진짜 ensemble의 학습 · 추론 비용을 피해. p.26–27
+ BALD = entropy of the mean prediction − mean entropy of the predictions; it is near zero for aleatoric samples and large for epistemic samples.label y와 parameter θ의 mutual information이야. DBAL은 MC Dropout으로 BALD를 계산하고, random sampling보다 일관되게 좋아. p.28–32
+ Naïve ensembles give the most reliable uncertainty but are expensive; MC Dropout is one of the best trade-offs between uncertainty quality and computational cost.효율 근사: Snapshot(cyclic LR checkpoints) · DEE(shared backbone + dropout) · Multi-head(shared feature extractor). p.33–35
+ L11 Active Learning II
+ Bayes by Backprop learns a distribution over network weights, w ~ q(w|θ), instead of a single deterministic weight; BNNs can be viewed as learning the mean and variance of the weights."Measures weight uncertainty in neural networks directly". posterior는 variational inference로 근사해. p.4–5
+ Training minimizes KL[q(w|θ) ‖ p(w|D)] to the true posterior, which expands to KL[q(w|θ) ‖ p(w)] − Eq[log p(D|w)].p(w) = prior, p(D|w) = likelihood, p(w|D) = posterior, p(D) = evidence(normalization term). 전개 후엔 KL의 오른쪽이 prior야. p.6
+ Reparameterization: sample ε ~ N(0, I), then w = μ + log(1 + exp(ρ)) ∘ ε; the softplus ensures non-negativity, and θ = (μ, ρ) is updated by gradients w.r.t. μ and ρ.무작위성을 ε로 빼야 sampling을 지나 gradient가 흘러. p.7
+ At inference, BBB samples multiple weight sets, performs multiple stochastic forward passes, and measures epistemic uncertainty from prediction variability.MC Dropout과 같은 "여러 번 forward" 구조지만, 바뀌는 게 mask가 아니라 weight야. p.8
+ MC Dropout samples dropout masks (approximate, simple and efficient); BBB samples network weights (explicit BNN, more principled but computationally expensive)."Bayes by Backprop explicitly models uncertainty in network parameters, leading to more principled uncertainty estimation than MC Dropout". p.9
+ Loss prediction predicts the training loss of an unlabeled sample and queries the samples with the highest predicted loss (top-K).High predicted loss → likely difficult. Hard samples are expected to provide larger model improvements. p.10, p.14
+ The loss prediction module is lightweight; its input is intermediate features from the backbone, and its output is the predicted training loss.사진을 직접 받지 않고 target model의 중간 feature를 받아. p.11
+ Direct MSE regression of the loss is unstable because the absolute loss changes during optimization, so the module learns a pairwise ranking: predict which sample is harder, not the exact loss value.Lloss = max(0, −𝟙(li, lj) · (l̂i − l̂j) + ε), 𝟙 = +1 if li &gt; lj. p.12–13
+ Learning to predict loss consistently outperforms random sampling, beats entropy-based uncertainty sampling, and also surpasses core-set selection across multiple vision tasks."Learning to predict loss leads to better sample selection than hand-crafted acquisition functions". classification · detection · pose estimation에서. p.15
+ VAAL learns the data distribution instead of the task uncertainty, using a β-VAE latent space and a discriminator that separates labeled from unlabeled features."Which sample is least represented by the current labeled set?" p.16–18
+ VAAL queries the samples the discriminator classifies as unlabeled (poorly represented) and does not rely on prediction confidence or calibrated probabilities."Representative samples are selected by distribution coverage, not prediction uncertainty". ④ 새 label을 더하고 task learner를 다시 학습해. p.19–20, p.22
+ Distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning.VAAL은 MC Dropout · DBAL을 이기고, 특히 labeling budget이 small일 때 좋아. hedge("can be", "especially")를 지운 지문은 의심해. p.21–22
+ MAL extends VAAL by combining representativeness and uncertainty: query samples with high entropy from C and a D score closer to 0.Representative + Informative Samples. 효과는 low-label regime(5–10%)에서 가장 커. p.23, p.27, p.30–31
+ MAL minimax on unlabeled data: the feature encoder F minimizes entropy and the classifier C maximizes entropy (θF ← θF − α1∇LEnt, θC ← θC + α2∇LEnt).그 전에 Step 1에서 F와 C를 labeled sample의 cross entropy로 학습해. p.28–29
+ Design principles: Uncertainty (least confident), Representativeness (best cover the unlabeled distribution), Learning Impact (improve the model the most); modern active learning combines multiple acquisition criteria."rather than relying on a single heuristic". p.32
+ L12 Masked Autoencoders
+ MAE is a self-supervised reconstructive (auto-encoding) method: it masks random patches of the image and reconstructs the missing pixels."Very simple method, but highly effective". p.6 그림은 x̂(망가뜨린 입력) → 큰 encoder → 작은 decoder → x(원본)야. contrastive / Siamese는 두 view를 비교해. p.6–7, p.9–12
+ MAE is a BERT-like algorithm with crucial design changes for vision: a high mask ratio and an asymmetric encoder-decoder.Transformer(ViT)를 쓰는 건 BERT-like, mask ratio와 encoder-decoder는 BERT-unlike야. p.7, p.21–25
+ BERT masks 15% of the tokens; MAE uses a high mask ratio of 75% ("75% - 80% is about optima")."BERT: 15% is enough to create a challenging task", "MAE: a high ratio of 75% - 80% is about optima" (원문 'optima'). 최고점은 ft 60%(85.0) · lin 75%(73.5)로 달라서 "about"이야. 80%는 둘 다 75%보다 낮고, 90%에선 크게 떨어져 (ft 83.0, lin 66.1). p.23, p.30
+ The large encoder sees only the visible patches (no mask tokens); the small decoder sees all tokens (encoded visible tokens + mask tokens)."Large encoder on visible tokens", "Small decoder on all tokens", "Projection layer to connect the two". p.10–12, p.25
+ The asymmetric encoder-decoder is very efficient when coupled with a high mask ratio (75%): the encoder processes only about 25% of the tokens."Very efficient when coupled with high mask ratio (75%)". encoder에 [M]까지 넣으면 FLOPs가 3.3×야. p.25, p.31
+ Putting the mask token [M] in the encoder (BERT's default) creates a big domain gap for linear probing: "Pre-train sees 25% of the images only, while evaluation sees 100%."따옴표 안은 슬라이드 원문이야. (해석) gap의 핵심: w/ [M]이면 pre-train 땐 encoder 입력의 75%가 [M]인데, 평가 땐 [M]이 0%야. w/ [M] 84.2 / 59.6 · 3.3× vs w/o [M] 84.9 / 73.5 · 1× (ft / lin). lin이 특히 크게 떨어져. p.31
+ After pre-training, the decoder is thrown away, and the encoder is used with the full-sequence (unmasked) input for downstream tasks."just throw away the decoder", "Encoder is used for representations with full-sequence input". p.26
+ "ft" is end-to-end fine-tuning with MAE as an initialization; "lin" is linear probing, a single classifier on top of frozen encoder features.기본 설정: ImageNet-1K, ViT-Large encoder, 512-dim decoder. lin이 설계 차이에 더 민감해 (decoder depth 1 → 8: lin 65.5 → 73.5, ft 84.8 → 84.9). p.28–29
+ The best reconstruction target is pixels with per-patch normalization (minus mean, divide by std); PCA keeps only low-frequency components, and dVAE tokens are expensive to compute.w/ norm 85.4 / 73.9 · w/o norm 84.9 / 73.5 · PCA 84.6 / 72.3 · dVAE 85.3 / 71.6. p.32
+ MAE can work with minimal data augmentation (random-size crop); for Siamese learning, augmentation is crucial.none도 84.0 / 65.7이고, color jitter를 더하면 오히려 84.3 / 71.9로 떨어져. "minimal"을 "no augmentation"으로 바꾼 지문 조심. p.33–34
+ MAE scales: accuracy keeps improving with longer training and larger models (ViT-B → L → H); the slide reports a new SOTA on ImageNet-1K (no extra data): 87.8%.100 → 1600 epochs: ft 82.3 → 85.1, lin 57.3 → 75.1. 모델이 클수록 supervised IN1K와 차이가 벌어져 ("+4%"). "Wall-clock speed still efficient thanks to MAE design". 87.8%는 그래프의 ViT-H/14 점(≈86.9)보다 높고 설정은 슬라이드에 없으니, 숫자는 문구 그대로만 써. p.36–38
+ MAE transfers well (COCO detection +4.0%, ADE20K segmentation +3.7% over supervised IN1K pre-training), and a longer sequence length helps in pre-training while the downstream length stays fixed.5 classification datasets · 4 ImageNet robust evaluations에서도 new SOTA. +4.0% · +3.7%는 supervised IN1K 대비(ViT-L)야. COCO ViT-L은 BEiT와 53.3 동률이라 "beats every method"는 틀려. sequence length는 Hu et al., arXiv 2210.07224 (← slide엔 arXiv 2202.04639). ViT-L은 길수록 좋아지고 (COCO pre-training은 끝까지, ImageNet-1K pre-training은 L≈600부터 거의 평평), ViT-B는 L≈600–800에서 꺾여. p.39–41
+ In code, the reconstruction loss (MSE) is averaged over the masked patches only: loss = (loss * mask).sum() / mask.sum().논문 보충 (슬라이드엔 없음). mask = 1이 가린 patch야. BERT처럼 가린 patch에서만 loss를 계산해 (논문). 보이는 patch는 입력에 이미 있어서 맞힐 게 없다는 게 직관이야 (해석). 빈칸 후보: mask. 자세한 건 Pseudo code(PC)의 MAE 카드.
+ Take-away: self-supervised learning aims at scalable representation learning, and masked autoencoders can serve as scalable vision learners.논문 제목 "Masked Autoencoders Are Scalable Vision Learners"(CVPR 2022)와 같은 말이야. p.43 "Next Week"(masked video · audio)는 기말 뒤 내용이야. p.42–43
+ 다음 할 일
+ 이 페이지로 흐름을 잡았으면 repo에서 이 순서로 가면 돼.
+ exam/pseudocode_final.md의 "한눈에 보기" + L08 · L09 · L10 · L11 · L12 1순위 카드코드를 보고 빈칸을 채운 뒤, 과정 설명을 영어 2–3문장으로 직접 써 봐.
+ exam/_parts/08_Weakly_Supervised_Learning_I.md로 T/F 이유 쓰기 연습L08 문제 pool이야. 답을 고르는 데서 멈추지 말고 이유까지 영어로 써.
+ exam/_parts/09_Weakly_Supervised_Learning_II.md로 T/F 이유 쓰기 연습L09 문제 pool이야. CAM · seed · SEC · SEAM · 가리기와 지우기가 핵심이야.
+ exam/_parts/10_Active_Learning_I.md로 T/F 이유 쓰기 연습L10 문제 pool이야. LC · Margin · Entropy의 점수 방향, QBC의 세 측정, aleatoric vs epistemic, BALD가 핵심이야.
+ exam/_parts/11_Active_Learning_II.md로 T/F 이유 쓰기 연습L11 문제 pool이야. BBB(KL · reparameterization · softplus), MC Dropout vs BBB, ranking loss, VAAL의 discriminator, MAL의 F min / C max가 핵심이야.
+ exam/_parts/12_Masked_Autoencoders.md로 T/F 이유 쓰기 연습L12 문제 pool이야. mask ratio 15% vs 75%, encoder(visible) vs decoder(all), [M]을 encoder에서 뺀 이유, ft vs lin, normalized pixel target, minimal augmentation이 핵심이야.
+ exam/mock_quiz_final_L08.md · exam/mock_quiz_final_L09.md · exam/mock_quiz_final_L10.md · exam/mock_quiz_final_L11.md · exam/mock_quiz_final_L12.md 단원 미니 모의고사답을 영어로 직접 써서 채점해. 맞았어도 헷갈린 문제는 해당 카드로 돌아가.
+ 개념이 흔들리면 exam/core_ideas_final.md에서 그 방법만 다시 보기방법마다 Problem → Core idea → vs. previous 순서로 영어 정리가 돼 있어.

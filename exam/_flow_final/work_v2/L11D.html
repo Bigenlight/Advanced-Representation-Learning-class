@@ -1,0 +1,73 @@
+<h3 id="l11-p4">Minimax Active Learning, MAL (p.23–31)</h3>
+  <p>VAAL은 representativeness만 봤어. MAL은 uncertainty까지 <b>같이</b> 봐. L10 p.22 Hybrid Strategy(uncertain + representative)를 한 network로 구현한 셈이야 (연결).</p>
+  <div class="methods">
+    <div class="m" id="l11-4-1"><div><span class="m-name">Minimax Active Learning</span><span class="m-src">Ebrahimi 2021 · p.23, 27</span><small class="m-full"><span class="ab"><b>M</b>inimax <b>A</b>ctive <b>L</b>earning (MAL)</span><span class="pt">Minimax Active Learning (arXiv 2012.10467, 2020 · v2 2021) ← slide엔 "Ebrahimi et al., 2021"</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>모델이 헷갈리고(uncertain) labeled set이 덜 덮은(underrepresented) sample을 골라.</p>
+      <p><span class="k">문제</span>기준 하나만 쓰면 반쪽이야 (해석). uncertainty만 보면 이미 잘 덮인 곳의 애매한 sample이 뽑힐 수 있어. representativeness만 보면(VAAL) 낯설지만 모델이 이미 맞히는 sample에 label을 써.</p>
+      <p><span class="k">핵심</span>VAAL을 <b>확장</b>해서 두 조건을 <b>둘 다</b> 만족하는 sample만 골라 (p.23, 27).</p>
+      <ul>
+        <li>Classifier C 기준: <b>high entropy</b>(uncertain) → <b>informative</b> 쪽</li>
+        <li>Discriminator D 기준: <b>likely unlabeled</b>(labeled set이 덜 덮음 = underrepresented) → <b>representative</b> 쪽. 둘 다 = Representative + Informative sample (p.27).</li>
+      </ul>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용. A: labeled가 많은 곳의 애매한 사진 (헷갈림, 익숙함). B: 처음 보는 종류지만 모델이 확신 (안 헷갈림, 낯섦). C: 처음 보는 종류이고 모델도 헷갈림. uncertainty만 쓰면 A · C, VAAL은 B · C, MAL은 C를 노려.</p></div>
+      <p><span class="k">차이</span>VAAL: representativeness만, D가 β-VAE latent를 봐. MAL: 둘 다, C와 D가 같은 encoder F의 feature를 공유해. p.31 결론도 둘을 합친 게 <b>하나만</b> 쓰는 것보다 낫다는 거야.</p>
+      <p class="src-q"><span class="k">원문</span>"Select samples that are both underrepresented and highly uncertain." (p.23)</p>
+      <!--keep:L11D-1-->
+    </div></div>
+
+    <div class="m" id="l11-4-2"><div><span class="m-name">MAL components: F · C · D</span><span class="m-src">Ebrahimi 2021 · p.24–26</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>F가 feature를 뽑고, C는 그 feature로 class를, D는 labeled 출신인지를 맞혀. 셋이 같은 feature를 나눠 써.</p>
+      <p><span class="k">문제</span>두 점수를 같이 쓰려면 <b>같은 feature 공간</b>에서 나오는 게 자연스러워 (해석). VAAL은 β-VAE latent를 task model과 따로 만들었어.</p>
+      <p><span class="k">핵심</span>부품 셋의 역할 (p.24–26).</p>
+      <ul>
+        <li><b>Feature Encoder F</b>: labeled · unlabeled를 함께 담는 <b>shared latent space</b>를 배워. labeled · unlabeled 두 domain 사이의 distribution gap을 줄여.</li>
+        <li><b>Classifier C</b>: unlabeled에서 prediction entropy를 <b>maximize</b>해 uncertain sample을 드러내 → <b>uncertainty</b> 담당.</li>
+        <li><b>Discriminator D</b>: labeled feature와 unlabeled feature를 구분해 → <b>representativeness</b> 담당.</li>
+      </ul>
+      <p>그림 (p.24–26): Labeled · Unlabeled data → F → Normalized(길이 1로 맞춤) → 위로 C → softmax → p → <span class="math">L<sub>CE</sub></span>(labeled) · <span class="math">L<sub>Ent</sub></span>(unlabeled), 아래로 D → <span class="math">L<sub>BCE</sub></span>(labeled vs unlabeled). 두 갈래가 "High Entropy &amp; Unlabeled"로 모여 Oracle → Labeled data로 돌아가.</p>
+      <!--slot:l11-in09-->
+      <p><span class="k">차이</span>VAAL: β-VAE(encoder + decoder) + D, task learner는 따로. MAL: F + C + D, 그림에 decoder가 없어. ⚠️ C = uncertainty(entropy), D = representativeness. 둘을 바꾼 지문 조심.</p>
+      <p class="src-q"><span class="k">원문</span>"Discriminator D: Measure sample representativeness." (p.26)</p>
+      <!--keep:L11D-2-->
+    </div></div>
+
+    <div class="m" id="l11-4-3"><div><span class="m-name">MAL minimax optimization</span><span class="m-src">Ebrahimi 2021 · p.28–29</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>labeled로는 F · C를 보통 cross-entropy로 배우고, unlabeled에선 C는 entropy를 <b>키우고</b> F는 <b>줄이는</b> 줄다리기를 해.</p>
+      <p><span class="k">문제</span>unlabeled엔 label이 없어서 cross-entropy를 못 걸어. 그래도 unlabeled를 학습에 쓰고, C가 어디가 불확실한지 드러내게 해야 해 (해석).</p>
+      <p><span class="k">핵심</span>두 단계야 (p.28).</p>
+      <p><b>Step 1. Supervised Training</b>: labeled로 F와 C를 cross-entropy로 학습해.<br>
+      <span class="math">𝓛<sub>CE</sub> = −𝔼<sub>(x<sup>l</sup>, y)~𝒳</sub> Σ<sub>k=1</sub><sup>K</sup> 𝟙[k = y] log(σ((1/T) · W<sup>⊤</sup>F(x<sup>l</sup>) / ‖F(x<sup>l</sup>)‖))</span><br>
+      정규화한 feature에 W를 곱해 class 점수를 내. T는 temperature (L10 MC Dropout의 forward 횟수 T 아님), σ는 softmax.</p>
+      <!--slot:l11-in10-->
+      <p><b>Step 2. Minimax Training on Unlabeled Data</b>: unlabeled u의 <a href="#t-entropy">entropy</a>를 두고 F와 C가 겨뤄 (<a href="#t-minimax">minimax</a> game).<br>
+      <span class="math">𝓛<sub>Ent</sub> = −Σ<sub>k=1</sub><sup>K</sup> p(y = k|u) log p(y = k|u)</span><br>
+      <span class="math">θ<sub>F</sub><sup>*</sup>, θ<sub>C</sub><sup>*</sup> = min<sub>F</sub> max<sub>C</sub> 𝓛<sub>Ent</sub></span><br>
+      <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇𝓛<sub>Ent</sub></span>, <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇𝓛<sub>Ent</sub></span></p>
+      <!--slot:l11-in10b-->
+      <ul>
+        <li><b>F</b>: entropy <b>minimize</b> (부호 <b>−</b>, gradient descent). 비슷한 sample을 모아 compact · discriminative feature를 만들어 (p.29).</li>
+        <li><b>C</b>: entropy <b>maximize</b> (부호 <b>+</b>, gradient ascent). unlabeled에서 uncertain한 예측을 내서 informative 영역을 드러내 (p.29).</li>
+        <li>D는 이 식에 없어. 그림의 <span class="math">L<sub>BCE</sub></span>로 labeled vs unlabeled를 따로 배워 (그림 기준).</li>
+      </ul>
+      <p><span class="k">왜 돼?</span>(해석) 줄다리기 끝에 F의 feature는 비슷한 sample끼리 뭉쳐. 그래도 C가 entropy를 높게 만들 수 있는 sample이 진짜 불확실한 sample로 남아.</p>
+      <p><span class="k">차이</span>Entropy Sampling(L10 p.13)은 entropy를 <b>재기만</b> 해. MAL은 entropy를 <b>학습 목표</b>로 써. VAAL의 adversarial은 VAE ↔ D가 labeled/unlabeled를 두고, MAL의 minimax는 F ↔ C가 entropy를 두고 겨뤄 (정리). ⚠️ F = min, C = max. 바꾼 지문이 1순위 함정이야.</p>
+<!--slot:l11-vz02-->
+      <p class="src-q"><span class="k">원문</span>"Classifier C: Maximize prediction entropy on unlabeled samples." (p.25)</p>
+      <!--keep:L11D-3-->
+    </div></div>
+
+    <div class="m" id="l11-4-4"><div><span class="m-name">MAL sampling strategy and results</span><span class="m-src">Ebrahimi 2021 · p.30–31</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>D 점수가 <b>0에 가깝고</b>(낯설고) C의 entropy가 <b>높은</b>(헷갈리는) sample을 골라. 모든 budget에서 가장 좋았고, label이 <b>적을 때</b> 차이가 가장 컸어.</p>
+      <p><span class="k">문제</span>학습을 마친 F · C · D에서 sample마다 점수를 어떻게 꺼내 고르나 (해석).</p>
+      <p><span class="k">핵심</span>sampling이 diversity와 uncertainty를 둘 다 봐 (p.30).</p>
+      <ul>
+        <li><b>Diversity</b> (D 점수): 이미 본 sample과 얼마나 닮았나. <b>0에 가까울수록</b> 낯선 sample이라 고를 만해. 1 근처는 labeled와 닮았다는 뜻 (해석, 슬라이드엔 0 쪽만 있어).</li>
+        <li><b>Uncertainty</b> (C의 entropy): <b>높을수록</b> 모델이 아직 확신을 못 해.</li>
+      </ul>
+      <p>두 점수를 어떻게 합치는지는 슬라이드에 없어. ⚠️ 같은 D를 p.26은 <b>representativeness</b>, p.30은 <b>diversity</b>라고 불러.</p>
+      <p>결과 (p.31): 모든 labeling budget에서 accuracy 최고 (비교 대상 Random · Entropy · Coreset · BALD · VAAL). 개선 폭은 <b>low-label regime (5–10%)</b>에서 가장 커. ablation(표 B)에서도 Unc만 · Div만 쓴 것보다 둘 다 쓴 SSL-Div-Unc(= MAL)가 높아. SL/SSL은 unlabeled를 학습에 안 쓰나/쓰나로 읽혀 (해석). 숫자는 외우지 마.</p>
+      <p><span class="k">차이</span>VAAL: D가 unlabeled로 보는 것 하나만. L10 Entropy Sampling: entropy 높은 것 하나만. MAL: D 점수 0 근처 <b>그리고</b> entropy 높음. budget이 작을 때 강한 건 VAAL(p.21)과 같은 방향이야.</p>
+      <p class="src-q"><span class="k">원문</span>"A score closer to 0 is better to select unfamiliar data points." (p.30)</p>
+      <!--keep:L11D-4-->
+    </div></div>
+  </div>

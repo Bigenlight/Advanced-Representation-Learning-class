@@ -1,0 +1,96 @@
+<h3 id="l09-p4">Webly Supervised Learning (p.43–52)</h3>
+  <p>p.42의 질문 "How far can we go from image-level to pixel-level labels?"에 대한 답 하나가 <b>정보원을 늘리는 것</b>이야. 여기선 사람 annotation 대신 web 검색 사진을 끌어와.</p>
+  <div class="methods">
+    <div class="m" id="l09-4-1"><div><span class="m-name">Webly supervised learning</span><span class="m-src">Shen 18 · Jin 17 · Chen 15 · p.44</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>web 검색으로 모은 사진을 supervision으로 써. 검색어가 곧 label이야.</p>
+      <p>"A learning method that uses data collected from the web as supervision." (p.44) <a href="#t-webly">webly supervised</a> = web + weakly supervised야.</p>
+      <ul>
+        <li>"Collect training images directly from web search engines."</li>
+        <li>"Enables large-scale learning without manual annotation."</li>
+        <li>"Labels are noisy, ambiguous, and incomplete."</li>
+        <li>"Learning must be robust to noisy supervision."</li>
+      </ul>
+      <p><span class="k">문제</span>noisy = 검색어와 안 맞는 사진이 섞여. ambiguous = 한 단어가 여러 뜻이야(p.44 그림: "jasmine" 검색 결과에 공주 그림 · 분장한 사람과 jasmine 꽃이 같이 나와. 그림을 이렇게 읽은 건 해석이야). incomplete = 검색어 하나만 붙고, 같이 찍힌 다른 물체는 label에 없어.</p>
+      <p><span class="k">핵심</span>"Webly supervised learning leverages freely available web images as supervision, <b>trading annotation cost for label noise</b>." (p.44) 아끼는 건 annotation cost고, 받아들이는 건 label noise야.</p>
+      <p><span class="k">차이</span>사람 label 대신 공짜 data를 쓰고, 그 대가가 noise야. p.10 prior "Similarity with external images"의 external images를 web 검색으로 가져오는 방향으로 읽혀 (해석).</p>
+    </div></div>
+
+    <div class="m" id="l09-4-2"><div><span class="m-name">Model-T + Web-SEC (Shen)</span><span class="m-src">Shen 2018 · p.45–52</span><small class="m-full"><span class="pt">Bootstrapping the Performance of Webly Supervised Semantic Segmentation (CVPR 2018)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>target dataset의 clean image label로 학습한 classifier(Model-T)가 web 사진을 거르고, 거른 web 사진으로 pixel labeler(Web-SEC)를 학습해서, 두 쪽 mask를 합쳐 최종 model을 학습해.</p>
+      <p><span class="k">문제</span>image label만으로 만든 CAM mask는 거칠고 물체 일부만 잡아. 그런데 사람이 pixel label을 더 달긴 싫어.</p>
+      <p><span class="k">어떻게</span>Pipeline (p.45–50, 원문 순서):</p>
+      <ol>
+        <li>Train an image classifier (<b>Model-T</b>) on clean image-level labels.</li>
+        <li>Use Model-T to <b>filter</b> noisy web images.</li>
+        <li>Train <b>Web-SEC</b> (pixel labeler) using the filtered web images.</li>
+        <li>Apply Web-SEC to generate pixel labels for the <b>target</b> images.</li>
+        <li>Use Model-T to produce class activation maps (CAMs) on the target images.</li>
+        <li><b>Fuse</b> the two label sources and train the final segmentation model.</li>
+      </ol>
+      <!--slot:l09-in18-->
+      <p><span class="k">핵심</span>p.47 원문 세 줄이 core idea야. "Unlike CAM-based methods, Web-SEC actually learns a <b>pixel classifier</b>." "The key observation is that web images are much cleaner—typically containing <b>a single centered object</b>—so approximate segmentation masks can be generated automatically." "...which learns <b>generic object shapes</b> and can later be <b>transferred</b> to the target dataset."</p>
+      <!--slot:l09-in19-->
+      <p><span class="k">왜 돼?</span>web 사진은 물체 하나가 가운데 있어서 "어디가 물체인가"를 사람 없이도 대략 정할 수 있어. 쉬운 data에서 물체 모양 일반을 배우고, 어려운 target으로 옮겨.</p>
+      <ul>
+        <li><b>Model-T</b>: target의 clean image label로 학습해. web 사진을 <b>판정</b>(filter)하고 target 사진의 CAM을 만들어 (1 · 2 · 5단계). web 사진으로 학습하진 않아.</li>
+        <li><b>Web-SEC</b>: filter된 web 사진으로 학습하고 target 사진에 <b>적용</b>만 해 (3 · 4단계). 그림의 Model-W가 이 자리로 보여 ← 슬라이드는 둘을 직접 연결하지 않아 (추정).</li>
+        <li><b>Final model</b>: 두 label을 합친 enhanced mask로 학습해 (6단계).</li>
+      </ul>
+      <p><span class="k">결과</span>p.51–52 표(비중 낮음): Ours-Res50이 63.0(val)으로 fully supervised 줄 63.7에 가깝고, image label만 쓴 SEC 50.7보다 훨씬 높아. 추가 annotation 없이 Web만 더했어.</p>
+      <p><span class="k">차이</span>CAM 계열은 분류용 classifier에서 위치를 <b>빌려 오고</b>, Web-SEC는 처음부터 pixel을 <b>분류하도록</b> 학습해. 9-6-2 Liu에선 web이 dataset을 보충하는 게 아니라 <b>대체</b>해.</p>
+    </div></div>
+  </div>
+
+  <h3 id="l09-p5">Boxly Supervised Learning (p.53–61)</h3>
+  <p>이번엔 image label보다 정보가 많은 weak label인 <a href="#t-bounding-box">bounding box</a>를 써. "Box-level labels at training time" → "Pixel-level per instance labels at test time" (p.54).</p>
+  <div class="methods">
+    <div class="m" id="l09-5-1"><div><span class="m-name">Simple Does It (Khoreva)</span><span class="m-src">Khoreva 2017 · p.54–60</span><small class="m-full"><span class="pt">Simple Does It: Weakly Supervised Instance and Semantic Segmentation (CVPR 2017)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>box를 칠한 거친 mask로 segmentation network를 학습하고, 그 예측을 다음 round의 label로 쓰면서 mask를 점점 다듬어.</p>
+      <p><span class="k">문제</span>box 안을 통째로 칠하면(그래프의 Rectangles) 물체 밖 pixel이 많이 섞인 noisy label이야. 원하는 건 모양대로 칠한 mask(What we want)인데 가진 건 직사각형(What we have)이야 (p.55).</p>
+      <!--slot:l09-in20-->
+      <p><span class="k">핵심</span>"Convnets are robust to noise. Let us use that !" (p.56). "Initially, training is performed using a noisy mask, but the CNN's predictions are then used as pseudo-labels for retraining."</p>
+      <ul>
+        <li>"Segmentation networks are robust to noisy supervision."</li>
+        <li>"Approximate masks are sufficient for training."</li>
+        <li>"Iteratively refine pseudo masks during training."</li>
+        <li>"Better masks lead to better segmentation."</li>
+      </ul>
+      <p><span class="k">어떻게</span>recursive training이야.</p>
+      <ol>
+        <li>box를 칠한 직사각형 mask로 segmentation network를 학습해.</li>
+        <li>학습한 network로 training 사진의 mask를 다시 예측해.</li>
+        <li>그 예측을 pseudo-label로 써서 다시 학습해.</li>
+        <li>2–3을 반복해. 한 번이 training round 하나야.</li>
+      </ol>
+      <!--slot:l09-in21-->
+      <p><span class="k">왜 돼?</span>슬라이드엔 이유 설명이 없어서 직관이야. box 안 배경 오류는 사진마다 위치와 모양이 제각각이고, 물체 모양은 사진끼리 공통이야. 그래서 network는 공통 패턴을 먼저 배우고, 사진마다 다른 오류까지 다 따라 하진 않아.</p>
+      <p><span class="k">결과</span>입력 mask가 좋을수록 시작점도 끝점도 높아: Rectangles &lt; 20% Bbox &lt; Grabcut+ · MCG &lt; MCG ∩ Grabcut+(M ∩ G+) (p.57–59, 수치 비중 낮음). <a href="#t-grabcut">GrabCut</a>은 box를 주면 box 안을 색 분포로 전경과 배경으로 나누는 고전 segmentation 방법이야. (GrabCut 설명, MCG = 물체 후보 영역 mask를 뽑는 고전 방법, 20% Bbox = box 중앙 일부(넓이 20%)만 전경으로 칠하고 나머지 box는 ignore한 입력은 논문 보충이야. 슬라이드엔 이름과 그래프만 있어.) Rectangles만으로는 ~61 mIoU에서 평평해져서 fully supervised(~70)엔 한참 못 미쳐 (p.57). "We reach ~95% of full supervision by using GrabCut++" (p.60) ← 제목은 GrabCut++, 그래프 범례는 Grabcut+, 그림 열은 M ∩ G+야. 논문 기준 ~95%는 M ∩ G+야.</p>
+      <!--slot:l09-in21a-->
+      <p><span class="k">차이</span>L07 pseudo labeling과 같은 구조인데 단위가 pixel이고, box라는 약한 label이 처음부터 있어. L08 Standard MIL은 box를 다시 <b>골랐고</b>, 여기선 mask를 다시 <b>그려</b>. 위험도 같아: 틀린 예측을 label로 쓰면 confirmation bias로 굳을 수 있어. 논문은 box 밖으로 나간 예측을 background로 되돌리는 식으로 box를 계속 제약으로 써 (논문 보충).</p>
+    </div></div>
+
+    <div class="m" id="l09-5-2"><div><span class="m-name">Summary</span><span class="m-src">p.61</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>prior와 hint를 다 쓰고, 새 정보원과 transfer learning을 쓰고, 더 좋은 network를 타.</p>
+      <ul>
+        <li>Many priors and hints have been explored</li>
+        <li>Exploit all available priors, explore new information sources</li>
+        <li>Do not underestimate the power of transfer learning (and webly supervision)</li>
+        <li>Current techniques are quite effective, and ride the wave of better network architectures</li>
+      </ul>
+      <p><span class="k">차이</span>네 줄이 앞 파트에 하나씩 대응해. 첫 줄은 9-1의 prior · hint, 둘째 줄은 saliency · web · box 같은 새 정보원, 셋째 줄은 Web-SEC의 transfer, 넷째 줄은 backbone 효과야(p.51: Ours-VGG16 58.8 → Ours-Res50 63.0).</p>
+    </div></div>
+  </div>
+
+  <p>파트 2–5는 "pixel label이 없을 때 pixel target을 어디서 얻나"에 대한 세 가지 답이야. 위치 정보가 <b>어디서</b> 오나가 다를 뿐, 셋 다 결국 pseudo mask를 만들어 정답처럼 써.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>비교 축</th><th>CAM 계열 (p.24–42)</th><th>Webly, Shen (p.45–52)</th><th>Boxly, Khoreva (p.54–60)</th></tr></thead>
+    <tbody>
+      <tr><td>사람이 준 label</td><td>image label</td><td>image label (target)</td><td>bounding box</td></tr>
+      <tr><td>더 끌어온 정보</td><td>network 내부 activation (+ CRF, saliency 등)</td><td>web 검색 사진</td><td>고전 segmentation (GrabCut+, MCG)</td></tr>
+      <tr><td>pixel target을 만드는 쪽</td><td>classifier의 CAM → seed</td><td>Web-SEC mask + Model-T CAM을 fuse</td><td>직사각형 · GrabCut+ → 이후 network 자신의 예측</td></tr>
+      <tr><td>noise 대응</td><td>seed는 확실한 곳만</td><td>Model-T가 web 사진을 filter</td><td>"Convnets are robust to noise" + 좋은 입력 mask</td></tr>
+      <tr><td>핵심 문장</td><td>"Classifier was not built nor trained to segment objects" (p.23)</td><td>"trading annotation cost for label noise" (p.44)</td><td>"Better masks lead to better segmentation" (p.56)</td></tr>
+    </tbody>
+  </table></div>
+
+  

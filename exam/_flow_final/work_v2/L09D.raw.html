@@ -1,0 +1,131 @@
+<h3 id="l09-p6">넓히기: Beyond CAM (p.62–95)</h3>
+  <p>p.2 목차(1–4) 밖의 최신 세미나 논문 세 편이야. 슬라이드에 있으니까 시험 범위로 봐. 출발점은 여전히 CAM이고, p.62가 두 약점을 다시 적어: "CAM activates only the most discriminative regions", "CAM boundaries are coarse and inaccurate". 세 편 모두 CAM 하나로 못 메우는 정보를 <b>바깥의 큰 model이나 data</b>(CLIP · DINO, web · caption, SAM)에서 빌려 와.</p>
+  <div class="methods">
+    <div class="m" id="l09-6-1"><div><span class="m-name">CD-CLIP</span><span class="m-src">Yang 2026 · p.62–74</span><small class="m-full"><span class="ab">CDA = <b>C</b>lass <b>D</b>istribution <b>A</b>ware · SBE = <b>S</b>uper-class <b>B</b>oundary <b>E</b>xploration (p.66 그림)</span><span class="pt">Leveraging Class Distributions in CLIP for Weakly Supervised Semantic Segmentation (CVPR 2026)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>CLIP이 patch마다 내는 <b>class 점수 분포 전체</b>로 "어떤 patch끼리 같은 물체인가"를 다시 매겨서 CAM을 채우고(CDA), DINO feature로 <b>어디서 멈출지</b> 경계를 가르쳐(SBE).</p>
+      <p><span class="k">문제</span>문제가 두 개고 방향이 반대야 (p.64).</p>
+      <ol>
+        <li><b>Incomplete activation</b>: "CAM focuses on the most discriminative part." "Other object regions remain inactive."</li>
+        <li><b>Inaccurate boundaries</b>: "Affinity propagation may spread activation." "Foreground activation can cross class boundaries." 덜 켜진 걸 퍼뜨려 고치면 이번엔 배경까지 번져(boundary leakage).</li>
+      </ol>
+      <p>질문은 하나로 모여: "How can we expand CAMs without losing object boundaries?" (p.64)</p>
+      <!--slot:l09-in22-->
+      <p>먼저 용어. patch = ViT가 사진을 자른 작은 정사각형 조각이야. <a href="#t-clip">CLIP</a>은 사진과 글을 같은 embedding 공간에 둔 model이라(L05), patch feature와 class 이름 text feature의 cosine similarity로 patch마다 <b>모든 class</b>의 점수를 바로 낼 수 있어. <a href="#t-dino-feature">DINO feature</a>는 label 없이 self-distillation으로 학습한 ViT의 feature야(L04). 물체 구조를 잘 따라가지만 class 이름은 몰라.</p>
+      <p><span class="k">핵심</span>"Target Score Is Not Enough" (p.65). 기존 affinity는 "feature or attention similarity between patches"를 쓰는데, "Similar appearance does not always imply the same class." 그래서 CD-CLIP은 이렇게 봐: "Every patch has scores over multiple classes." "Patches of the same semantic class show similar class distributions." 한 문장으로: "A patch is characterized not only by its target-class score, but by its distribution over all classes."</p>
+      <!--slot:l09-in23-->
+      <p><span class="k">어떻게</span>CDA (p.67–69):</p>
+      <ol>
+        <li>patch마다 class 분포를 만들어: <span class="math">S<sub>a</sub> = Min-max(CosSim(F, T<sub>all</sub>))</span>. F = CLIP patch feature, T<sub>all</sub> = target class와 super-class(여러 class를 묶은 상위 class)의 text feature 전부야.</li>
+        <li>두 patch 분포를 비교해: "Small JS divergence: similar class distributions", "Large JS divergence: different class distributions". <span class="math">S<sub>d</sub> = (1 − D<sub>JS</sub>(Softmax(S<sub>a</sub>) ‖ Softmax(S<sub>a</sub>)<sup>T</sup>)) / τ</span>, τ = temperature.</li>
+        <li>affinity를 고쳐: <span class="math">A<sub>d</sub> = Softmax(S<sub>d</sub>) · A<sub>init</sub></span>. "Distribution similarity filters unreliable relationships in the original affinity." A<sub>init</sub>은 MHSA attention으로 만든 원래 affinity야.</li>
+        <li>CAM을 퍼뜨려: <span class="math">M<sub>re</sub><sup>c</sup> = M<sub>init</sub><sup>c</sup> · (A<sub>d</sub>)<sup>t</sup></span>. "CDA propagates activation from the head to the body."</li>
+      </ol>
+      <p>기호 정리: S<sub>d</sub>는 (patch i, patch j) 쌍마다 분포를 비교한 patch × patch 행렬이야. M<sub>init</sub><sup>c</sup> = class c의 초기 CAM, t = 전파 횟수(슬라이드에 정의 없음)야. 아래 SBE의 F<sub>d</sub> = DINO patch feature, M<sub>s</sub><sup>n</sup> = super-class n의 CLIP CAM, CAP = Class Average Pooling(p.66 범례)이야. loss의 P = decoder 예측, Y<sub>s</sub> = super-class pseudo label(슬라이드에 정의 없음), |C<sub>p</sub>| = 사진에 있는 super-class 수야. JS 식의 P, M은 분포 기호라 이것들과 다른 글자야.</p>
+      <p><a href="#t-js-divergence">JS divergence</a>는 <span class="math">D<sub>JS</sub>(P‖Q) = ½ KL(P‖M) + ½ KL(Q‖M)</span>, M = ½(P + Q)야. KL과 달리 대칭이고 유한해. 같은 분포면 0이고 다를수록 커서, 1 − D<sub>JS</sub>가 유사도가 돼.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. class 4개 [person, bicycle, motorbike, sky]. 머리 patch [0.40, 0.30, 0.20, 0.10], 몸통 patch [0.25, 0.35, 0.25, 0.15], 하늘 patch [0.05, 0.05, 0.05, 0.85]. person 점수만 보면 머리 0.40과 몸통 0.25가 꽤 달라. 그런데 JS(log 밑 2)는 머리–몸통 ≈ 0.02, 머리–하늘 ≈ 0.46이야. 머리–몸통 연결은 살고 머리–하늘 연결은 약해져.</p></div>
+      <p>SBE (p.70–71): "CDA expands activation—but where should it stop?" 넓혔으니 이번엔 멈출 곳이 필요해.</p>
+      <ol>
+        <li>super-class <a href="#t-prototype">prototype</a>(한 그룹을 대표하는 평균 feature 벡터)을 만들어: "Use the CLIP super-class CAM as a semantic seed and average the corresponding DINO features." <span class="math">f<sub>s</sub><sup>n</sup> = CAP(M<sub>s</sub><sup>n</sup> ⊙ F<sub>d</sub>)</span></li>
+        <li>prototype CAM을 만들어: "Compare the prototype with every DINO patch to recover a complete and structurally coherent super-class region." <span class="math">M<sub>p</sub><sup>n</sup> = ReLU(CosSim(f<sub>s</sub><sup>n</sup>, F<sub>d</sub>))</span></li>
+      </ol>
+      <!--slot:l09-in24-->
+      <p>Loss (p.72): <span class="math">L = L<sub>seg</sub> + λ<sub>1</sub> L<sub>b</sub></span>. boundary-enhanced loss L<sub>b</sub>는 Dice(P, Y<sub>s</sub>)인데, 사진에 있는 super-class 수가 2개 이상일 때만 걸고 아니면 0이야. "Apply boundary loss only when there are two or more distinct superclasses." 경계 supervision은 서로 다른 super-class가 맞닿은 곳에서만 의미가 있어서야 (p.73).</p>
+      <p><span class="k">왜 돼?</span>"CLIP gives the prototype a semantic identity, and DINO expands it into a coherent region" (p.71). CLIP은 이름표, DINO는 모양을 맡아. 넓히는 힘(CDA)과 멈추는 힘(SBE)을 따로 둬서 둘 다 챙겨.</p>
+      <p><span class="k">결과</span>p.73 (비중 낮음): "CDA significantly improves the CAM mIoU from 70.1 to 80.3." "SBE provides a greater improvement to the final segmentation performance than the CAM itself." SBE는 activation을 넓히는 게 아니라 decoder의 경계 학습을 도와.</p>
+      <p><span class="k">차이</span>SEAM의 PCM과 기존 MHSA affinity는 <b>feature(겉모습) 유사도</b>로 퍼뜨려. CDA는 <b>class 분포 유사도</b>로 affinity를 먼저 걸러. SEC는 CRF로 경계를 맞췄고, SBE는 DINO prototype CAM과 Dice로 가르쳐. Takeaway (p.74): "Better WSSS requires both knowing which patches belong together and knowing where their relationship should stop."</p>
+    </div></div>
+
+    <div class="m" id="l09-6-2"><div><span class="m-name">Learning from the Web (Liu)</span><span class="m-src">Liu 2024 · p.75–85</span><small class="m-full"><span class="ab">WILSS = <b>W</b>eakly-supervised <b>I</b>ncremental <b>L</b>earning for <b>S</b>emantic <b>S</b>egmentation</span><span class="pt">Learning from the Web: Language Drives Weakly-Supervised Incremental Learning for Semantic Segmentation (ECCV 2024)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>옛 학습 사진을 버린 상태에서, 새 class는 web 검색으로 배우고 옛 class는 저장해 둔 caption으로 web에서 비슷한 사진을 다시 받아 복습해.</p>
+      <p>질문 (p.75): "Can a segmentation model learn new classes from the web without storing its original training images?"</p>
+      <p>먼저 용어. <a href="#t-incremental-learning">incremental learning</a> = step마다 새 class를 추가로 배우는 설정이야. <a href="#t-catastrophic-forgetting">catastrophic forgetting</a> = 새 class만 배우면 옛 class 성능이 무너지는 현상이야. <a href="#t-rehearsal">rehearsal</a> = 옛 class 사진을 섞어 보여 줘서 잊지 않게 하는 거야. 보통은 옛 사진을 저장해 둬야 해.</p>
+      <p><span class="k">문제</span>Three challenges (p.78):</p>
+      <ol>
+        <li>"Web images have a different distribution."</li>
+        <li>"Search queries provide noisy single-class labels."</li>
+        <li>"Learning new classes causes forgetting of old classes."</li>
+      </ol>
+      <p>"The web must provide both new knowledge and memory of old knowledge." (p.78)</p>
+      <p><span class="k">핵심</span>"Web images replace curated incremental data, while captions replace reliable manual image labels." (p.79) 그리고 "Language is used for querying, labeling, filtering, and rehearsal." (p.80)</p>
+      <ol>
+        <li><b>Retrieve web images</b>: "Query the web using new class names." "Retrieve rehearsal images using stored captions."</li>
+        <li><b>Filter noisy web images</b>: "Domain filtering removes out-of-distribution images." "Caption filtering removes semantically irrelevant images."</li>
+        <li><b>Generate supervision</b>: "Captions are converted into multi-label supervision." "The previous model produces pixel-level pseudo-labels."</li>
+        <li><b>Update the segmentation model</b>: "Learn new classes from web images." "Rehearse old classes without storing original images."</li>
+      </ol>
+      <!--slot:l09-in25-->
+      <p>새 class 쪽 (p.81): "The class name <b>retrieves</b> images; the caption <b>determines</b> their labels." 검색어 "Dog"는 label {dog} 하나뿐이지만, caption "a dog and a cat laying on a couch"는 {cat, dog, sofa}를 줘. Domain filtering은 dataset 쪽일 확률이 더 큰 사진(<span class="math">p<sub>ds</sub> / p<sub>web</sub> &gt; 1</span>)만 남겨.</p>
+      <p>옛 class 쪽 (p.82–83): "Store Captions, Not Images". "Old image → Stored caption q' → Web search → Rehearsal image". 받아 온 사진엔 새 caption q''를 달아 q'와 명사를 비교하고, 비슷한 의미 계열이면 남겨. "Captions serve as retrieval keys, and the web serves as external memory."</p>
+      <!--slot:l09-in26-->
+      <p><span class="k">왜 돼?</span>사진은 web에 이미 있어. 들고 있을 건 그걸 다시 찾아올 열쇠(caption)뿐이야. caption은 class 이름보다 장면을 자세히 말해서 옛 사진과 더 닮은 사진이 와 ("Caption queries retrieve semantically richer images than class-name queries", p.84).</p>
+      <p><span class="k">결과</span>p.84–85 (수치 비중 낮음): "Domain filtering reduces the web-to-dataset gap." "Caption labeling corrects incomplete single-class supervision." "The two components are complementary." 둘을 같이 쓰면 10–10 결과가 2.9점 올라. rehearsal 쪽은 "Querying and filtering work best together"이고 15–5가 3.6점 올라. "Caption-based rehearsal is particularly valuable in multi-step learning." (10–1에서 크게 향상, p.85)</p>
+      <p><span class="k">차이</span>9-4-2 Shen에선 web이 curated dataset을 <b>보충</b>했어. 여기선 web이 dataset을 <b>대체</b>하고, 옛 class의 memory 역할까지 해. "The web is not only a source of new data. It can serve as an external semantic memory." (p.85)</p>
+    </div></div>
+
+    <div class="m" id="l09-6-3"><div><span class="m-name">WISH</span><span class="m-src">Kweon &amp; Yoon 2025 · p.86–95</span><small class="m-full"><span class="pt">WISH: Weakly Supervised Instance Segmentation using Heterogeneous Labels (CVPR 2025) ← slide엔 cite 없음</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>tag · point · box가 섞인 dataset을 한 model로 학습하는 instance segmentation 방법이야. SAM의 prompt space를 weak label들의 공용어로 써.</p>
+      <p>질문 (p.86): "Under a fixed annotation budget, should every image receive the same type of weak label?"</p>
+      <p>먼저 용어. <a href="#t-instance-segmentation">instance segmentation</a> = 물체 하나하나를 따로 mask로 내는 task야. tag = 사진의 class 목록(위치 없음), point = 물체마다 점 하나, box = 물체마다 box야. <a href="#t-sam">SAM</a>(Segment Anything Model)은 <a href="#t-prompt">prompt</a>(점이나 box)를 주면 그 물체의 mask를 내는 큰 pretrained segmentation model이야. prompt 하나에 mask 후보를 3개 내 (p.94). <a href="#t-object-query">object query</a>는 Mask2Former에서 물체 하나를 맡는 학습 벡터야.</p>
+      <p><span class="k">문제</span>Homogeneous supervision(p.87): "Every training image uses the same weak label type." "Tags are cheap but provide no localization." "Boxes are informative but expensive." "Points provide an intermediate level of supervision." 기존 WSIS<span class="fn">(<b>W</b>eakly <b>S</b>upervised <b>I</b>nstance <b>S</b>egmentation)</span>는 "Chooses one weak label type for the entire dataset" (p.95).</p>
+      <p><span class="k">핵심</span>Heterogeneous supervision: "Different images may use different weak label types." "A single model learns from all label types." (p.87) 공용어는 "SAM's prompt space serves as a common representation for heterogeneous supervision." (p.88)</p>
+      <!--slot:l09-in27-->
+      <ol>
+        <li>weak label을 prompt latent로 바꿔: "Point prompt → point latent", "Box prompt → box latent", "Tag → converted point prompt".</li>
+        <li>query가 latent를 예측해: <span class="math">Ẑ = H<sub>prompt</sub>(Q)</span>. Q = Mask2Former object queries, H<sub>prompt</sub> = prompt prediction head야.</li>
+        <li>Multi-stage matching (p.89–90): Class matching은 "what" ("identifies the semantic category"), Prompt matching은 "where" ("identifies the approximate instance location", 예측 latent와 label latent의 KLD), Mask matching은 "which SAM mask fits it best" (SAM 후보 3개 중 예측에 가장 가까운 것). 총 cost는 <span class="math">Cost = α·Cost<sub>cls</sub> + β·Cost<sub>prompt</sub> + γ·Cost<sub>mask</sub></span>(p.89)이고, <a href="#t-hungarian-matching">Hungarian matching</a>이 이 cost가 최소가 되게 예측과 weak label을 1:1로 짝지어. 여기 β는 아래 예산 식의 β<sub>t</sub>, β<sub>p</sub>, β<sub>b</sub>와 다른 뜻이야.</li>
+        <li>tag → point (p.91): CAM의 local maxima를 뽑아 "Each selected CAM peak becomes a positive point prompt." SAM이 점마다 instance mask를 내고, 겹치는 mask는 묶어. "CAM supplies missing spatial cues, and SAM turns those cues into instance-level masks."</li>
+        <li>self-enhancement (p.94): "Current instance masks refine the CAM." "Improved CAMs generate better point prompts for tag supervision."</li>
+      </ol>
+      <!--slot:l09-in28-->
+      <!--slot:l09-in28a-->
+      <p><span class="k">왜 돼?</span>p.93: "Tags Provide Coverage" (많은 사진, 다양한 모습), "Points and Boxes Provide Localization". "Cheap labels provide breadth, while strong labels provide spatial precision." 정보가 한 model 안에서 섞이는 건 "SAM's prompt space transfers information across label types" 덕분이야.</p>
+      <p>예산 식 (p.92): <span class="math">N<sub>t</sub>β<sub>t</sub> + N<sub>p</sub>β<sub>p</sub> + N<sub>b</sub>β<sub>b</sub> = ζ</span>. N = 그 label(tag, point, box)을 단 사진 수, β = label 종류별 장당 비용(슬라이드엔 설명 없음), ζ = 고정된 총 annotation 예산이야.</p>
+      <p><span class="k">결과</span>p.92 (같은 예산, 비중 낮음): tag만 46.0, point만 44.7, box만 45.1인데, 섞으면 tag + point 47.3, tag + box 48.3이야. "A balanced mixture can outperform either weak label alone under the same annotation cost." p.94: SAM 후보 3개 중 현재 예측에 가장 가까운 걸 고르는 adaptive 선택이 고정 mask level보다 좋고("Adaptive selection outperforms using a fixed mask level"), prompt matching은 "Helps the model learn instance identity without mask ground truth". "Prompt matching, adaptive mask selection, and self-enhancement are complementary."</p>
+      <p><span class="k">차이</span>CAM 모양 전체를 쓰지 않고 <b>봉우리 위치만</b> 써. 모양은 SAM이 그려. CAM이 "어디쯤", SAM이 "어디까지"를 맡는 분업이야. 결론 (p.95): "The optimal supervision strategy may be a <b>portfolio</b> of weak labels, not a single annotation type."</p>
+    </div></div>
+  </div>
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유라서 시험 범위가 아니야. 각 줄의 단서까지 같이 봐.</p>
+    <ul>
+      <li>CAM의 <span class="math">S<sub>c</sub> = 평균<sub>x,y</sub> M<sub>c</sub>(x, y)</span> ↔ multi-agent RL의 value decomposition(VDN, <span class="math">Q<sub>tot</sub> = Σ<sub>i</sub> Q<sub>i</sub></span>). "어느 위치가 점수를 벌었나"는 credit assignment 질문이야. 단 정확히 쪼개지는 건 head가 선형이고 bias를 무시할 때뿐이야.</li>
+      <li>gradient saliency <span class="math">∂S<sub>c</sub>/∂I</span> ↔ critic의 <span class="math">∂Q/∂s</span> 같은 local sensitivity. SmoothGrad의 평균 ↔ sample을 많이 모아 gradient 분산을 줄이는 것. 단 SmoothGrad의 noise는 입력에 일부러 넣고, REINFORCE의 noise는 policy sampling에서 와.</li>
+      <li>GWRP weight <span class="math">d<sup>j−1</sup></span> ↔ discount <span class="math">γ<sup>t</sup></span>의 모양. d = 0이 myopic, d = 1이 전부 같은 비중이야. 단 j는 시간이 아니라 점수 순위야.</li>
+      <li>SEC Constrain(CRF로 다듬은 출력을 KL target으로) ↔ 개선 연산자로 만든 target을 따라가게 하는 distillation(AlphaZero가 MCTS policy를 따라가는 구도). 단 CRF엔 학습 parameter가 없고, 원 논문은 gradient를 CRF까지 통과시켜 흘려 보내(target이 완전히 고정된 건 아니야).</li>
+      <li>SEAM equivariance ↔ 이미지 RL의 augmentation(DrQ · RAD)은 Q가 변환에 <b>invariant</b>하게 만들어. pixel 위 heatmap을 출력하는 policy(pick-and-place)는 SEAM처럼 <b>equivariant</b>해야 해.</li>
+      <li>Hide-and-Seek ↔ domain randomization(무작위 방해), Adversarial Erasing ↔ robust adversarial RL(adversary가 agent가 기대는 단서를 빼앗음). 둘 다 shortcut 하나에 기대는 걸 막아.</li>
+      <li>Boxly recursive training ↔ fitted Q iteration의 target 갱신. 오차가 쌓이는 위험(bootstrapping error)도 같아. box 제약 ↔ offline RL의 support constraint와 동기만 닮았어.</li>
+      <li>CD-CLIP의 분포 비교 ↔ 두 state를 greedy action 하나의 Q값이 아니라 policy 분포 <span class="math">π(·|s)</span> 전체로 비교하기(KL · JS). <span class="math">(A<sub>d</sub>)<sup>t</sup></span> ↔ transition matrix를 t번 곱하기. 단 A<sub>d</sub>의 줄 합이 1이라는 말은 슬라이드에 없어.</li>
+      <li>Liu의 caption rehearsal ↔ replay buffer. 단 buffer에 transition이 아니라 다시 찾아올 검색어만 넣고, 다시 받은 사진은 원본과 같지 않아. forgetting ↔ continual RL의 policy drift.</li>
+      <li>WISH Hungarian matching ↔ agent와 task를 1:1로 배정하는 assignment problem. heterogeneous label ↔ 대량의 싼 play data + 소량의 expert demo를 섞는 data mix.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>Priors는 "independent of any particular image sample", Hints는 "indirect supervision received for each image"야. 둘을 뒤바꾼 지문 조심 (p.5).</li>
+    <li>Gray box는 network 안의 "activations <b>or</b> gradients"를 써 (p.20). White box(CAM)는 구조를 바꿔서 map에 "separate gradient calculations"가 <b>필요 없어</b> (p.25). 학습엔 backprop을 써.</li>
+    <li>gradient saliency가 noisy한 이유는 <b>pixel 단위</b> sensitivity라서야(salt-and-pepper, p.21). SmoothGrad는 noise를 <b>입력 사진</b>에 넣고 gradient를 <b>평균</b>해 (p.22).</li>
+    <li>CAM 구조: FC를 <b>빼고</b> GAP + 1×1 conv를 <b>넣어</b> (p.24). FC를 더하는 게 아니야.</li>
+    <li>Seeds: <b>high</b> → foreground, <b>low</b> → background (p.27).</li>
+    <li>SEC: Seeding = CAM seed, Expansion = image label + <b>GWRP</b>, Constrain = <b>CRF</b>로 경계 (p.31). expansion과 constrain을 맞바꾼 지문 조심.</li>
+    <li>CAM = class-<b>specific</b>이지만 일부만, saliency = class-<b>agnostic</b>이지만 물체 전체 (p.34).</li>
+    <li>SEAM은 <b>equivariant</b>야. invariant가 아니고, 변환을 <b>보정한 뒤</b> 비교해 (p.35–36).</li>
+    <li>Hide-and-Seek = <b>random</b> hiding, Adversarial Erasing = <b>가장 discriminative한 곳</b>을 지움 ("adversarial instead of random erasures", p.39).</li>
+    <li>Takeaways: classifier만 학습하고 segmentation을 바라기 ✗, spatial continuity prior ~, 학습을 바꿔 object extent 덮기 ✔ (p.42).</li>
+    <li>Webly: annotation cost를 아끼고 label noise를 떠안아 (p.44). web 사진을 거르고 target CAM을 만드는 건 <b>Model-T</b>, pixel classifier를 web 사진으로 학습해 target에 적용하는 건 <b>Web-SEC</b>야 (p.45–47).</li>
+    <li>Boxly: "Convnets are robust to noise" (p.56). 예측을 pseudo-label로 다시 학습하고 입력 mask를 좋게 하면 fully supervised의 ~95%야 (p.60 제목 "by using GrabCut++", 그래프 범례는 Grabcut+, 논문 기준 ~95%는 M ∩ G+). Rectangles만으로는 ~61 mIoU라 95%가 아니야 (p.57).</li>
+    <li>CD-CLIP: <b>small</b> JS = similar. CDA = completeness, SBE = boundary. boundary loss는 super-class가 <b>2개 이상</b>일 때만 (p.69, 72, 74).</li>
+    <li>Liu: <b>captions</b>를 저장하고 사진은 저장 안 해. class 이름은 <b>검색</b>하고 caption은 <b>label</b>을 정해 (p.81–82).</li>
+    <li>WISH: tag = coverage(breadth), point · box = localization(precision). class matching = what, prompt matching = where, mask matching = which SAM mask (p.90, 93).</li>
+  </ul></div>
+  <div class="note next"><span class="tag">다음으로</span><p>p.96은 "Next Week.. Active learning .."으로 끝나. 다음 강의는 W12 Active Learning I(11/19)이야. WISH가 "예산 안에서 <b>어떤 종류의</b> label을 살까"를 물었다면, active learning은 "<b>어느 sample에</b> label을 달까"를 묻는 쪽일 거야. 내용은 그 강의에서 확인해.</p></div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <details class="q"><summary><span class="typ">T/F</span><span class="qs en">In CAM, the class activation map is obtained by back-propagating the class score to the input image, like gradient-based saliency.</span></summary><p class="ans"><b>False.</b> <span class="en">Why: CAM replaces the FC layer with GAP and a linear (1×1 conv) layer, so the network preserves spatial information and the map is a weighted sum of the last convolutional feature maps with the class weights. No separate gradient calculation is needed. Corrected: In CAM, the class activation map is obtained directly as a weighted sum of the last convolutional feature maps, without separate gradient calculations.</span> gray box(gradient)와 white box(CAM)를 섞은 지문이야 (p.24–25).</p></details>
+    <details class="q"><summary><span class="typ">MCQ</span><span class="qs en">What is the expansion loss of SEC for?<br>(A) It trains the network only on the confident CAM seeds.<br>(B) It grows the seeds to cover the entire object using image-level labels through GWRP.<br>(C) It aligns the masks with image boundaries using a CRF.<br>(D) It makes the CAM equivariant to affine transformations.</span></summary><p class="ans"><b>(B)</b> <span class="en">The expansion loss encourages predictions to expand beyond the seeds, using image-level labels via Global Weighted Rank Pooling.</span> (A)는 seeding loss, (C)는 constrain-to-boundary loss(p.31), (D)는 SEAM(p.36)이야. 근거 p.31.</p></details>
+    <details class="q"><summary><span class="typ">빈칸</span><span class="qs en">Fill in the blank and explain the process: <code>cam = (fc.weight[c].view(-1, 1, 1) * feats).______(dim=0)</code>, where <code>feats</code> holds the K last-conv feature maps [K, H, W] and <code>fc</code> is the layer after GAP.</span></summary><p class="ans"><b>sum.</b> <span class="en">This builds the class activation map of class c. The weights that connect the GAP outputs to class c multiply each feature map, and summing over the K channels gives a map whose average equals the class score (ignoring the bias). It only needs the forward features, and thresholding the map gives the foreground and background seeds used as training data.</span> 채널 방향(dim=0)으로 더하는 게 <span class="math">Σ<sub>k</sub> w<sub>k</sub><sup>c</sup> f<sub>k</sub></span>야 (p.25, 27).</p></details>
+  </div>
+  <label class="done"><input type="checkbox" id="done-l09" data-done="l09">다 봤음</label>
+</section>
+
+<!-- ============ L10 ============ -->
+<section id="l10">
+  <div class="ch-head"><span class="ch-num">L10</span>

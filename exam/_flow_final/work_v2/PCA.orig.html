@@ -1,0 +1,168 @@
+<h2>Pseudo code 20개: 핵심 줄만</h2>
+  <p>L08 슬라이드 41장, L09 슬라이드 96장, L10 슬라이드 36장, L11 슬라이드 33장, L12 슬라이드 43장 모두 Algorithm 박스나 코드 박스가 <b>0개</b>야. 그래도 넘어가면 안 돼. 중간고사 코드 문제 4개 중 3개(Rotation, FixMatch, Mean Teacher)가 슬라이드에 코드가 없는 방법이었어. 그래서 슬라이드의 pipeline 문장을 짧은 코드로 옮긴 카드를 만들었어.</p>
+  <p>여기엔 계열 대표 <b>1순위만</b> 있어 (L08 3개 + L09 4개 + L10 4개 + L11 4개 + L12 5개). 슬라이드 코드가 아니라 <b>설명용으로 쓰고 dummy tensor로 돌려 본 코드</b>야 (L11은 torch 대신 numpy 미러로만 검증, L12는 md의 카드 코드를 그대로 torch로 실행). 전체 카드와 빈칸 · 모범 설명은 repo의 <code>exam/pseudocode_final.md</code>(L08 WS-1–WS-8, L09 WS-9–WS-19, L10 AL-1–AL-6, L11 AL-7–AL-13, L12 MAE-1–MAE-6)에 있어. 색이 들어간 줄이 core idea가 박힌 줄이야.</p>
+
+  <h3>먼저: 코드 읽는 법</h3>
+  <dl class="gloss">
+    <dt><code>x.argmax()</code><small>Standard MIL · OICR</small></dt>
+    <dd>제일 큰 값의 <b>번호</b>를 돌려줘. 값이 아니라 index야. 번호엔 gradient가 없어서, 고른 window의 점수로만 gradient가 가.</dd>
+    <dt><code>softmax(dim=…)</code><small>WSDDN</small></dt>
+    <dd>어느 방향으로 합이 1이 되게 할지 정해. 점수표 모양이 [R, C](R = proposal 수, C = class 수)면 <code>dim=1</code>은 한 proposal 안에서 class끼리, <code>dim=0</code>은 한 class 안에서 proposal끼리 비교해.</dd>
+    <dt><code>torch.no_grad()</code><small>OICR</small></dt>
+    <dd>이 블록 안 계산은 gradient 기록을 안 해. target을 만드는 계산이라서 상수로 다룬다는 걸 코드로 보여 주는 거야.</dd>
+      <dt><code>torch.einsum('k,khw-&gt;hw', w, F)</code><small>CAM</small></dt>
+    <dd>축 이름을 글자로 적는 곱셈이야. <code>k</code>(channel) 축끼리 곱해서 더하고 <code>[h, w]</code>만 남겨. 즉 Σ<sub>k</sub> w<sub>k</sub>F<sub>k</sub>, feature map들의 <b>가중합</b>이야.</dd>
+    <dt><code>torch.autograd.grad(score, x)</code><small>SmoothGrad</small></dt>
+    <dd>score를 입력 x로 미분한 값을 돌려줘. <code>.backward()</code>와 달리 weight의 <code>.grad</code>엔 아무것도 안 쌓여. gradient가 <b>입력</b>으로 간다는 걸 보여 주는 줄이야.</dd>
+    <dt><code>x[:, mask] = v</code><small>Adversarial Erasing · Boxly</small></dt>
+    <dd><code>mask</code>(True/False 지도)가 True인 pixel만 골라서 v로 덮어써. <code>x</code>가 <code>[3, H, W]</code>, <code>mask</code>가 <code>[H, W]</code>면 세 채널이 같이 바뀌어.</dd>
+    <dt><code>a |= b</code><small>Adversarial Erasing</small></dt>
+    <dd>True/False 지도 두 장의 <b>합집합</b>(OR)을 a에 덮어써. 지운 영역을 step마다 누적하는 줄이야.</dd>
+    <dt><code>F.multilabel_soft_margin_loss</code><small>CAM</small></dt>
+    <dd>class마다 "있다 / 없다"를 따로 맞히는 loss야. 사진 하나에 class가 여러 개일 수 있어서 softmax 대신 써.</dd>
+    <!-- L10-code-gloss -->
+    <dt><code>x.topk(b, largest=False)</code><small>Active learning loop · LC · Margin</small></dt>
+    <dd>가장 <b>큰</b> b개의 값과 번호를 돌려줘. <code>.indices</code>로 번호만 꺼내. <code>largest=False</code>면 가장 <b>작은</b> b개야. margin처럼 작을수록 불확실한 점수에 써.</dd>
+    <dt><code>H = lambda q: -torch.special.xlogy(q, q).sum(dim=-1)</code><small>QBC · BALD</small></dt>
+    <dd>L10 카드의 entropy helper야. <code>xlogy(q, q)</code>는 q · log q인데 q = 0이면 0을 돌려줘 (0 · log 0 = 0). 마지막 축(class 축)으로 더하니까 <code>[N, K]</code>를 넣으면 <code>[N]</code>, <code>[T, N, K]</code>를 넣으면 <code>[T, N]</code>이 나와.</dd>
+    <dt><code>P.mean(dim=0)</code><small>QBC · BALD</small></dt>
+    <dd>예측을 <code>[모델 수, N, K]</code>로 쌓았을 때 첫 축, 즉 <b>모델 축</b>으로 평균해서 <code>[N, K]</code>를 남겨. committee 평균 <span class="math">P<sub>C</sub></span>와 MC Dropout 평균 예측 <span class="math">p̄</span>가 이 줄이야.</dd>
+    <dt><code>F.one_hot(idx, K).sum(dim=0)</code><small>QBC voter</small></dt>
+    <dd>모델마다 찍은 class 번호를 길이 K의 0/1 벡터로 바꾸고 모델 축으로 더해. class별 <b>표 수</b> V(y)가 나와.</dd>
+    <dt><code>model.train()</code> / <code>model.eval()</code><small>MC Dropout</small></dt>
+    <dd>layer의 동작 모드를 바꿔. dropout은 <code>train()</code>에서만 켜지고 <code>eval()</code>에선 꺼져. 보통 inference는 <code>eval()</code>이지만 MC Dropout은 일부러 <code>train()</code>으로 둬서 매번 다른 mask를 써. gradient 계산 여부는 이 스위치가 아니라 <code>no_grad</code>가 정해.</dd>
+    <dt><code>torch.isin(a, b)</code><small>Active learning loop</small></dt>
+    <dd>a의 원소마다 b 안에 있으면 True야. 앞에 <code>~</code>를 붙여 뒤집으면 "아직 안 고른 것"만 남아서, 고른 sample을 pool에서 빼는 데 써.</dd>
+    <!-- L12-code-gloss -->
+    <dt><code>torch.argsort(noise, dim=1)</code><small>MAE random masking</small></dt>
+    <dd>작은 값부터 줄 세운 <b>번호</b>를 돌려줘. 무작위 noise를 정렬하면 무작위 순열이 돼. 그 순열을 한 번 더 <code>argsort</code>하면 <b>역순열</b>, 곧 원래 순서로 되돌리는 지도(<code>ids_restore</code>)가 나와.</dd>
+    <dt><code>torch.gather(x, 1, idx[..., None].expand(-1, -1, D))</code><small>MAE masking · decoder</small></dt>
+    <dd><code>idx</code>가 가리키는 token만 그 순서대로 뽑아. <code>x</code>가 <code>[N, L, D]</code>면 <code>idx</code>를 <code>[N, k, D]</code>로 늘려서 dim 1(token 축)을 따라 골라. 남길 token 고르기와 원래 순서로 되돌리기에 같은 줄을 써.</dd>
+    <dt><code>mask_token.expand(N, k, C)</code><small>MAE decoder</small></dt>
+    <dd><code>[1, 1, C]</code> vector 하나를 복사 없이 <code>[N, k, C]</code> 모양으로 펼쳐 보여 줘. 그래서 지운 자리 전부가 <b>같은 parameter 하나</b>를 나눠 써.</dd>
+    <dt><code>torch.cat([a, b], dim=1)</code><small>MAE decoder</small></dt>
+    <dd>token 축으로 이어 붙여. 보이는 token 뒤에 [M]을 붙이는 줄이야.</dd>
+    <dt><code>x.var(dim=-1, keepdim=True)</code><small>MAE loss</small></dt>
+    <dd>마지막 축, 곧 patch <b>하나 안</b>의 pixel 값들로 분산을 구해. <code>keepdim</code>으로 <code>[N, L, 1]</code> 모양이 남아서 바로 빼고 나눌 수 있어. patch마다 따로 정규화하는 줄이야.</dd>
+    <dt><code>(loss * mask).sum() / mask.sum()</code><small>MAE loss</small></dt>
+    <dd>mask가 1인 자리만 더하고 그 개수로 나눠. 곧 <b>지운 patch에서만 평균</b>이야. mask는 1 = 지움, 0 = 남김이야.</dd>
+  </dl>
+
+  <h3>MIL 가족: 고르고 학습하기</h3>
+  <p>빈칸은 한 요소이고, 무게는 과정 설명에 있어. 설명 순서는 입력 → target은 어디서 오나 → loss → 누가 update되나야.</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Standard MIL</span><span class="m-src">WS-1 · p.20–21</span></div>
+    <!--keep:PCA-1-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>1등 window 하나를 positive로 정하고, negative 사진의 1등 window를 −Δ 아래로 밀어.</p>
+      <p><span class="k">입력 → 출력</span>positive 사진의 proposal feature, negative 사진의 proposal feature, margin <code>delta</code>를 받아서 hinge loss를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>scores.argmax()</code>: Re-localize야. 이 줄 때문에 사진당 positive가 하나뿐이야 ("Only one positive instance per image", p.20).</li>
+        <li><code>.max()</code>: negative 쪽 1등까지 −Δ 아래로 밀면 모든 window가 그 아래가 돼 (p.21).</li>
+      </ol>
+      <p><span class="k">core idea</span>어느 window가 positive인지는 사람이 아니라 <b>현재 detector의 argmax</b>가 정해. 그래서 틀리면 locking이 돼.</p>
+      <p><span class="k">알아보는 법</span><code>argmax</code>로 하나만 고르고 hinge(<code>F.relu</code>)를 써. 이 코드엔 <code>softmax</code>가 없어. 단 p.21엔 Softmax를 쓰는 cross-entropy 형태도 같이 있어.</p>
+    </div>
+  </div>
+
+  <h3>End-to-end 가족: network 안에서 합치기</h3>
+  <p>두 카드는 이어져. WSDDN의 proposal 점수 <code>s</code>가 OICR 첫 단계의 <code>s_prev</code>가 돼.</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">WSDDN</span><span class="m-src">WS-2 · p.34, 36</span></div>
+    <!--keep:PCA-2-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>class 비교와 proposal 비교를 곱하고, proposal을 합쳐서 image label로 학습해.</p>
+      <p><span class="k">입력 → 출력</span>proposal feature <code>x</code>([R, D])와 image label <code>labels</code>([C], 0 또는 1)를 받아서 loss를 돌려줘. <code>s</code>가 곧 proposal별 detection 점수야.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>softmax(dim=0)</code>: localization stream이야. "Compares regions for each class" (p.34).</li>
+        <li><code>s.sum(dim=0)</code>: sum over proposals야 (p.36 그림). 여기서 instance 점수가 image 점수로 바뀌어.</li>
+      </ol>
+      <p><span class="k">core idea</span>target은 <b>image label</b>뿐이야. box label 없이 proposal 점수가 implicit하게 생겨. 식과 loss는 논문 보충이고 슬라이드엔 구조만 있어.</p>
+      <p><span class="k">알아보는 법</span><code>softmax</code>가 <b>서로 다른 dim</b>으로 두 번 나오고, 둘을 곱해.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">OICR</span><span class="m-src">WS-3 · p.36–37</span></div>
+    <!--keep:PCA-3-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>앞 단계 점수로 pseudo label을 만들고 다음 단계 head를 cross-entropy로 학습해.</p>
+      <p><span class="k">입력 → 출력</span>앞 단계 점수 <code>s_prev</code>(첫 단계는 [R, C], 그 뒤는 background까지 [R, C+1]), proposal 좌표 <code>boxes</code>, 사진에 있는 class <code>c</code>, <a href="#t-iou">IoU</a> 기준 <code>t</code>를 받아서 단계 k의 loss를 돌려줘. 설명을 줄이려고 class 하나만 다뤘어.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>s_prev[:, c].argmax()</code>: "highest scoring proposal" (p.37). 어느 class인지는 <b>image label</b>이, 어느 proposal인지는 <b>앞 단계 점수</b>가 정해.</li>
+        <li><code>torch.no_grad()</code>: 이 코드가 넣은 표시야. label이 argmax와 IoU에서 나오니까 label 값으로는 gradient가 안 흘러. 논문이 detach라고 적은 건 아니야.</li>
+      </ol>
+      <p><span class="k">core idea</span>L07 pseudo labeling을 <b>instance</b> 단위로, 한 network 안에서 online으로 해. 나머지 proposal을 background(마지막 번호 <code>C</code>)로 두는 건 논문 보충이야. update되는 건 <code>head_k</code>와 공유 proposal feature고, 앞 단계가 멈추는 게 아니야. 모든 단계의 loss를 더해서 한 network로 같이 학습해 (논문 보충). 그래서 "Online"이고 Standard MIL의 alternating과 달라.</p>
+      <p><span class="k">알아보는 법</span>argmax + IoU로 <code>target</code> 벡터를 만들고, <code>cross_entropy</code>로 proposal을 직접 분류해. class 수가 background까지 C + 1개야.</p>
+    </div>
+  </div>
+
+  <h3>L09 CAM 가족: 분류기에서 위치 읽기</h3>
+  <p>L09 슬라이드 96장에도 Algorithm · 코드 박스는 <b>0개</b>야. 그래서 p.21–27 그림과 p.39 · p.56의 pipeline을 코드로 옮겼어. 여기엔 1순위 4개만 있어. 전체 11장(WS-9–WS-19)과 빈칸 · 모범 설명은 repo의 <code>exam/pseudocode_final.md</code>에 있어. 두 카드는 같은 질문의 두 답이야: <b>분류기 안의 어떤 정보로 위치를 읽나?</b> gray box는 입력 gradient를, white box는 feature map과 FC weight를 써.</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Gradient saliency · SmoothGrad</span><span class="m-src">WS-10 · p.21–22</span></div>
+    <!--keep:PCA-4-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>입력에 작은 noise를 넣고 구한 gradient를 여러 번 평균해서, 지저분한 saliency map을 깨끗하게 만들어.</p>
+      <p><span class="k">입력 → 출력</span>이미 학습된 분류기, 사진 <code>img</code>, class <code>c</code>를 받아서 pixel마다 중요도 <code>sal</code>([H, W])을 돌려줘. loss도 label도 없어.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>img + sigma * torch.randn_like(img)</code>: "Add small random noise to the images" (p.22 Step 2).</li>
+        <li><code>torch.stack(grads).mean(dim=0)</code>: "Average" (p.22 Step 4). gradient 하나는 pixel 단위라 "salt-and-pepper"처럼 지저분한데(p.21), 평균하면 우연한 잡음이 상쇄돼.</li>
+      </ol>
+      <p><span class="k">core idea</span>gradient <span class="math">∂S<sub>c</sub>/∂I</span>는 "이 pixel을 조금 바꾸면 class 점수가 얼마나 변하나"야. <code>n = 1</code>, <code>sigma = 0</code>이면 Simonyan의 vanilla gradient(p.21)와 같아. <b>update되는 건 없어</b>. gradient는 weight가 아니라 입력으로 가.</p>
+      <p><span class="k">알아보는 법</span><code>randn_like</code>로 noise를 넣고, <code>autograd.grad(score, x)</code>로 입력 gradient를 구하고, <code>mean</code>으로 평균해.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">CAM</span><span class="m-src">WS-9 · p.24–27</span></div>
+    <!--keep:PCA-5-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>GAP 분류기를 image label로 학습한 뒤, 그 FC weight로 마지막 feature map을 가중합하면 class별 위치 지도가 나와.</p>
+      <p><span class="k">입력 → 출력</span>사진 <code>img</code>와 image label <code>labels</code>([C], 0 또는 1)로 학습하고, class <code>c</code>의 CAM과 foreground mask <code>fg</code>(사진 크기)를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>fc(feat.mean(dim=(1, 2)))</code>: GAP 다음 FC야 (p.24 Step 2–3). GAP와 FC가 둘 다 선형이라 class 점수 = CAM의 평균 + bias야.</li>
+        <li><code>torch.einsum('k,khw-&gt;hw', fc.weight[c], feat)</code>: <span class="math">M<sub>c</sub> = Σ<sub>k</sub> w<sub>k,c</sub>F<sub>k</sub></span> (p.25, p.27 M2). 분류에 쓰던 weight를 그대로 위치 지도에 써.</li>
+      </ol>
+      <p><span class="k">core idea</span>"activation maps can be obtained directly without the need for separate gradient calculations" (p.25). target은 <b>image label</b>뿐이고, update되는 건 backbone과 <code>fc</code>야. 마지막 두 줄은 p.27 M3(resize → <span class="math">&gt; τ<sub>loc</sub></span>)이고, 이렇게 남긴 확실한 영역이 seed야.</p>
+      <p><span class="k">알아보는 법</span><code>mean(dim=(1, 2))</code>(GAP)와 <code>fc.weight[c]</code>가 같이 나와. <code>autograd.grad</code>나 <code>backward</code>로 지도를 구하지 않아. p.27 그림은 k가 class, C가 channel 수라서 기호가 반대야.</p>
+    </div>
+  </div>
+
+  <h3>L09 넓히기 가족: 물체 전체 · box에서 mask로</h3>
+  <p>두 카드 모두 <b>모델이 만든 결과를 다음 학습에 다시 넣는 반복</b>이야. 반복 사이에 무엇을 바꾸나가 달라: AE는 입력 사진을 지우고, Boxly는 label을 갈아 끼워.</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Adversarial Erasing</span><span class="m-src">WS-11 · p.39–41</span></div>
+    <!--keep:PCA-6-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>CAM이 가장 센 곳을 지우고 다시 학습하는 걸 반복해서, 물체의 다른 부분까지 찾아.</p>
+      <p><span class="k">입력 → 출력</span>사진 <code>img</code>, image label <code>labels</code>, class <code>c</code>, threshold <code>tau</code>를 받아서 지운 영역의 합 <code>mined</code>([H, W])를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>heat &gt; tau</code>: CAM이 <b>높은</b> 곳, 즉 가장 discriminative한 부분 <span class="math">F<sub>t</sub></span>를 골라.</li>
+        <li><code>x[:, F_t] = mean_pixel</code>: 그 부분을 지워서 <span class="math">I<sub>t+1</sub></span>을 만들어 (p.39 그림). 다음 step 분류기는 남은 부분으로 맞혀야 해.</li>
+      </ol>
+      <p><span class="k">core idea</span>step마다 target은 <b>image label</b> 하나고, update되는 건 그 step의 분류기야. 지운 영역의 합집합이 물체 전체에 가까운 영역이 돼 ("The Mined Object Region"). 설명용 toy로 3 step 돌리면 누적 영역이 10 → 84 → 106 pixel(물체 120)로 늘어.</p>
+      <p><span class="k">알아보는 법</span>loop 안에서 <b>다시 학습</b>(<code>train_classifier</code>)하고, <code>&gt; tau</code>로 고른 곳을 지우고, <code>|=</code>로 모아. Hide-and-Seek은 <code>torch.rand</code>로 <b>무작위</b>로 가려 ("adversarial instead of random erasures", p.39).</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Simple Does It: recursive training</span><span class="m-src">WS-12 · p.55–59</span></div>
+    <!--keep:PCA-7-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>box를 통째로 칠한 거친 mask로 학습하고, network 예측을 다음 round의 label로 바꿔 끼우는 걸 반복해.</p>
+      <p><span class="k">입력 → 출력</span>사진 <code>imgs</code>와 box를 class 번호로 칠한 <code>box_lbl</code>([B, H, W], 0 = background)을 받아서 다듬어진 pixel label <code>label</code>을 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>pred[box_lbl == 0] = 0</code>: box 밖은 늘 background로 되돌려. box가 주는 확실한 정보야 (논문 보충).</li>
+        <li><code>label = pred</code>: "the CNN's predictions are then used as pseudo-labels for retraining" (p.56).</li>
+      </ol>
+      <p><span class="k">core idea</span>"Segmentation networks are robust to noisy supervision" (p.56). 첫 target은 채운 box, 그다음부턴 <b>network 자기 예측</b>이고, update되는 건 segmentation network야. 설명용 toy로 3 round 돌리면 box 안 pixel 정확도가 0.44 → 0.96이 돼.</p>
+      <p><span class="k">알아보는 법</span>round loop 안에서 <code>argmax</code>로 예측을 만들고, box 밖을 0으로 자르고, <code>label</code>을 덮어써. L08 MIL의 re-localize ↔ re-train을 pixel 단위로 한 구조야.</p>
+    </div>
+  </div>
+  <!-- L10-code-block -->
+  

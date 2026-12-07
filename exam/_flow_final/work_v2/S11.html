@@ -1,0 +1,46 @@
+<div class="sum-ch" id="sum-l11">
+  <a class="sum-ch-h" href="#l11"><span class="sum-ch-n">L11</span><span class="sum-ch-t">Active Learning II</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>L10 p.23의 질문 "acquisition function을 deep network로 직접 학습할 수 있나?"에 어떻게 답하나?<span class="sum-a">→ (정리) uncertainty를 <b>weight 분포</b>로 재기(<b>Bayes by Backprop</b>) · 고르는 점수를 network로 <b>학습</b>(<b>Loss Prediction</b>) · labeled set이 <b>덜 덮은 곳</b> 찾기(<b>VAAL</b>) · uncertainty와 덜 덮은 곳을 같이 보기(<b>MAL</b>). 결론: <b>여러 기준을 조합</b> (p.32)</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p1"><span class="sum-pn">11-1</span>Uncertainty in Parameter Space: Bayes by Backprop</a>
+    <p class="sum-p1">Ensemble(모델 여러 개) → MC Dropout(mask 샘플) → BBB(weight 자체를 샘플)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-1-1"><span class="sum-no">11-1-1</span><b>Bayesian Neural Network (Bayes by Backprop, BBB)</b></a><span class="sum-d">weight를 값 하나 대신 <b>분포</b>로 학습 · <span class="math">w ~ q(w|θ), θ = (μ, σ)</span>(<b>mean·variance</b>) · posterior를 <b>variational inference</b>로 근사 (p.4–5)</span><span class="sum-t">MC Dropout은 mask를, BBB는 <b>weight 자체</b>를 뽑아</span></li>
+      <li><a class="sum-k" href="#l11-1-2"><span class="sum-no">11-1-2</span><b>Training objective</b></a><span class="sum-d"><span class="math">L(θ) = KL[q(w|θ) ‖ p(w|D)] = KL[q(w|θ) ‖ p(w)] − E<sub>q(w|θ)</sub>[log p(D|w)]</span> · p(w) <b>prior</b>(데이터 보기 전) · p(D|w) <b>likelihood</b> · p(w|D) <b>posterior</b>(추정 목표) (p.6)</span><span class="sum-t">KL 오른쪽은 처음엔 <b>true posterior</b>, 전개하면 <b>prior</b>. 둘을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l11-1-3"><span class="sum-no">11-1-3</span><b>Reparameterization &amp; BBB process</b></a><span class="sum-d"><span class="math">ε ~ N(0, I)</span> 샘플 → <span class="math">w = μ + log(1 + exp ρ) ∘ ε</span> → <span class="math">f = log q(w|θ) − log p(w)p(D|w)</span>의 gradient로 <b>μ, ρ</b> update (<b>reparameterization trick</b>, p.6–7)</span><span class="sum-t">softplus <span class="math">log(1 + exp ρ)</span>는 σ를 <b>음수 아니게</b> 하려는 것. p.5는 θ = (μ, σ), p.7은 θ = (μ, ρ)</span></li>
+      <li><a class="sum-k" href="#l11-1-4"><span class="sum-no">11-1-4</span><b>Inference · MC Dropout vs BBB</b></a><span class="sum-d">weight 여러 번 샘플 → 예측이 흔들리는 정도 = <b>epistemic</b> uncertainty (p.8) · MC Dropout = <b>mask</b> 샘플, 간단·효율적 ↔ BBB = <b>weight</b> 샘플, 더 principled지만 <b>비쌈</b> (p.9)</span><span class="sum-t">장단점(principled ↔ <b>비쌈</b>)을 바꾼 지문 조심</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p2"><span class="sum-pn">11-2</span>Loss Prediction: Learning Loss for Active Learning</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-2-1"><span class="sum-no">11-2-1</span><b>Learning Loss for Active Learning</b></a><span class="sum-d">unlabeled sample의 <b>training loss를 예측</b> → 예측 loss가 <b>가장 큰</b>(어려울 가능성이 큰) <b>top-K</b>를 annotate (p.10, 14) · random·entropy·core-set보다 좋음 (p.15)</span><span class="sum-t">핵심 주장: loss 예측을 <b>학습</b>하는 게 <b>hand-crafted</b> acquisition function보다 잘 고른다 (p.15)</span></li>
+      <li><a class="sum-k" href="#l11-2-2"><span class="sum-no">11-2-2</span><b>Loss Prediction Module</b></a><span class="sum-d">backbone에 붙인 <b>가벼운</b> network · 입력 = backbone의 <b>중간 feature</b> · 출력 = 예측 training loss (p.11)</span><span class="sum-t">입력은 이미지가 아니라 backbone <b>중간 feature</b></span></li>
+      <li><a class="sum-k" href="#l11-2-3"><span class="sum-no">11-2-3</span><b>Ranking loss (why not MSE)</b></a><span class="sum-d">절대 loss는 학습 중 <b>계속 변해</b> MSE 회귀가 <b>불안정</b> (p.12) → 두 sample 중 <b>어느 쪽 loss가 큰지</b>만 맞힘: <span class="math">L<sub>loss</sub> = max(0, −𝟙(l<sub>i</sub>, l<sub>j</sub>) · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>, 𝟙 = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, else −1 (p.13)</span><span class="sum-t">정확한 loss 값이 아니라 <b>상대 순위</b>를 예측</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p3"><span class="sum-pn">11-3</span>Adversarial Setup: VAAL</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-3-1"><span class="sum-no">11-3-1</span><b>VAAL key idea</b></a><span class="sum-d">VAAL(Variational Adversarial Active Learning): task uncertainty 대신 <b>data 분포</b>를 학습 · <b>β-VAE</b> latent + labeled/unlabeled discriminator → labeled set과 <b>가장 다른</b> sample 선택 (p.16)</span><span class="sum-t">묻는 게 '가장 uncertain?'에서 '<b>가장 덜 대표된</b>(least represented)?'로 바뀜 (p.16)</span></li>
+      <li><a class="sum-k" href="#l11-3-2"><span class="sum-no">11-3-2</span><b>VAAL 4 steps</b></a><span class="sum-d">① β-VAE로 labeled·unlabeled를 <b>공유 latent</b>에 ② z로 discriminator 학습: <span class="math">L<sub>D</sub> = −E[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − E[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span> ③ D가 <b>unlabeled</b>로 본 sample → query ④ labeled set에 추가, <b>task learner</b> 재학습 (p.17–20)</span><span class="sum-t">고르는 기준은 예측 uncertainty가 아니라 <b>분포 coverage</b> (p.20)</span></li>
+      <li><a class="sum-k" href="#l11-3-3"><span class="sum-no">11-3-3</span><b>Observation · Why</b></a><span class="sum-d">uncertainty 기반(MC Dropout, DBAL)보다 좋고 <b>budget이 작을 때</b> 특히 효과적 (p.21) · 이유: <b>덜 대표된</b> sample을 고르고 prediction confidence에 <b>안 기댐</b> (p.22)</span><span class="sum-t">Takeaway: 분포 기반 선택이 uncertainty 기반보다, 특히 초기에 더 효과적<b>일 수 있다</b>(can be). 'always'로 단정한 지문 조심</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p4"><span class="sum-pn">11-4</span>Minimax Active Learning (MAL)</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-4-1"><span class="sum-no">11-4-1</span><b>MAL key idea</b></a><span class="sum-d"><b>VAAL 확장</b>: representativeness + uncertainty · classifier에 <b>uncertain</b>하고 <b>동시에</b> labeled set에 <b>덜 대표된</b> sample 선택 (p.23, 27)</span></li>
+      <li><a class="sum-k" href="#l11-4-2"><span class="sum-no">11-4-2</span><b>Components F · C · D</b></a><span class="sum-d"><b>F</b>(encoder): 공유 latent, 분포 gap 축소 · <b>C</b>(classifier): unlabeled entropy <b>maximize</b> → informative sample · <b>D</b>(discriminator): labeled vs unlabeled → <b>representativeness</b> (p.24–26)</span></li>
+      <li><a class="sum-k" href="#l11-4-3"><span class="sum-no">11-4-3</span><b>Minimax optimization</b></a><span class="sum-d">Step 1: labeled로 F·C를 cross entropy 학습 · Step 2: unlabeled 예측 entropy L<sub>Ent</sub>로 <span class="math">min<sub>F</sub> max<sub>C</sub></span> 게임, <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>, <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span> (p.28–29)</span><span class="sum-t"><b>F는 minimize, C는 maximize</b>(부호 <b>+</b> = gradient ascent). 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l11-4-4"><span class="sum-no">11-4-4</span><b>Sampling strategy · results</b></a><span class="sum-d">D score가 <b>0에 가까울수록</b>(diversity) + C의 entropy가 <b>높을수록</b>(uncertainty) 선택 (p.30) · 모든 budget에서 최고, <b>low-label(5–10%)</b>에서 개선 최대 · 둘을 합친 게 하나만 쓸 때보다 좋음 (p.31)</span><span class="sum-t">D score <b>0 근처</b> = 낯선 sample → 선택. 1 근처 = labeled set과 닮음 (해석: VAAL L<sub>D</sub>에서 labeled → 1)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l11-p5"><span class="sum-pn">11-5</span>Design Principles</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l11-5-1"><span class="sum-no">11-5-1</span><b>Design Principles</b></a><span class="sum-d"><b>Uncertainty</b>: 모델이 <b>가장 확신 없는</b> sample? · <b>Representativeness</b>: unlabeled 분포를 가장 잘 덮는 sample? · <b>Learning Impact</b>: 모델을 가장 많이 개선할 sample? · Takeaway: heuristic 하나 말고 <b>여러 기준을 조합</b> (p.32)</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l11-5-1"><span class="sum-no">표</span><b>방법 ↔ 원칙 (정리)</b></a><span class="sum-d">MC Dropout · BALD · BBB = Uncertainty · VAAL = Representativeness · Learning Loss ≈ Learning Impact (어려운 sample이 모델을 더 개선할 거라 기대, p.10) · MAL = Uncertainty + Representativeness · Expected Model Change(L10)도 Learning Impact 쪽 (매핑은 슬라이드 밖 정리)</span></li>
+    </ul>
+  </div>
+</div>

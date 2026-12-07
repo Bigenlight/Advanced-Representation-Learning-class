@@ -1,0 +1,119 @@
+<h3 id="l09-p6">넓히기: Beyond CAM (p.62–95)</h3>
+  <p>p.2 목차(1–4) 밖의 최신 논문 세 편이지만 슬라이드에 있으니 시험 범위야. 출발점은 CAM의 두 약점(<b>가장 discriminative한 곳만</b> 켜짐, 거친 경계, p.62)이야. 셋 다 CAM 하나로 못 메우는 정보를 <b>바깥의 큰 model이나 data</b>(CLIP · DINO, web · caption, SAM)에서 빌려 와.</p>
+  <div class="methods">
+    <div class="m" id="l09-6-1"><div><span class="m-name">CD-CLIP</span><span class="m-src">Yang 2026 · p.62–74</span><small class="m-full"><span class="ab">CDA = <b>C</b>lass <b>D</b>istribution <b>A</b>ware · SBE = <b>S</b>uper-class <b>B</b>oundary <b>E</b>xploration (p.66 그림)</span><span class="pt">Leveraging Class Distributions in CLIP for Weakly Supervised Semantic Segmentation (CVPR 2026)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>CLIP이 patch마다 내는 <b>class 점수 분포 전체</b>로 "어떤 patch끼리 같은 물체인가"를 다시 매겨서 CAM을 채우고(CDA), DINO feature로 <b>어디서 멈출지</b> 경계를 가르쳐(SBE).</p>
+      <p><span class="k">문제</span>방향이 반대인 문제 두 개야. 경계를 잃지 않고 CAM을 넓혀야 해 (p.64).</p>
+      <ol>
+        <li><b>Incomplete activation</b>: CAM은 가장 discriminative한 부분만 켜. 나머지 물체 영역은 꺼진 채로 남아.</li>
+        <li><b>Inaccurate boundaries</b>: affinity로 퍼뜨려 고치면 activation이 class 경계를 넘어 배경까지 번질 수 있어(boundary leakage).</li>
+      </ol>
+      <!--slot:l09-in22-->
+      <p>용어: patch = ViT가 자른 사진 조각. <a href="#t-clip">CLIP</a>은 patch feature와 class 이름 text feature를 비교해 patch마다 <b>모든 class</b> 점수를 내. <a href="#t-dino-feature">DINO feature</a>는 label 없이 학습한 ViT feature라 물체 구조는 잘 따르지만 class 이름은 몰라.</p>
+      <p><span class="k">핵심</span>target 점수 하나로는 부족해 (p.65). 겉모습이 닮았다고 늘 같은 class는 아니야. 그래서 patch를 <b>모든 class에 대한 점수 분포</b>로 봐. 같은 class의 patch는 분포도 비슷해.</p>
+      <!--slot:l09-in23-->
+      <p>CDA (p.67–69):</p>
+      <ol>
+        <li>patch마다 class 분포: <span class="math">S<sub>a</sub> = Min-max(CosSim(F, T<sub>all</sub>))</span> (F = CLIP patch feature, T<sub>all</sub> = target + super-class(상위 묶음 class) text feature).</li>
+        <li>두 patch 분포를 <a href="#t-js-divergence">JS divergence</a>로 비교해. <b>small</b> JS = 비슷한 분포. <span class="math">S<sub>d</sub> = (1 − D<sub>JS</sub>(Softmax(S<sub>a</sub>) ‖ Softmax(S<sub>a</sub>)<sup>T</sup>)) / τ</span></li>
+        <li>원래 affinity A<sub>init</sub>(MHSA attention)을 분포 유사도로 걸러: <span class="math">A<sub>d</sub> = Softmax(S<sub>d</sub>) · A<sub>init</sub></span></li>
+        <li>CAM을 퍼뜨려: <span class="math">M<sub>re</sub><sup>c</sup> = M<sub>init</sub><sup>c</sup> · (A<sub>d</sub>)<sup>t</sup></span>. 강하게 켜진 머리에서 분포가 비슷한 몸통으로 번져.</li>
+      </ol>
+      <p>SBE (p.70–71): 넓혔으면 이제 <b>어디서 멈출지</b>가 필요해.</p>
+      <ol>
+        <li>super-class <a href="#t-prototype">prototype</a>: CLIP super-class CAM을 seed로, 그 자리의 DINO feature를 평균해.</li>
+        <li>prototype CAM: prototype과 모든 DINO patch를 비교해 super-class 영역 전체를 경계까지 복원해.</li>
+      </ol>
+      <!--slot:l09-in24-->
+      <p>Loss (p.72): <span class="math">L = L<sub>seg</sub> + λ<sub>1</sub> L<sub>b</sub></span>. 경계 loss L<sub>b</sub>(Dice)는 사진에 super-class가 <b>2개 이상</b>일 때만 걸어. 경계 supervision은 서로 다른 super-class가 같이 있을 때 의미가 있어서야 (p.73).</p>
+      <p><span class="k">왜 돼?</span>넓히는 힘(CDA)과 멈추는 힘(SBE)을 따로 둬 (p.74). SBE에선 CLIP이 이름표, DINO가 모양을 맡아 (p.71).</p>
+      <p><span class="k">결과</span>p.73 (비중 낮음): CDA로 CAM mIoU 70.1 → 80.3. SBE는 CAM 자체보다 최종 segmentation을 더 많이 올려. activation을 <b>넓히는 게 아니라</b> decoder의 <b>경계 학습</b>을 돕기 때문이야.</p>
+      <p><span class="k">차이</span>기존 affinity(MHSA, SEAM의 PCM)는 <b>feature(겉모습) 유사도</b>로 퍼뜨려. CDA는 <b>class 분포 유사도</b>로 먼저 걸러. 경계는 SEC가 CRF로, SBE는 DINO prototype으로 잡아.</p>
+      <p class="src-q"><span class="k">원문</span>"A patch is characterized not only by its target-class score, but by its distribution over all classes." (p.65)</p>
+    </div></div>
+
+    <div class="m" id="l09-6-2"><div><span class="m-name">Learning from the Web (Liu)</span><span class="m-src">Liu 2024 · p.75–85</span><small class="m-full"><span class="ab">WILSS = <b>W</b>eakly-supervised <b>I</b>ncremental <b>L</b>earning for <b>S</b>emantic <b>S</b>egmentation</span><span class="pt">Learning from the Web: Language Drives Weakly-Supervised Incremental Learning for Semantic Segmentation (ECCV 2024)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>옛 학습 사진을 버린 상태에서, 새 class는 web 검색으로 배우고 옛 class는 저장해 둔 caption으로 web에서 비슷한 사진을 다시 받아 복습해.</p>
+      <p>용어: <a href="#t-incremental-learning">incremental learning</a> = step마다 새 class를 더 배우는 설정. <a href="#t-catastrophic-forgetting">catastrophic forgetting</a> = 새 class를 배우다 옛 class를 잊는 현상. <a href="#t-rehearsal">rehearsal</a> = 옛 사진을 섞어 보여 줘 막는 것(보통 옛 사진 저장이 필요해).</p>
+      <p><span class="k">문제</span>초기 model만 남고 원래 학습 사진은 없어 (p.77). 어려움 셋 (p.78): ① web 사진은 분포가 달라 ② 검색어는 noisy한 <b>single-class</b> label만 줘 ③ 새 class를 배우면 옛 class를 잊어. 그래서 web이 새 지식과 옛 기억을 <b>둘 다</b> 줘야 해.</p>
+      <p><span class="k">핵심</span>web 사진이 curated data를, caption이 사람이 단 label을 대신해 (p.79). 언어(검색어 · caption)가 검색 · labeling · filtering · rehearsal을 다 맡아 (p.80).</p>
+      <ol>
+        <li><b>Retrieve</b>: 새 class는 class 이름으로, 옛 class는 저장한 caption으로 web 검색.</li>
+        <li><b>Filter</b>: domain filtering(분포 밖 사진 제거) + caption filtering(의미 안 맞는 사진 제거).</li>
+        <li><b>Generate supervision</b>: caption → multi-label, 이전 model → pixel pseudo-label.</li>
+        <li><b>Update</b>: web 사진으로 새 class 학습, 원본 저장 없이 옛 class 복습.</li>
+      </ol>
+      <!--slot:l09-in25-->
+      <p>새 class 쪽 (p.81): class 이름은 사진을 <b>찾고</b>, caption은 label을 <b>정해</b>. 검색어 "Dog"는 {dog}만 주지만, caption은 보이는 물체를 다 말해서 cat · sofa까지 label이 돼. domain filtering은 dataset을 닮은 사진만 남겨 (<span class="math">p<sub>ds</sub> / p<sub>web</sub> &gt; 1</span>).</p>
+      <p>옛 class 쪽 (p.82–83): <b>사진 대신 caption을 저장</b>해. 저장된 caption q'로 web 검색 → 받은 사진에 새 caption q''를 달고, q'와 q''의 명사가 비슷한 의미 계열이면 rehearsal에 써. caption = 검색 열쇠, web = 외부 memory.</p>
+      <!--slot:l09-in26-->
+      <p><span class="k">왜 돼?</span>사진은 이미 web에 있어. 다시 찾아올 열쇠(caption)만 들고 있으면 돼. caption 검색은 class 이름 검색보다 의미가 풍부한 사진을 가져와 (p.84).</p>
+      <p><span class="k">결과</span>p.84–85 (비중 낮음): filtering과 caption은 같이 쓸 때 가장 좋아. caption rehearsal은 step이 많은 설정(10–1)에서 특히 도움이 돼.</p>
+      <p><span class="k">차이</span>기존 web supervision(예: 9-4-2 Shen)에선 web이 curated dataset을 <b>보충</b>했어. 여기선 web이 dataset을 <b>대체</b>하고 옛 class의 memory 역할까지 해 (p.77, 85).</p>
+      <p class="src-q"><span class="k">원문</span>"The class name retrieves images; the caption determines their labels." (p.81)</p>
+    </div></div>
+
+    <div class="m" id="l09-6-3"><div><span class="m-name">WISH</span><span class="m-src">Kweon &amp; Yoon 2025 · p.86–95</span><small class="m-full"><span class="pt">WISH: Weakly Supervised Instance Segmentation using Heterogeneous Labels (CVPR 2025) ← slide엔 cite 없음</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>tag · point · box가 섞인 dataset을 한 model로 학습하는 instance segmentation 방법이야. SAM의 prompt space를 weak label들의 공용어로 써.</p>
+      <p>질문 (p.86): 예산이 고정이면, 모든 사진에 같은 종류의 weak label을 달아야 할까?</p>
+      <p>용어: <a href="#t-instance-segmentation">instance segmentation</a> = 물체마다 따로 mask를 내는 task. tag = class 목록(위치 없음), point = 물체마다 점, box = 물체마다 box. <a href="#t-sam">SAM</a>(Segment Anything Model) = <a href="#t-prompt">prompt</a>(점 · box)를 받아 mask를 내는 큰 pretrained model(prompt당 후보 3개, p.94). <a href="#t-object-query">object query</a> = Mask2Former에서 물체 하나를 맡는 학습 벡터.</p>
+      <p><span class="k">문제</span>기존 WSIS<span class="fn">(<b>W</b>eakly <b>S</b>upervised <b>I</b>nstance <b>S</b>egmentation)</span>는 dataset 전체에 label 종류 <b>하나</b>만 써 (homogeneous, p.87, 95). tag는 싸지만 위치가 없고, box는 정확하지만 비싸. point는 중간이야.</p>
+      <p><span class="k">핵심</span><b>Heterogeneous</b> supervision: 사진마다 다른 종류의 label을 달 수 있고, model <b>하나</b>가 다 배워 (p.87). 형식이 다른 label을 <b>SAM의 prompt space</b>라는 공용어로 옮겨 비교해 (p.88).</p>
+      <!--slot:l09-in27-->
+      <ol>
+        <li>weak label → prompt latent: point · box는 그대로 prompt가 되고, tag는 point prompt로 바꿔 넣어.</li>
+        <li>query가 latent를 예측해: <span class="math">Ẑ = H<sub>prompt</sub>(Q)</span> (Q = object queries, H<sub>prompt</sub> = prompt prediction head).</li>
+        <li>Multi-stage matching (p.89–90): class = <b>what</b>, prompt = <b>where</b>(Ẑ와 label latent의 KLD), mask = <b>which SAM mask</b>(후보 3개 중 예측에 가장 가까운 것). 세 cost 가중합으로 <a href="#t-hungarian-matching">Hungarian matching</a>이 예측과 weak label을 1:1로 짝지어.</li>
+        <li>tag → point (p.91): CAM의 local maxima(peak)를 positive point prompt로 써. SAM이 점마다 instance mask를 내고, 겹치는 mask는 묶어서 instance를 나눠.</li>
+        <li>self-enhancement (p.94): 현재 instance mask로 CAM을 다듬어. 나아진 CAM이 더 좋은 point prompt를 줘.</li>
+      </ol>
+      <!--slot:l09-in28-->
+      <!--slot:l09-in28a-->
+      <p><span class="k">왜 돼?</span>tag는 싸서 많이 달 수 있어 <b>coverage</b>를, point · box는 <b>localization</b>을 줘 (p.93). SAM prompt space가 label 종류 사이로 정보를 옮겨.</p>
+      <p><span class="k">결과</span>p.92 (비중 낮음): 총예산 <span class="math">N<sub>t</sub>β<sub>t</sub> + N<sub>p</sub>β<sub>p</sub> + N<sub>b</sub>β<sub>b</sub> = ζ</span>가 같으면 섞는 게 한 종류만 쓰는 것보다 좋을 수 있어 (tag + box 48.3 &gt; tag만 46.0 · box만 45.1 AP). N = 그 label을 단 사진 수, ζ = 고정된 총예산이야.</p>
+      <p><span class="k">차이</span>CAM 모양 전체가 아니라 <b>봉우리 위치만</b> 써. 모양은 SAM이 그려. 결론 (p.95): 최적의 supervision은 label 한 종류가 아니라 여러 label의 <b>portfolio</b>일 수 있어.</p>
+      <p class="src-q"><span class="k">원문</span>"Cheap labels provide breadth, while strong labels provide spatial precision." (p.93)</p>
+    </div></div>
+  </div>
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유라 시험 범위가 아니야.</p>
+    <ul>
+      <li>CAM의 <span class="math">S<sub>c</sub> = 평균<sub>x,y</sub> M<sub>c</sub>(x, y)</span> ↔ VDN의 <span class="math">Q<sub>tot</sub> = Σ<sub>i</sub> Q<sub>i</sub></span> (credit assignment).</li>
+      <li>SEC Constrain ↔ 개선 연산자(CRF, AlphaZero의 MCTS)로 만든 target을 따라가는 distillation.</li>
+      <li>SEAM ↔ DrQ · RAD augmentation은 Q를 <b>invariant</b>하게, pixel heatmap policy는 <b>equivariant</b>해야 해.</li>
+      <li>Boxly recursive training ↔ fitted Q iteration. bootstrapping error가 쌓이는 위험도 같아.</li>
+      <li>CD-CLIP ↔ state를 Q값 하나가 아니라 policy 분포 <span class="math">π(·|s)</span> 전체로 비교. <span class="math">(A<sub>d</sub>)<sup>t</sup></span> ↔ transition matrix를 t번 곱하기.</li>
+      <li>Liu ↔ replay buffer에 transition 대신 검색어만 넣기.</li>
+      <li>WISH의 label 섞기 ↔ 싼 play data + 소량 expert demo 섞기.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>Priors = 특정 사진과 <b>무관한</b> 믿음, Hints = 사진마다 받는 <b>간접</b> supervision (p.5).</li>
+    <li>Gray box = network 안의 activation <b>또는</b> gradient를 써 (p.20). White box(CAM)는 map을 얻을 때 따로 gradient 계산이 <b>필요 없어</b> (p.25).</li>
+    <li>gradient saliency가 noisy한 건 <b>pixel 단위</b> sensitivity라서야(salt-and-pepper, p.21). SmoothGrad는 <b>입력 사진</b>에 noise를 넣고 gradient를 <b>평균</b>해 (p.22).</li>
+    <li>CAM 구조: FC를 <b>빼고</b> GAP + 1×1 conv를 <b>넣어</b> (p.24).</li>
+    <li>Seeds: <b>high</b> → foreground, <b>low</b> → background (p.27).</li>
+    <li>SEC: Seeding = CAM seed, Expansion = image label + <b>GWRP</b>, Constrain = <b>CRF</b>로 경계 (p.31).</li>
+    <li>CAM = class-<b>specific</b>이지만 일부만, saliency = class-<b>agnostic</b>이지만 물체 전체 (p.34).</li>
+    <li>SEAM = <b>equivariant</b>(invariant 아님). 변환을 <b>보정한 뒤</b> 비교해 (p.35–36).</li>
+    <li>Hide-and-Seek = <b>random</b>하게 가림, Adversarial Erasing = <b>가장 discriminative한 곳</b>을 지움 (p.39).</li>
+    <li>Takeaways: classifier만 학습하고 segmentation 기대 ✗, spatial continuity prior ~, 학습을 바꿔 object extent 덮기 ✔ (p.42).</li>
+    <li>Webly: annotation cost를 아끼고 label noise를 떠안아 (p.44). <b>Model-T</b> = web 사진 거르기 · target CAM, <b>Web-SEC</b> = web 사진으로 학습해 target에 적용하는 pixel classifier (p.45–47).</li>
+    <li>Boxly: 예측을 pseudo-label로 재학습 + 입력 mask 개선(GrabCut++) → fully supervised의 ~95% (p.56, 60). Rectangles만으로는 95%가 아니야 (p.57).</li>
+    <li>CD-CLIP: <b>small</b> JS = similar. CDA = completeness, SBE = boundary. boundary loss는 super-class <b>2개 이상</b>일 때만 (p.69, 72, 74).</li>
+    <li>Liu: <b>caption</b>을 저장하고 사진은 저장 안 해. class 이름은 <b>검색</b>, caption은 <b>label</b> (p.81–82).</li>
+    <li>WISH: tag = coverage(breadth), point · box = localization(precision). class = what, prompt = where, mask = which SAM mask (p.90, 93).</li>
+  </ul></div>
+  <div class="note next"><span class="tag">다음으로</span><p>p.96은 Active learning 예고로 끝나. WISH가 예산 안에서 <b>어떤 종류의</b> label을 살지 물었다면, active learning(L10)은 <b>어느 sample에</b> label을 달지 물어.</p></div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <!--keep:L09D-1-->
+    <!--keep:L09D-2-->
+    <!--keep:L09D-3-->
+  </div>
+  <label class="done"><input type="checkbox" id="done-l09" data-done="l09">다 봤음</label>
+</section>
+
+<!-- ============ L10 ============ -->
+<section id="l10">
+  <div class="ch-head"><span class="ch-num">L10</span>

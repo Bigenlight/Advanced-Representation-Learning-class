@@ -1,0 +1,152 @@
+<h3 id="l10-p2">Sampling Strategy ①: 한 모델의 uncertainty (p.8–13)</h3>
+  <p>목차의 두 번째 덩어리 "Sampling Strategy (Query Strategies)"(p.8–23)는 길어서 세 파트로 나눴어. 이 파트는 모델 <b>하나</b>의 예측 확률 <span class="math">P<sub>θ</sub>(y|x)</span>만 보고 "얼마나 헷갈리나"를 재.</p>
+  <div class="methods">
+    <div class="m" id="l10-2-1"><div><span class="m-name">Uncertainty Sampling</span><span class="m-src">p.9–10</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>지금 모델이 가장 자신 없어 하는 sample에 label을 달아.</p>
+      <p><span class="k">문제</span>"<b>Not all</b> unlabeled samples are <b>equally informative</b>." (p.9) random으로 뽑으면 이미 잘 맞히는 sample에도 label을 써. 그건 모델을 거의 안 바꿔서 budget 낭비야 (해석).</p>
+      <p><span class="k">핵심</span>"Label the samples that the <b>current model is least confident</b> about." "<b>Samples near the decision boundary</b> often provide the <b>greatest learning benefit</b>." (p.9)</p>
+      <p><a href="#t-decision-boundary">decision boundary</a>는 모델이 class를 가르는 경계선이야. 경계 위에선 두 class 확률이 거의 같아서 모델이 망설여 (보충, 슬라이드엔 그림만 있어). 슬라이드 문장은 "<b>often</b>"이야. 경계 근처가 항상 최고라는 단정은 아니야.</p>
+      <!--slot:l10-in03-->
+      <p><span class="k">어떻게</span>p.10: "How uncertain is this probability?" <span class="math">P<sub>θ</sub>(y|x)</span>. 모델이 내는 건 확률 벡터 하나라서, 이걸 숫자 하나 U로 바꾸는 게 일이야.</p>
+      <ol>
+        <li>지금 모델로 unlabeled sample마다 softmax 확률 <span class="math">P<sub>θ</sub>(y|x)</span>를 구해.</li>
+        <li>"Three common measures" (p.10) 중 하나로 확률 벡터를 점수 <span class="math">U(x)</span> 하나로 바꿔: Least Confidence, Margin Sampling, Entropy.</li>
+        <li>가장 불확실한 b개를 골라. LC · Entropy는 U가 큰 쪽, Margin은 U가 작은 쪽이야.</li>
+        <li>사람에게 label을 받고 다시 학습해.</li>
+      </ol>
+      <p>세 측도의 차이는 확률의 <b>어디까지</b> 보느냐야: top-1만(LC) / top-2(Margin) / 분포 전체(Entropy).</p>
+      <p><span class="k">왜 돼?</span>(해석) boundary에서 먼 sample은 이미 확실히 맞혀서 label을 달아도 "역시 class 1이네"로 끝나. boundary 근처 sample의 label은 boundary가 어디를 지나야 하는지 직접 알려 줘. 같은 label 한 개로 얻는 게 커.</p>
+      <p><span class="k">차이</span>모델 <b>하나</b>의 확률만 봐. 다음 파트 QBC(10-3)는 모델 <b>여러 개</b>가 얼마나 갈리나를 봐. 그리고 확률 하나로는 "data가 원래 애매해서" 헷갈리는 건지 "모델이 덜 배워서" 헷갈리는 건지 구분이 안 돼 (해석).</p>
+      <ul>
+        <li>p.30의 흐린 사진은 모델마다 entropy가 High라서 uncertainty 점수가 높게 나와. 그런데 slide는 "Labeling this sample is unlikely to significantly improve the model."이라고 해.</li>
+        <li>p.31처럼 모델마다 "individually confident"한 sample은 모델 하나만 보면 entropy가 Low라서 놓칠 수 있어.</li>
+        <li>이 구분은 10-5(aleatoric vs epistemic, BALD)에서 다뤄.</li>
+      </ul>
+      <p>L07과 방향이 반대인 것도 함정이야 (연결). FixMatch는 confidence가 threshold를 <b>넘는</b> 확실한 sample을 <b>모델이</b> pseudo label로 써. active learning은 confidence가 <b>가장 낮은</b> sample을 <b>사람에게</b> 보내.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain uncertainty sampling in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> Not all unlabeled samples are equally informative, so labeling random samples may spend the budget on samples that add little. Uncertainty sampling labels the samples that the current model is least confident about, because samples near the decision boundary often provide the greatest learning benefit. It uses the probability output of a single model, measured by least confidence, margin, or entropy, while query-by-committee measures disagreement among multiple models.</p>
+        <p class="en"><b>Definition.</b> "Label the samples that the current model is least confident about." (p.9) <b>↔ Trap.</b> "Uncertainty sampling labels the samples that the current model is most confident about." → <b>False.</b> Corrected: "…the samples that the current model is <i>least</i> confident about, which often lie near the decision boundary."</p>
+        <p class="en"><b>What is it for?</b> <i>The uncertainty measure</i>: it turns the probability vector P<sub>θ</sub>(y|x) into one number so that unlabeled samples can be ranked; without it, there is no way to say which sample is the most uncertain.</p>
+        <ol class="en">
+          <li>Compute P<sub>θ</sub>(y|x) for every unlabeled sample with the current model.</li>
+          <li>Convert it into an uncertainty score U(x) (least confidence, margin, or entropy).</li>
+          <li>Select the most uncertain samples and send them to a human annotator.</li>
+          <li>Retrain the model on the enlarged labeled set and repeat.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Score: one current model / Labels: a human annotator / Retrained: that model.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-2-2"><div><span class="m-name">Least Confidence</span><span class="m-src">p.11</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>1등 class의 확률이 낮을수록 먼저 골라.</p>
+      <p><span class="k">문제</span>확률 벡터를 숫자 하나로 바꾸는 가장 단순한 방법이 필요해. 제일 먼저 떠오르는 건 "모델이 자기 예측을 얼마나 믿나"야 (해석, p.10 → p.11 흐름).</p>
+      <p><span class="k">핵심</span>Predict <span class="math">ŷ = argmax<sub>y</sub> P(y|x)</span>, Acquisition score <span class="math">U(x) = 1 − P(ŷ|x)</span>. "Uses <b>only the highest</b> predicted probability". "<b>Lower confidence → Higher priority</b>" (p.11)</p>
+      <ul>
+        <li><span class="math">ŷ</span>: argmax로 고른 1등 class, 곧 모델의 예측이야.</li>
+        <li><span class="math">P(ŷ|x)</span>: 그 1등 class의 확률, 곧 모델의 <b>confidence</b>야. p.11은 θ를 빼고 <span class="math">P(y|x)</span>로 썼는데 p.6의 <span class="math">P<sub>θ</sub>(y|x)</span>와 같은 classifier 확률이야.</li>
+        <li><span class="math">1 − P(ŷ|x)</span>: 1에서 빼서 뒤집어. confidence가 낮을수록 U가 커지고, <b>U가 큰 sample부터</b> 골라.</li>
+        <li>범위 (보충, 슬라이드 밖): 1등 확률은 최소 1/K(완전 uniform), 최대 1이야. 그래서 U는 0(완전 확신)부터 1 − 1/K까지야. 3-class면 최대 0.667이야.</li>
+      </ul>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>지금 모델로 unlabeled sample마다 softmax 확률 <span class="math">P(y|x)</span>를 구해.</li>
+        <li>가장 큰 확률 하나를 뽑아: <span class="math">P(ŷ|x) = max<sub>y</sub> P(y|x)</span>.</li>
+        <li><span class="math">U(x) = 1 − P(ŷ|x)</span>를 계산해서 U가 가장 큰 b개를 골라.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 1등 확률조차 낮다는 건 모델이 어느 class라고도 자신 있게 말 못 한다는 뜻이야. 그런 sample은 경계 근처에 있거나 여러 class 사이에 걸쳐 있어서, label이 모델을 많이 바꿀 가능성이 커.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. 3-class에서 A = (0.5, 0.3, 0.2), B = (0.5, 0.25, 0.25)면 둘 다 1등이 0.5라서 U = 1 − 0.5 = 0.5로 같아. LC는 1등만 보니까 2등 · 3등이 어떻게 나뉘든 구분 못 해. A는 0.5 vs 0.3 두 class 사이에서 망설이고 B는 셋에 퍼졌는데도 같은 점수야.</p></div>
+      <p><span class="k">차이</span>LC = top-1만, Margin = top-2, Entropy = 분포 전체 (p.11–13). 2등 아래를 버리는 약점이 다음 카드 Margin의 출발점이야 (해석).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain least confidence in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> We need one number that tells how unsure the current model is about an unlabeled sample. Least confidence takes the probability of the predicted class, P(ŷ|x) with ŷ = argmax<sub>y</sub> P(y|x), and scores the sample as U(x) = 1 − P(ŷ|x), so lower confidence means higher priority. It uses only the highest predicted probability, while margin sampling uses the top two probabilities and entropy sampling uses the entire distribution.</p>
+        <p class="en"><b>Definition.</b> "Uses only the highest predicted probability" / "Lower confidence → Higher priority" (p.11) <b>↔ Trap.</b> "In least confidence, higher confidence gives higher priority." → <b>False.</b> Corrected: "<i>Lower</i> confidence gives higher priority, because U(x) = 1 − P(ŷ|x) grows as the top probability falls."</p>
+        <p class="en"><b>What is it for?</b> <i>The "1 −" in U(x)</i>: it flips confidence into an uncertainty score, so a larger U means a more uncertain sample; without it, taking the largest values would select the most confident samples.</p>
+        <ol class="en">
+          <li>Compute P(y|x) for every unlabeled sample.</li>
+          <li>Take the top probability P(ŷ|x).</li>
+          <li>Score U(x) = 1 − P(ŷ|x) and select the b samples with the largest U.</li>
+        </ol>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-2-3"><div><span class="m-name">Margin Sampling</span><span class="m-src">p.12</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>1등과 2등 확률의 차이가 작을수록 먼저 골라.</p>
+      <p><span class="k">문제</span>LC는 1등 확률만 봐서, 1등이 같은 두 sample을 구분 못 해 (10-2-2 예시). 모델이 "두 class 중 어느 쪽?"에서 망설이는지는 2등 확률까지 봐야 보여 (해석, p.11 → p.12 흐름).</p>
+      <p><span class="k">핵심</span>"Use the <b>top two</b> probabilities". <span class="math">U(x) = P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span>. "<b>Small margin → High uncertainty</b>" (p.12)</p>
+      <ul>
+        <li><span class="math">ŷ<sub>1</sub></span>: 확률이 가장 높은 class, <span class="math">ŷ<sub>2</sub></span>: 두 번째로 높은 class야.</li>
+        <li><span class="math">U(x)</span>: 1등 확률 − 2등 확률 = <b>margin</b>이야. 1등이 2등보다 얼마나 앞서 있나를 재.</li>
+        <li>방향: 여기 U는 margin 그 자체라서 <b>U가 작은 sample부터</b> 골라 (argmin). LC · Entropy는 U가 큰 쪽부터 골라서 방향이 반대야.</li>
+        <li>범위 (보충, 슬라이드 밖): one-hot이면 margin 1(완전 확신), 1등과 2등이 동률이면 0(가장 망설임)이야.</li>
+        <li>구현에선 −margin을 점수로 써서 "큰 게 먼저"로 맞추기도 해 (보충).</li>
+      </ul>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>unlabeled sample마다 softmax 확률 <span class="math">P(y|x)</span>를 구해.</li>
+        <li>확률을 큰 순서로 정렬해서 1등 <span class="math">P(ŷ<sub>1</sub>|x)</span>과 2등 <span class="math">P(ŷ<sub>2</sub>|x)</span>를 뽑아.</li>
+        <li>margin <span class="math">U(x) = P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span>를 계산하고, U가 <b>가장 작은</b> b개를 골라.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 1등과 2등이 거의 같다 = 그 두 class 사이에서 망설인다 = 그 두 class의 boundary 근처야. label 하나로 그 두 class 사이 경계를 바로잡을 수 있어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>같은 설명용 숫자로 A = (0.5, 0.3, 0.2)는 margin 0.5 − 0.3 = 0.2, B = (0.5, 0.25, 0.25)는 margin 0.5 − 0.25 = 0.25야. margin이 작은 <b>A</b>를 먼저 골라. LC로는 둘이 0.5로 같았어.</p></div>
+      <p><span class="k">차이</span>top-2만 봐서 3등 아래는 무시해. 그래서 B처럼 3등 이하가 어떻게 나뉘는지는 안 써. 고르는 방향이 LC · Entropy와 반대인 게 시험 1순위 함정이야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain margin sampling in 3 sentences, and state which samples it selects.</span></summary>
+        <p class="en"><b>Summary.</b> Least confidence looks only at the top probability, so it cannot tell whether the model is torn between two classes. Margin sampling uses the top two probabilities and computes U(x) = P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x); a small margin means high uncertainty, so the samples with the smallest margin are selected first. Unlike least confidence and entropy, where a larger score is selected first, margin sampling selects the smallest score.</p>
+        <p class="en"><b>Definition.</b> "Use the top two probabilities" / "Small margin → High uncertainty" (p.12) <b>↔ Trap.</b> "In margin sampling, samples with a large margin are selected first because they are the most uncertain." → <b>False.</b> Corrected: "Samples with a <i>small</i> margin are selected first, because a small gap between the top two probabilities means high uncertainty."</p>
+        <p class="en"><b>What is it for?</b> <i>The second-best probability P(ŷ<sub>2</sub>|x)</i>: it shows whether another class is close behind the top class; without it, the score reduces to least confidence and cannot detect a near tie.</p>
+        <ol class="en">
+          <li>Compute P(y|x) for every unlabeled sample.</li>
+          <li>Take the top two probabilities and compute the margin.</li>
+          <li>Select the b samples with the smallest margin (equivalently, the largest −margin).</li>
+        </ol>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-2-4"><div><span class="m-name">Entropy Sampling</span><span class="m-src">p.13</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>예측 분포 전체의 entropy가 높을수록 먼저 골라.</p>
+      <p><span class="k">문제</span>LC는 1등만, Margin은 2등까지만 봐. class가 많으면 나머지 class에 확률이 어떻게 퍼졌는지는 버려져 (해석, p.11–12 → p.13 흐름).</p>
+      <p><span class="k">핵심</span>"Uses the <b>entire probability distribution</b>". "<b>Higher entropy → Higher uncertainty</b>" (p.13)</p>
+      <p><span class="math">U(x) = −Σ<sub>y</sub> P(y|x) log P(y|x)</span></p>
+      <ul>
+        <li><span class="math">Σ<sub>y</sub></span>: K개 class 전부를 더해. 확률이 작은 class까지 합에 들어가.</li>
+        <li><span class="math">P(y|x) log P(y|x)</span>: 확률이 0–1이라 log P ≤ 0이고, 그래서 각 항은 0 이하야. 앞의 −가 합을 0 이상으로 뒤집어.</li>
+        <li><a href="#t-entropy">entropy</a>(Shannon entropy)는 분포가 얼마나 <b>퍼져</b> 있나를 재. one-hot (1, 0, 0)이면 0(완전 확신)이고, uniform (1/K, …, 1/K)이면 최대 log K야 (범위는 보충, 식에서 계산).</li>
+        <li>log 밑: 자연로그면 단위가 nats, 밑 2면 bits야. 밑을 바꾸면 모든 점수에 같은 상수가 곱해져서 고르는 순서는 안 바뀌어 (보충).</li>
+        <li><b>U가 큰 sample부터</b> 골라.</li>
+      </ul>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>unlabeled sample마다 softmax 확률 <span class="math">P(y|x)</span>를 구해.</li>
+        <li>class마다 <span class="math">P log P</span>를 계산해 전부 더하고 부호를 뒤집어.</li>
+        <li>U가 가장 큰 b개를 골라.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 확률이 여러 class에 고르게 퍼질수록 모델은 어느 class라고도 말을 못 해. 그 sample의 정답을 알면 줄어들 불확실성이 그만큼 커.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야 (자연로그). A = (0.5, 0.3, 0.2)는 H ≈ 1.030, B = (0.5, 0.25, 0.25)는 H ≈ 1.040이라 <b>B</b>를 먼저 골라. Margin은 A를 골랐어. LC는 둘이 같았어. 세 기준이 다른 순위를 줄 수 있다는 게 요점이야. 3-class 최대는 ln 3 ≈ 1.099야.</p></div>
+      <p>(보충, 슬라이드 밖) class가 <b>2개</b>면 세 측도가 항상 같은 순서로 골라. 1등 확률을 p (≥ 0.5)라 하면 LC = 1 − p, Margin = 2p − 1이고, Entropy도 p가 커질수록 줄어. 셋 다 p 하나로 정해지니까 순서가 같아. 차이는 K ≥ 3에서만 생겨.</p>
+      <p><span class="k">차이</span>LC · Margin은 확률 한두 개만 보고, Entropy는 전부 봐. 셋 다 <b>모델 하나</b>의 확률이라 aleatoric과 epistemic을 구분 못 하는 건 같아 (10-5에서 BALD가 이걸 다뤄).</p>
+      <p>⚠️ 모델 하나의 entropy는 BALD 첫 항과 <b>달라</b>. BALD 첫 항은 T개 모델을 <b>평균한 예측</b>의 entropy야 (p.29). p.31 case 2처럼 모델마다 확신하면서 서로 다른 답을 내면, 모델 하나의 entropy는 Low라서 Entropy Sampling이 놓쳐. 평균 예측의 entropy만 High야. p.32 범례의 Max Entropy는 MC Dropout 평균 예측에 entropy를 건 점수야 (보충, 원 논문 기준).</p>
+      <p>(RL 비유, 시험 범위 아님) 식은 SAC의 policy entropy와 같아. 쓰임은 달라: SAC는 entropy를 <b>보너스로 키워</b> exploration을 유지하고, 여기선 entropy가 큰 sample을 <b>골라서</b> label을 받아.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain entropy sampling in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> Least confidence and margin sampling look at only one or two probabilities and ignore how the rest of the distribution is spread. Entropy sampling scores a sample by U(x) = −Σ<sub>y</sub> P(y|x) log P(y|x), which uses the entire probability distribution, and higher entropy means higher uncertainty. Like least confidence and margin, it uses a single model's prediction, so it cannot separate uncertainty caused by data noise from uncertainty caused by limited model knowledge.</p>
+        <p class="en"><b>Definition.</b> "Uses the entire probability distribution" / "Higher entropy → Higher uncertainty" (p.13) <b>↔ Trap.</b> "Entropy sampling uses only the top two predicted probabilities." → <b>False.</b> Corrected: "Entropy sampling uses the <i>entire</i> probability distribution; margin sampling is the one that uses the top two."</p>
+        <p class="en"><b>What is it for?</b> <i>The minus sign</i>: log P is never positive, so the minus sign makes the score non-negative, and a larger value means a more spread-out (more uncertain) distribution. <i>The sum over all classes</i>: it lets low-probability classes contribute too; without it, the score would only reflect the top class or two.</p>
+        <ol class="en">
+          <li>Compute P(y|x) for every unlabeled sample.</li>
+          <li>Compute the entropy −Σ<sub>y</sub> P(y|x) log P(y|x).</li>
+          <li>Select the b samples with the highest entropy.</li>
+        </ol>
+      </details>
+    </div></div>
+  </div>
+
+  <p>세 기준을 한 표로 모으면 이래. 예시 숫자는 설명용이야.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>방법 (p.)</th><th>U(x)</th><th>쓰는 확률</th><th>먼저 고르는 쪽</th><th>A = (.5, .3, .2) vs B = (.5, .25, .25)</th></tr></thead>
+    <tbody>
+      <tr><td>Least Confidence (p.11)</td><td><span class="math">1 − P(ŷ|x)</span></td><td>top-1만</td><td>U 큰 쪽 ("Lower confidence → Higher priority")</td><td>0.5 vs 0.5 → 같음</td></tr>
+      <tr><td>Margin (p.12)</td><td><span class="math">P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span></td><td>top-2</td><td><b>U 작은 쪽</b> ("Small margin → High uncertainty")</td><td>0.2 vs 0.25 → A</td></tr>
+      <tr><td>Entropy (p.13)</td><td><span class="math">−Σ<sub>y</sub> P(y|x) log P(y|x)</span></td><td>전체 분포</td><td>U 큰 쪽 ("Higher entropy → Higher uncertainty")</td><td>1.030 vs 1.040 → B</td></tr>
+    </tbody>
+  </table></div>
+  <!--slot:l10-in04-->
+<!--slot:l10-vz01-->
+
+  

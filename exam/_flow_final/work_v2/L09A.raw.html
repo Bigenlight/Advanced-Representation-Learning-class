@@ -1,0 +1,129 @@
+<h2>Weakly-Supervised Learning II</h2><p class="ch-meta">96p · W11 · WSSS</p><a class="to-sum" href="#sum-l09">↑ 요약</a></div>
+  <p class="ch-q"><span class="k">질문</span>pixel label이 없는데 pixel-level target은 어디서 오나?</p>
+  <p>L08은 image label만 주고 test 때 <b>box</b>를 내라는 문제였어. L09는 한 단계 더 가. image label(또는 click, box 같은 약한 label)만 주고 test 때는 <b>pixel마다</b> class를 내라는 거야. 이 설정이 WSSS<span class="fn">(<b>W</b>eakly-<b>S</b>upervised <b>S</b>emantic <b>S</b>egmentation)</span>야. <a href="#t-semantic-segmentation">semantic segmentation</a>(사진의 모든 pixel에 class 이름을 붙이는 task)의 정답 mask는 제일 비싼 label이라서(L08 p.4: pixel labels 78 sec per instance) weak supervision이 특히 절실해.</p>
+  <p>흐름은 이렇게 가: 모자란 정보는 <b>prior</b>와 <b>hint</b> 두 군데서만 온다는 데서 출발하고 → image label로 학습한 classifier 안에서 위치를 꺼내고(<b>CAM</b>) → CAM의 두 약점(not sharp, discriminative area only)을 보강하고 → web 사진과 box처럼 다른 정보원을 끌어와. 끝엔 CLIP · DINO · SAM 같은 큰 pretrained model을 빌리는 최신 논문 세 편이 붙어. 거의 모든 방법이 결국 <b>pseudo mask</b>(사람 대신 모델이나 알고리즘이 만든 pixel label)를 만들고, 그걸 정답처럼 써서 segmentation network를 학습해.</p>
+
+  <h3 id="l09-p1">WSSS: 무엇으로 pixel을 맞히나 — Priors &amp; Hints (p.3–17)</h3>
+  <div class="methods">
+    <div class="m" id="l09-1-1"><div><span class="m-name">Fully vs Weakly supervised</span><span class="m-src">Benenson slide · p.4</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>정답을 출력과 같은 모양(pixel mask)으로 주면 fully, 다른 모양(점, image label, box)으로 주면 weakly supervised야.</p>
+      <p>p.4 그림 안 글자: "Fully supervised → <b>Directly</b> supervised", "Weakly supervised → <b>Indirectly</b> supervised".</p>
+      <p><span class="k">문제</span>pixel 정답이 제일 비싸. L08 p.4 기준으로 image label 1 sec per class, point 2.4, b-box 10, pixel labels 78 sec per instance야.</p>
+      <p><span class="k">핵심</span>기준은 test 때 내야 할 출력이야. 출력은 <a href="#t-pixel-label">pixel-level label</a>(pixel마다 class를 적은 정답 mask)인데, p.4 그림의 weakly supervised 쪽은 고양이마다 점 하나만 줘. 나머지 pixel이 고양이인지는 모델이 간접적으로 알아내야 해.</p>
+      <!--slot:l09-in01-->
+      <p><span class="k">차이</span>L08의 정의 그대로야: "Lower degree (or cheaper) annotation at train time than the required output at test time" (L08 p.4). L08은 출력이 box였고, L09는 pixel이야.</p>
+    </div></div>
+
+    <div class="m" id="l09-1-2"><div><span class="m-name">Priors</span><span class="m-src">Benenson slide · p.5–10</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진과 상관없이 참이라고 믿는 것이야. 약한 label로 모자란 정보를 채우는 두 출처 중 하나야.</p>
+      <p>"There are only two sources of information" (p.5).</p>
+      <ul>
+        <li><b>Priors</b>: "what do I believe to be true <b>independent of any particular image sample</b>"</li>
+        <li><b>Hints</b>: "<b>indirect supervision</b> received <b>for each image</b>"</li>
+      </ul>
+      <p><span class="k">핵심</span>구분 기준 하나만 외워. 사진마다 다르면 hint, 사진과 무관하면 prior야. 슬라이드의 prior 목록은 이래.</p>
+      <ul>
+        <li>Size, Location, Shape (p.6)</li>
+        <li>Number of instances, Contrast (p.7)</li>
+        <li>Boundaries, saliency (p.8): 물체 경계는 사진 edge와 겹치고, 눈에 띄는 영역이 물체일 가능성이 높아.</li>
+        <li>Class Distribution (p.9): data 전체에서 class가 어떤 비율로 나오나 ("⅔ Cats, ⅓ Cars").</li>
+        <li>Similarity across images, Similarity with external images (p.10)</li>
+      </ul>
+      <p>슬라이드엔 단어와 일부러 이상하게 합성한 사진(나무만 한 고양이 등)뿐이야. 어느 사진이 어느 prior의 예인지는 설명이 없어서, 짝짓기는 해석이야.</p>
+      <!--slot:l09-in02-->
+      <p><span class="k">왜 돼?</span>image label만으론 pixel 정답이 하나로 안 정해져. 그래서 "경계는 edge를 따른다" 같은 믿음으로 후보를 줄여. 뒤에서 boundaries는 SEC의 CRF(p.31, 연결은 해석), saliency는 Oh et al.(p.33–34)로 이어져.</p>
+      <p><span class="k">차이</span>p.8 · p.34의 saliency는 눈에 띄는 <b>물체 영역</b>이라 class를 몰라(class-agnostic). p.21–22의 <a href="#t-saliency-map">saliency map</a>은 class 점수의 <b>gradient</b>라 class마다 달라. 이름이 같은 두 개념이야. p.9의 class distribution(data 전체 비율)도 9-6-1 CD-CLIP의 class distribution(patch 하나의 class별 점수 분포)과 다른 개념이야.</p>
+    </div></div>
+
+    <div class="m" id="l09-1-3"><div><span class="m-name">Hints</span><span class="m-src">Verbeek 07 외 · p.11–17</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>사람이 사진마다 달아 주는 간접 supervision이야. 종류마다 알려 주는 게 달라.</p>
+      <ul>
+        <li><b>Image (video) label</b> (p.11–12): "Person, cat, door". 무엇이 있는지만 알려 주고 위치는 없어.</li>
+        <li><b>Image caption</b> (p.11–12): "Kattie holds the cat next to the door". class에 관계까지 담겨.</li>
+        <li><b>Click inside object</b> (p.13): 물체 안쪽 점 하나. 대략의 위치를 알려 줘.</li>
+        <li><b>Object bound boxes</b> (p.14): 위치와 대략의 범위. box 안 어느 pixel이 물체인지는 몰라.</li>
+        <li><b>Object extreme points</b> (p.15): 물체의 가장 왼쪽 · 위 · 오른쪽 · 아래 점 4개. 네 점이면 box가 바로 나와 (정의 문장은 슬라이드에 없어).</li>
+        <li><b>Scribbles</b> (p.16): 물체 위에 그은 선. 선 위의 pixel은 확실히 그 class야.</li>
+        <li><b>Eye gaze</b> (p.17): annotator가 쳐다본 곳. 그림에선 말(language)과 같이 써서 box를 찾아.</li>
+      </ul>
+      <!--slot:l09-in03-->
+      <p><span class="k">핵심</span>어떤 hint도 "어디까지가 물체인가"(경계)는 다 안 알려 줘. 그 빈칸을 prior와 모델이 채워야 해. 슬라이드는 이 목록을 비용 순으로 정렬하지 않았어.</p>
+      <p><span class="k">차이</span>뒤에서 쓰이는 곳이 다 달라. image label은 p.18–42 전체, caption은 9-6-2(caption → multi-label, p.81), click(point)과 box는 9-6-3 WISH, box는 9-5-1 Boxly에서 써.</p>
+    </div></div>
+  </div>
+
+  <h3 id="l09-p2">Image-level → Pixel-level: Gray box vs White box (p.18–27)</h3>
+  <p>여기부턴 hint 중 가장 싼 image label 하나로 출발해. image label로 학습한 classifier 안을 들여다보면 "어디를 보고 분류했나"가 나와. 그걸 꺼내는 방법이 두 갈래야.</p>
+  <div class="methods">
+    <div class="m" id="l09-2-1"><div><span class="m-name">Gray box vs White box</span><span class="m-src">p.19–20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>classifier 구조를 그대로 두고 안을 엿보면 gray box, 구조를 바꿔서 위치 정보가 저절로 나오게 하면 white box야.</p>
+      <p>목표 (p.19): "<b>Image-level labels</b> at training time" → "<b>Pixel-level labels</b> at test time".</p>
+      <!--slot:l09-in04-->
+      <p><span class="k">핵심</span>Gray box는 "Utilize the internal information in the network"야. "it identifies which areas the model focused on for classification by leveraging the <b>activations or gradients</b> within the CNN" (p.20). White box는 p.20엔 이름만 있고, 내용은 p.24–25의 CAM이야.</p>
+      <ul>
+        <li><b>Gray box</b>: 구조는 그대로 둬. 슬라이드 예시는 gradient 기반이라 map을 얻을 때 backward 계산이 필요해.</li>
+        <li><b>White box</b>: FC를 빼고 GAP + 1×1 conv로 바꿔. map이 forward 계산에서 바로 나와 ("without the need for separate gradient calculations", p.25).</li>
+      </ul>
+      <p><span class="k">차이</span>gray box 정의엔 "activations <b>or</b> gradients"가 둘 다 있어. 슬라이드 예시(9-2-2)가 gradient일 뿐이야. "gray box = gradient만"으로 외우면 T/F에서 틀려.</p>
+    </div></div>
+
+    <div class="m" id="l09-2-2"><div><span class="m-name">Gradient saliency · SmoothGrad</span><span class="m-src">Simonyan 2014 · Smilkov 2017 · p.21–23</span><small class="m-full"><span class="pt">Deep Inside Convolutional Networks: Visualising Image Classification Models and Saliency Maps (ICLR 2014 workshop)</span><span class="pt">SmoothGrad: removing noise by adding noise (arXiv 2017)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>class 점수를 입력 사진으로 미분해서 영향이 큰 pixel을 찾고(Simonyan), noise를 섞어 여러 번 재고 평균해서 잡음을 지워(SmoothGrad).</p>
+      <p><span class="k">어떻게</span>Simonyan (p.21): "Step 1) Train an ImageNet classifier." "Step 2) Calculate how much the score changes when the input is slightly modified." 식으로는 <span class="math">∂S<sub>c</sub>/∂I |<sub>I<sub>0</sub></sub></span>야. S<sub>c</sub> = class c의 점수, I = 입력 사진, |<sub>I<sub>0</sub></sub> = 지금 보는 사진에서 계산한다는 뜻이야. 이 지도가 saliency map이야.</p>
+      <p><span class="k">문제</span>"The problem is that it is <b>extremely noisy</b>." "the gradient measures sensitivity at the level of individual pixels, resulting in a "<b>salt-and-pepper</b>" appearance." (p.21). pixel 하나 단위의 미분이라 이웃 pixel끼리 값이 들쭉날쭉해.</p>
+      <!--slot:l09-in05a-->
+      <p><span class="k">어떻게</span>SmoothGrad (p.22):</p>
+      <ol>
+        <li>Train a standard CNN classifier.</li>
+        <li>Add small random noise to the images.</li>
+        <li>Calculate the gradient for each.</li>
+        <li>Average. 그림 글자: "Repeat 50 times step 2&amp;3, average result".</li>
+      </ol>
+      <p>식으로 쓰면 <span class="math">M̂<sub>c</sub>(I) = (1/n) Σ<sub>i</sub> M<sub>c</sub>(I + ε<sub>i</sub>)</span>, ε<sub>i</sub> ~ N(0, σ<sup>2</sup>)이야. M<sub>c</sub> = Simonyan의 gradient map, n = 반복 횟수(그림에선 50)야. 식은 노트 보충이고 슬라이드엔 단계만 있어.</p>
+      <!--slot:l09-in05-->
+      <p><span class="k">왜 돼?</span>pixel 단위의 들쭉날쭉한 값은 noise마다 방향이 달라서 평균하면 서로 상쇄돼. 물체 쪽에서 일관되게 큰 값만 남아. "The key point is that calculating the gradient multiple times and averaging it removes noise and yields a more meaningful saliency map." (p.22)</p>
+<!--slot:l09-vz01-->
+      <p><span class="k">문제</span>noise를 지워도 남는 한계가 있어. "Key issue: Asking apples from the oranges tree. Classifier was not built nor trained to segment objects." classifier는 "highlights only the specific regions necessary for classification rather than the entire object" (p.23). 분류용으로 만든 모델한테 segmentation을 시키는 격이야.</p>
+      <p><span class="k">차이</span>Simonyan은 gradient를 <b>한 번</b> 재고, SmoothGrad는 noise를 넣어 <b>50번</b> 재서 <b>평균</b>해. noise는 <b>입력 사진</b>에 넣어. gradient에 넣는 게 아니야. 둘 다 구조를 안 바꾸는 gray box야.</p>
+    </div></div>
+
+    <div class="m" id="l09-2-3"><div><span class="m-name">CAM</span><span class="m-src">Zhou 2016 · p.24–26</span><small class="m-full"><span class="ab"><b>C</b>lass <b>A</b>ctivation <b>M</b>apping</span><span class="pt">Learning Deep Features for Discriminative Localization (CVPR 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>classifier 끝을 GAP + 선형 layer로 바꿔서, class 점수를 위치별 기여 지도로 바로 펼쳐 봐.</p>
+      <p><span class="k">문제</span>gray box는 위치를 버리는 FC layer를 그대로 둔 채 gradient를 따로 계산해야 했고, 결과도 noisy했어.</p>
+      <p><span class="k">어떻게</span>구조를 세 단계로 바꿔 (p.24).</p>
+      <ol>
+        <li>"eliminate the FC layer": FC는 feature map을 한 줄로 펴서 다 섞는 layer라 "어느 위치에서 온 값인지"가 사라져.</li>
+        <li>"add GAP (Global Average Pooling)": <a href="#t-gap">GAP</a>은 channel마다 feature map 한 장의 평균값 하나를 내.</li>
+        <li>"add a 1×1 convolution that performs a linear combination of the features": 위치끼리는 안 섞고 channel끼리만 섞어. class마다 weight 한 벌이 있어.</li>
+      </ol>
+      <p>← slide는 "FC를 없애고 1×1 conv"라고 적었는데, 원 논문(Zhou 2016)에선 마지막 conv → GAP → <b>선형(FC) layer + softmax</b>야. GAP 뒤엔 위치가 1×1뿐이라 둘은 같은 연산이야: channel별 평균값의 선형 결합(weight w<sub>k</sub><sup>c</sup>). 시험엔 slide 표현을 쓰고, "FC를 없앤다"는 건 <b>feature map을 한 줄로 펴서 위치를 섞는 FC</b>를 뺀다는 뜻으로 읽어.</p>
+      <!--slot:l09-in06-->
+      <p><span class="k">핵심</span>분류에 쓴 weight를 feature map에 그대로 곱해 더하면 그 class의 <a href="#t-cam">CAM</a>이야. "since the network itself is designed to preserve spatial information, activation maps can be obtained directly without the need for separate gradient calculations." (p.25)</p>
+      <p><span class="math">M<sub>c</sub>(x, y) = Σ<sub>k</sub> w<sub>k</sub><sup>c</sup> f<sub>k</sub>(x, y)</span></p>
+      <p>f<sub>k</sub>(x, y) = 마지막 conv의 k번째 feature map에서 위치 (x, y)의 값, w<sub>k</sub><sup>c</sup> = feature k가 class c에 얼마나 중요한지(그림의 w<sub>1</sub>, …, w<sub>n</sub>), M<sub>c</sub> = class c의 CAM이야. 슬라이드엔 그림 속 "w<sub>1</sub> * map + w<sub>2</sub> * map + … = Class Activation Map"만 있고, 식은 노트 보충이야.</p>
+      <!--slot:l09-in07-->
+      <p><span class="k">왜 돼?</span>GAP(평균)과 선형 결합(w)이 둘 다 선형이라 순서를 바꿔도 돼. <span class="math">S<sub>c</sub> = Σ<sub>k</sub> w<sub>k</sub><sup>c</sup> (1/Z) Σ<sub>x,y</sub> f<sub>k</sub>(x, y) = (1/Z) Σ<sub>x,y</sub> M<sub>c</sub>(x, y)</span>. 즉 class 점수가 CAM의 평균이야(Z = 위치 개수, bias는 원 논문처럼 0으로 둠). 그래서 map을 얻을 땐 forward 때 계산한 feature map과 weight만 있으면 돼. classifier를 <b>학습</b>할 땐 당연히 backprop을 써.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. 2×2 feature map 두 장: f<sub>1</sub> = [[4, 0], [0, 0]](머리에 반응), f<sub>2</sub> = [[0, 0], [2, 2]](몸에 반응). dog weight w = (1, 0.5)면 M<sub>dog</sub> = [[4, 0], [1, 1]]이고 평균 1.5가 S<sub>dog</sub>와 같아. 머리 칸 4가 압도적이라 threshold하면 머리만 남아. discriminative area only 문제가 여기서 보여.</p></div>
+<!--slot:l09-vz02-->
+      <p>"Designed to Generate Per-Class Maps" (p.26). 같은 feature map에 class별 weight만 바꿔 곱하니까 class마다 지도가 하나씩 나와. 정답이 dome인 사진의 top 5 예측(palace 0.459, dome 0.195, church 0.146, altar 0.091, monastery 0.051)마다 지도가 따로 나와. 특히 palace(건물 아래 넓은 부분)와 dome(위쪽 지붕)은 확 달라. 나머지 셋(church · altar · monastery)은 서로 비슷해.</p>
+      <!--slot:l09-in08-->
+      <p><span class="k">차이</span>gray box는 <span class="math">∂S<sub>c</sub>/∂I</span>(입력 pixel 단위 gradient)라 salt-and-pepper고, CAM은 마지막 conv activation × class weight라 해상도가 conv 크기(예: 14×14, p.29)라서 뭉개져. 한계 하나는 같아: 둘 다 분류에 필요한 부분만 밝혀.</p>
+<!--slot:l09-vz03-->
+    </div></div>
+
+    <div class="m" id="l09-2-4"><div><span class="m-name">Seeds</span><span class="m-src">p.27</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>CAM에서 확실히 높은 곳은 foreground, 확실히 낮은 곳은 background로 정한 pixel label의 씨앗이야.</p>
+      <p>제목: "The Class Maps are Thresholded, to Generate Training Data". "<b>High</b> value scores → <b>Foreground</b> areas", "<b>Low</b> value scores → <b>Background</b> areas", "(This confident regions are commonly named "seeds")" ← slide 문법 그대로(This → These).</p>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>M1: GAP로 분류해 (class k: monkey).</li>
+        <li>M2: Weighted Averaging. weight로 feature map을 합쳐 M<sub>k</sub>(= CAM)를 만들어.</li>
+        <li>M3: Thresholding. 입력 크기로 resize하고 τ<sub>loc</sub>보다 큰 곳을 1로 둔 binary mask B<sub>k</sub>를 만들어.</li>
+      </ol>
+      <!--slot:l09-in09-->
+      <p><span class="k">핵심</span><a href="#t-seed">seed</a>는 물체 전체가 아니라 "확실한" 작은 영역이야. image label에서 pixel label로 가는 첫 다리야. WSSS에선 애매한 중간을 label 없이 비워 두는(ignore) 게 보통이야(노트 보충). 확신하는 pixel만 학습 target이 되게 하려는 거야.</p>
+      <p><span class="k">차이</span>p.27 그림의 τ<sub>loc</sub>는 threshold야. temperature도 EMA 계수도 아니야. 이 그림에선 C가 channel 수, k가 class라서 CAM 식의 글자와 뒤바뀌어 있어. 뒤 방법들(SEC 등)은 이 seed를 경계 안에서 키워 물체 전체를 덮으려 해.</p>
+    </div></div>
+  </div>
+
+  

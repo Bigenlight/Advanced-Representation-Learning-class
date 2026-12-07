@@ -1,0 +1,49 @@
+<h3 id="l10-p4">Sampling Strategy ③: 다른 기준과 한계 (p.20–23)</h3>
+  <p>uncertainty 말고 다른 기준 셋과, 고전 전략 전체의 한계야. 식은 없어.</p>
+  <div class="methods">
+    <div class="m" id="l10-4-1"><div><span class="m-name">Diversity Sampling</span><span class="m-src">p.20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>data 분포를 골고루 덮는 <b>representative</b> sample을 골라.</p>
+      <p><span class="k">문제</span>uncertainty 점수로 여러 장을 한꺼번에 고르면 boundary 근처의 거의 같은 sample이 몰려 뽑힐 수 있어(해석). 같은 정보에 label을 중복(redundant)으로 사는 셈이야.</p>
+      <p><span class="k">핵심</span>feature space(비슷한 sample끼리 가까이 모이는 벡터 공간)의 <b>서로 다른 영역</b>에서 골고루 뽑아. 그러면 generalization이 좋아져 (p.20). 모델이 분포 전체를 보고 배우기 때문이야 (해석).</p>
+      <p><span class="k">차이</span>uncertainty는 <b>모델</b> 기준(이 sample에 헷갈리나), <a href="#t-diversity-sampling">diversity</a>는 <b>data</b> 기준(고른 묶음이 분포를 덮나)이야. sample끼리 비슷함을 재야 해서 pairwise similarity 계산이 비싸 (p.23, 이 연결은 해석).</p>
+      <p class="src-q"><span class="k">원문</span>"Select representative samples that cover the data distribution." (p.20)</p>
+      <!--keep:L10D-1-->
+    </div></div>
+
+    <div class="m" id="l10-4-2"><div><span class="m-name">Expected Model Change</span><span class="m-src">p.21</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>label을 달면 모델을 <b>가장 많이</b> 바꿀 sample을 골라.</p>
+      <p><span class="k">문제</span>uncertainty는 "지금 헷갈리나"만 봐. label을 달아도 모델이 거의 안 바뀌면 그 label은 학습에 별 도움이 안 돼(해석).</p>
+      <p><span class="k">핵심</span>기준을 학습 영향(high training impact)으로 바꿔. 영향이 크다 = parameter update가 크고 loss가 많이 줄어.</p>
+      <p><span class="k">차이</span>uncertainty는 지금의 <b>예측 확률</b>을 봐. expected model change는 label 뒤 <b>학습에 미칠 영향</b>을 미리 계산해. label을 달기 전이라 가능한 label마다 계산해 평균내야 해서 비싸 (p.23, 이유는 해석).</p>
+      <p class="src-q"><span class="k">원문</span>"Select samples expected to change the model the most after labeling." (p.21)</p>
+      <!--keep:L10D-2-->
+    </div></div>
+
+    <div class="m" id="l10-4-3"><div><span class="m-name">Hybrid Strategy</span><span class="m-src">p.22</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>기준 여러 개를 <b>섞어서</b> 골라.</p>
+      <p><span class="k">문제</span>기준 하나만 쓰면 다른 기준이 잡는 걸 놓쳐. uncertainty만 보면 비슷한 sample이 몰리고, diversity만 보면 모델이 이미 아는 쉬운 sample도 뽑힐 수 있어(해석).</p>
+      <p><span class="k">핵심</span>슬라이드의 조합 예는 둘이야.</p>
+      <ul>
+        <li><b>uncertain + representative</b>: 모델이 헷갈리면서 분포를 대표하는 sample.</li>
+        <li><b>informative + diverse</b>: 새 정보를 주면서 이미 고른 것과 겹치지 않는 sample.</li>
+      </ul>
+      <p><span class="k">차이</span>앞 방법들은 기준 하나, hybrid는 둘 이상을 같이 봐. 요즘 active learning 방법 <b>대부분</b>이 이 방식이야 (p.22). 섞는 법은 슬라이드에 없어.</p>
+<!--slot:l10-vz03-->
+      <p class="src-q"><span class="k">원문</span>"Combine multiple criteria for better sample selection." (p.22)</p>
+      <!--keep:L10D-3-->
+    </div></div>
+
+    <div class="m" id="l10-4-4"><div><span class="m-name">Limitations</span><span class="m-src">p.23</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>고전 전략은 사람이 만든 점수라 task마다 맞는 게 다르고, 계산이 비싸고, 기준들이 따로 놀아.</p>
+      <p><span class="k">문제</span>앞 카드의 점수(Least Confidence, Margin, Entropy, QBC 계열 …)는 전부 사람이 설계한 공식이야. 어떤 task에 어떤 게 좋을지 미리 알 수 없어.</p>
+      <p><span class="k">핵심</span>p.23의 약점 세 묶음.</p>
+      <ul>
+        <li><b>Hand-crafted acquisition functions</b>: Entropy · Margin · Diversity처럼 손으로 정한 규칙이야. 모든 task에서 최고인 전략은 <b>없고</b>, dataset이 바뀌면 맞추기 어려워.</li>
+        <li><b>Computationally expensive</b>: committee models(→ QBC), pairwise similarity(→ diversity), expected model update 추정(→ expected model change), 매 acquisition round(고르기 → label → 재학습)마다 재학습. 화살표 짝은 해석.</li>
+        <li><b>Separate objectives</b>: uncertainty · diversity · expected model change가 목표가 따로 놀아.</li>
+      </ul>
+      <p><span class="k">차이</span>슬라이드는 "<a href="#t-acquisition-function">acquisition function</a> 자체를 deep network로 학습할 수 있을까?"라는 질문으로 끝나. 다음 파트(Deep Active Learning)는 그걸 학습하진 않아. deep network에서 uncertainty를 <b>제대로 재는</b> 쪽이야.</p>
+      <p class="src-q"><span class="k">원문</span>"No single strategy works best for all tasks." (p.23)</p>
+      <!--keep:L10D-4-->
+    </div></div>
+  </div>

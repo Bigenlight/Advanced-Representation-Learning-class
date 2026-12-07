@@ -1,0 +1,81 @@
+<h3 id="l10-p4">Sampling Strategy ③: 다른 기준과 한계 (p.20–23)</h3>
+  <p>지금까지는 전부 "헷갈리는 sample"을 골랐어. 이 파트는 uncertainty 말고 다른 기준 셋과, 고전 전략 전체의 한계야. 슬라이드엔 식 없이 bullet만 있어.</p>
+  <div class="methods">
+    <div class="m" id="l10-4-1"><div><span class="m-name">Diversity Sampling</span><span class="m-src">p.20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>data 분포를 골고루 덮는 대표 sample을 골라.</p>
+      <p><span class="k">문제</span>슬라이드엔 "Avoid selecting redundant samples"까지만 있어. 해석하면, uncertainty 점수만 보고 여러 개를 한꺼번에 고르면 boundary 근처의 거의 똑같은 sample이 몰려 뽑힐 수 있어. 같은 정보에 label을 중복으로 사는 셈이야. <a href="#t-diversity-sampling">diversity sampling</a>은 이걸 피해.</p>
+      <p><span class="k">핵심</span>"Select <b>representative</b> samples that <b>cover the data distribution</b>." (p.20)</p>
+      <ul>
+        <li>"Avoid selecting redundant samples": redundant = 이미 고른 sample과 거의 같은 정보를 가진 sample이야.</li>
+        <li>"Cover different regions of the feature space": feature space는 모델이 sample을 바꿔 놓은 벡터들의 공간이야. 비슷한 sample끼리 가까이 모여. 여러 영역에서 골고루 뽑으라는 뜻이야.</li>
+        <li>"Improve generalization": generalization은 학습 때 안 본 data에서도 잘 맞히는 능력이야.</li>
+      </ul>
+      <p><span class="k">왜 돼?</span>모델은 label이 달린 영역에서 배우니까, label을 여러 영역에 흩어 두면 data 분포 전체를 보고 배우게 돼. 같은 구석에서만 여러 장 사면 나머지 영역은 계속 모르는 채로 남아(해석).</p>
+      <p><span class="k">예시로 보면</span>설명용 상황이야. 한 round에 b = 3장을 고를 수 있는데, uncertainty 상위 3장이 boundary 한 구석의 거의 같은 사진이면 실제로는 1장어치 정보야. diversity는 서로 다른 영역에서 3장을 골라.</p>
+      <p><span class="k">차이</span>uncertainty는 <b>모델</b> 기준(모델이 이 sample에 헷갈리나), diversity는 <b>data</b> 기준(고른 sample들이 feature space를 덮나)이야. sample끼리 얼마나 비슷한지 재야 해서 "Pairwise similarity computation"이 비싸 (p.23, 이 짝짓기는 해석). 어떻게 고르는지 구체적인 알고리즘은 슬라이드에 없어.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain diversity sampling in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> Active learning should avoid selecting redundant samples. Diversity sampling selects representative samples that cover the data distribution, so the queried samples come from different regions of the feature space. Unlike uncertainty sampling, which asks how unsure the model is about each sample, it asks how well the selected samples cover the data, which helps generalization.</p>
+        <p class="en"><b>Definition.</b> "Select representative samples that cover the data distribution." (p.20) <b>↔ Trap.</b> "Diversity sampling selects the samples closest to the current decision boundary." → <b>False.</b> Corrected: "Diversity sampling selects representative samples that cover different regions of the feature space."</p>
+        <p class="en"><b>What is it for?</b> <i>Diversity criterion</i>: it makes the selected set cover different regions of the feature space. Without it, a batch can be filled with near-duplicate samples.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-4-2"><div><span class="m-name">Expected Model Change</span><span class="m-src">p.21</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>label을 달면 모델을 가장 많이 바꿀 sample을 골라.</p>
+      <p><span class="k">문제</span>uncertainty는 "지금 모델이 헷갈리나"만 봐. 그런데 label을 달아 줘도 모델이 거의 안 바뀐다면 그 label은 학습에 별 도움이 안 돼(해석). 그래서 기준을 "학습에 얼마나 영향을 주나"로 바꿔. "High training impact" (p.21)</p>
+      <p><span class="k">핵심</span>"Select samples expected to <b>change the model the most</b> after labeling." (p.21)</p>
+      <ul>
+        <li>"Large parameter update": 그 sample로 학습하면 weight가 크게 움직여. gradient(loss를 줄이는 방향과 크기)가 크다는 뜻이야(해석).</li>
+        <li>"Large loss reduction": 학습한 뒤 loss가 많이 줄어.</li>
+        <li>"High training impact": 위 둘을 한마디로 하면, 학습에 미치는 영향이 커.</li>
+      </ul>
+      <p><span class="k">왜 "expected"?</span>label을 달기 전이라 정답을 몰라. 그래서 가능한 label마다 모델이 얼마나 바뀔지 계산해 기대값(확률로 가중한 평균)을 내야 해(해석). 이게 p.23의 "Expected model update estimation" 비용이야.</p>
+      <p><span class="k">왜 돼?</span>모델을 많이 바꾸는 sample은 모델이 아직 모르는 걸 가르쳐 주는 sample이야. 이미 잘 맞히는 sample은 loss가 작아서 학습해도 거의 안 바뀌어(해석).</p>
+      <p><span class="k">차이</span>uncertainty는 지금 <b>예측 확률</b>만 봐. expected model change는 그 sample이 <b>학습에 미칠 영향</b>을 미리 계산해. 그래서 sample마다 가상의 update를 계산해야 해서 비싸 (p.23).</p>
+      <p>보충(시험 범위 아님): 흔한 구현은 가능한 label마다 gradient 크기를 계산하고, 현재 모델이 그 label에 주는 확률로 가중 평균하는 거야. 슬라이드엔 식이 없어.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain expected model change in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> A label is only useful if it actually changes the model. Expected model change selects the samples expected to change the model the most after labeling, that is, samples with a large parameter update, a large loss reduction, and a high training impact. Unlike uncertainty sampling, it scores the effect on training rather than the uncertainty of the current prediction, and estimating that effect is computationally expensive.</p>
+        <p class="en"><b>Definition.</b> "Select samples expected to change the model the most after labeling." (p.21) <b>↔ Trap.</b> "Expected model change selects samples expected to change the model the least, to keep training stable." → <b>False.</b> Corrected: "Expected model change selects samples expected to change the model the most after labeling."</p>
+        <p class="en"><b>What is it for?</b> <i>"Expected"</i>: the label is unknown before annotation, so the model change has to be estimated over the possible labels (interpretation). This estimation is why the slide lists "Expected model update estimation" as a cost (p.23).</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-4-3"><div><span class="m-name">Hybrid Strategy</span><span class="m-src">p.22</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>기준 여러 개를 섞어서 골라.</p>
+      <p><span class="k">문제</span>기준 하나만 쓰면 다른 기준이 잡는 걸 놓쳐(해석). uncertainty만 보면 비슷한 sample이 몰려 뽑히고(10-4-1), diversity만 보면 모델이 이미 잘 아는 쉬운 sample도 "대표"라서 뽑힐 수 있어(해석). p.23도 기준들이 "Separate objectives"로 따로 논다고 지적해.</p>
+      <p><span class="k">핵심</span>"<b>Combine multiple criteria</b> for better sample selection." (p.22)</p>
+      <ul>
+        <li>"Uncertain and representative": 모델이 헷갈리면서(10-2, 10-3), data 분포를 대표하는 sample.</li>
+        <li>"Informative and diverse": 모델에 새 정보를 주면서(p.4 "most informative"), 이미 고른 것과 겹치지 않는 sample(해석).</li>
+        <li>"Most modern active learning methods": 요즘 방법 대부분이 이렇게 섞어.</li>
+      </ul>
+      <p><span class="k">왜 돼?</span>"모델이 모르나?"와 "이미 고른 것과 다른가?"를 같이 물으면, 한 기준의 약점을 다른 기준이 메워 줘(해석).</p>
+      <p><span class="k">차이</span>앞의 방법들은 기준 하나만 써. hybrid는 "헷갈리면서(uncertainty) 서로 겹치지 않는(diversity)" 식으로 둘 이상을 같이 봐. 어떻게 섞는지는 슬라이드에 없어.</p>
+      <p>보충(시험 범위 아님): 섞는 흔한 방식 하나는, uncertainty가 높은 후보를 넉넉히 뽑은 뒤 그중 서로 멀리 떨어진 b개를 고르는 거야.</p>
+<!--slot:l10-vz03-->
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain the hybrid strategy in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> The classic criteria (uncertainty, diversity, and expected model change) are separate objectives. A hybrid strategy combines multiple criteria for better sample selection, for example samples that are both uncertain and representative, or both informative and diverse. Unlike single-criterion strategies such as uncertainty or diversity sampling, it uses several criteria at once, and most modern active learning methods are hybrid.</p>
+        <p class="en"><b>Definition.</b> "Combine multiple criteria for better sample selection." (p.22) <b>↔ Trap.</b> "Most modern active learning methods rely on a single criterion such as entropy." → <b>False.</b> Corrected: "Most modern active learning methods combine multiple criteria, such as uncertainty and representativeness."</p>
+        <p class="en"><b>What is it for?</b> <i>Combining criteria</i>: it pairs uncertainty with representativeness or diversity. Without it, one criterion alone misses what the others capture.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-4-4"><div><span class="m-name">Limitations</span><span class="m-src">p.23</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>고전 전략은 사람이 손으로 만든 점수라 task마다 맞는 게 다르고, 계산이 비싸고, 기준들이 따로 놀아.</p>
+      <p><span class="k">문제</span>앞 카드들의 점수(LC · Margin · Entropy · Voter · Consensus · KL · diversity · expected model change)는 전부 사람이 설계한 공식이야. 어떤 task에서 어떤 공식이 좋을지 미리 알 수 없어.</p>
+      <p><span class="k">핵심</span>p.23은 약점을 세 묶음으로 정리해.</p>
+      <ul>
+        <li><b>Hand-crafted acquisition functions</b>: Entropy, Margin, Diversity, … "No single strategy works best for all tasks", "Difficult to adapt across datasets". hand-crafted = 학습한 게 아니라 사람이 손으로 정한 규칙이라는 뜻이야.</li>
+        <li><b>Computationally expensive</b>: Committee models(→ QBC), Pairwise similarity computation(→ diversity), Expected model update estimation(→ expected model change), Retraining after every acquisition round(→ 모든 active learning loop). pairwise는 sample 두 개씩 짝지어 전부 비교한다는 뜻이라, sample이 N개면 짝이 약 N²/2개야. acquisition round는 "고르기 → label → 재학습" 한 바퀴야.</li>
+        <li><b>Separate objectives</b>: Uncertainty, Diversity, Expected model change. 기준마다 목표가 따로라 한 번에 최적화하기 어려워.</li>
+      </ul>
+      <p>끝 질문: "Can we learn the acquisition function directly using deep neural networks?" (p.23) 괄호 속 짝짓기는 내 정리야. 슬라이드엔 비용 목록만 있어.</p>
+      <p><span class="k">차이</span>앞 세 카드는 기준이고, 이 카드는 그 기준들의 공통 약점이야. 다음 파트(Deep Active Learning)는 acquisition function을 <b>학습</b>하진 않아. deep network에서 uncertainty를 <b>제대로 재는</b> 쪽이야. p.23의 질문이 다음 강의에서 다뤄질지는 슬라이드에 없어. p.36은 "Next Week.. Deep Active Learning .."만 적어 놨어(해석: 이어지는 주제일 가능성).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Summarize the limitations of classic query strategies in 3 sentences.</span></summary>
+        <p class="en"><b>Summary.</b> Classic query strategies use hand-crafted acquisition functions such as entropy, margin, and diversity, and no single strategy works best for all tasks or adapts easily across datasets. They are also computationally expensive because of committee models, pairwise similarity computation, expected model update estimation, and retraining after every acquisition round. Finally, their objectives (uncertainty, diversity, and expected model change) are separate, which leads to the question of whether the acquisition function can be learned directly with deep neural networks.</p>
+        <p class="en"><b>Definition.</b> "No single strategy works best for all tasks" (p.23) <b>↔ Trap.</b> "Entropy sampling works best for all tasks." → <b>False.</b> Corrected: "No single strategy works best for all tasks."</p>
+      </details>
+    </div></div>
+  </div>
+
+  

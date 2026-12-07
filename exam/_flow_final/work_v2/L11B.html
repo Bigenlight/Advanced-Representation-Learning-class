@@ -1,0 +1,57 @@
+<h3 id="l11-p2">Loss Prediction: Learning Loss for Active Learning (p.10–15)</h3>
+  <p>L10 p.23의 질문(acquisition function을 network로 직접 학습할 수 있나?)에 가장 직접 답하는 파트야. 손으로 짠 식 대신 <b>작은 network가 점수를 학습</b>해.</p>
+  <div class="methods">
+    <div class="m" id="l11-2-1"><div><span class="m-name">Learning Loss for Active Learning</span><span class="m-src">Yoo &amp; Kweon 2019 · p.10, 14–15</span><small class="m-full"><span class="ab">Loss Prediction (슬라이드 이름). 흔히 LL4AL로 줄여 불러 (보충)</span><span class="pt">Learning Loss for Active Learning (CVPR 2019) ← slide엔 "Yoo et al."</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>unlabeled sample의 training loss를 <b>예측</b>해서, 예측 loss가 <b>가장 큰</b> sample부터 label을 달아.</p>
+      <p><span class="k">문제</span>L10의 acquisition function(Entropy · Margin 등)은 사람이 짠 식(<b>hand-crafted</b>)이고, 모든 task에서 최선인 전략은 없어 (L10 p.23). 정말 알고 싶은 건 "모델이 이 sample을 얼마나 틀리나(loss)"인데, loss는 정답 label이 있어야 계산되는데, unlabeled sample엔 label이 없어.</p>
+      <p><span class="k">핵심</span>label 없이 loss를 <b>추측</b>하는 작은 module을 붙여 (11-2-2). p.10 아이디어 + p.14 그림 순서야.</p>
+      <ol>
+        <li><b>Unlabeled pool</b>의 sample마다 예측 loss를 구해.</li>
+        <li>예측 loss가 높으면 현재 모델에게 어려운 sample일 <b>가능성이 커</b>.</li>
+        <li>예측 loss가 <b>가장 높은</b> top-K를 사람(oracle)이 label해서 <b>labeled training set</b>에 넣어.</li>
+        <li>어려운 sample이 모델을 더 많이 개선할 거라고 <b>기대</b>해.</li>
+      </ol>
+      <!--slot:l11-in05-->
+      <p><span class="k">결과</span>(p.15) random sampling보다 꾸준히(consistently) 좋고, entropy 기반 uncertainty sampling과 <a href="#t-core-set">core-set</a>보다도 좋아. classification · detection · pose estimation 세 vision task에서 확인했어. 결론은 loss를 <b>학습</b>해서 고르는 게 hand-crafted 함수보다 낫다는 거야.</p>
+      <p><span class="k">차이</span>Entropy Sampling은 softmax 확률에 <b>고정된 식</b>을 걸고, Loss Prediction은 점수 함수 자체를 <b>학습</b>해. (해석) 점수가 확률이 아니라 loss라서 detection · pose 같은 task에도 그대로 쓸 수 있어. (정리) p.32 Design Principles로는 Learning Impact 쪽이야.</p>
+      <p class="src-q"><span class="k">원문</span>"Query labels for samples with the highest predicted loss." (p.10)</p>
+      <!--keep:L11B-1-->
+    </div></div>
+
+    <div class="m" id="l11-2-2"><div><span class="m-name">Loss Prediction Module</span><span class="m-src">Yoo &amp; Kweon 2019 · p.11</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>본 모델에 붙인 <b>lightweight</b> network야. 중간 feature를 받아서 예측 loss를 숫자 하나로 내.</p>
+      <p><span class="k">문제</span>점수를 내는 network가 크면 고르는 데만 비용이 커. L10 p.23의 또 다른 한계가 <b>계산 비용</b>(committee models, 매 round retraining 등)이었어.</p>
+      <p><span class="k">핵심</span>(p.11) 이게 <a href="#t-loss-prediction-module">loss prediction module</a>이야.</p>
+      <ul>
+        <li>입력: backbone(feature를 뽑는 본 모델 몸통)의 <b>중간 feature</b>. 이미지를 따로 받지 않아.</li>
+        <li>출력: <b>predicted training loss</b> (scalar).</li>
+        <li>그림 (a): Input → Model → Target prediction, Model 밑의 module → Loss prediction. forward 한 번에 출력이 둘이야.</li>
+      </ul>
+      <!--slot:l11-in06-->
+      <p><span class="k">어떻게</span>(해석) 학습 땐 labeled set에서 진짜 loss <span class="math">l</span>을 구하고, module의 <span class="math">l̂</span>이 그 순서를 맞히게 학습해 (11-2-3). 고를 땐 label이 없으니 <span class="math">l̂</span>만 보고 top-K를 골라.</p>
+      <p><span class="k">차이</span>QBC · ensemble은 모델을 여러 개 학습하고, MC Dropout · BBB는 같은 입력을 T번 forward해. 이 module은 본 모델 forward 한 번에 점수가 같이 나와 (해석). VAAL(11-3)의 discriminator도 작은 network가 점수를 내지만, task model이 아니라 β-VAE의 latent를 봐.</p>
+      <p class="src-q"><span class="k">원문</span>"Input: intermediate features from the backbone." (p.11)</p>
+      <!--keep:L11B-2-->
+    </div></div>
+
+    <div class="m" id="l11-2-3"><div><span class="m-name">Ranking loss for the loss prediction module</span><span class="m-src">Yoo &amp; Kweon 2019 · p.12–13</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>loss 값을 그대로 맞히지 않고, 두 sample 중 <b>어느 쪽 loss가 더 큰지</b>(순서)를 맞히게 module을 학습해.</p>
+      <p><span class="k">문제</span>(p.12) 가장 단순한 건 MSE 회귀 <span class="math">(l − l̂)<sup>2</sup></span>야 (보충). 그런데 학습 중엔 loss의 <b>절대값</b>이 계속 변해서 (보통 점점 작아져, 해석) MSE 직접 회귀는 <b>불안정</b>해. 좋은 목표는 target loss의 <b>scale 변화와 무관</b>해야 해.</p>
+      <p><span class="k">핵심</span>(p.13) sample pair의 <b>상대적 어려움</b>(relative difficulty)을 배워. 정확한 loss 값이 아니라 어느 쪽이 더 어려운지만 예측해. ranking이 값 예측보다 <b>더 안정적</b>이야.</p>
+      <p><span class="math">𝓛<sub>loss</sub>(x<sub>i</sub>, x<sub>j</sub>) = max(0, −𝟙(l(x<sub>i</sub>), l(x<sub>j</sub>)) · (l̂(x<sub>i</sub>) − l̂(x<sub>j</sub>)) + ε)</span>, <span class="math">𝟙(l<sub>i</sub>, l<sub>j</sub>) = +1</span> (<span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>일 때), 아니면 −1 (p.13)</p>
+      <ul>
+        <li><span class="math">x<sub>i</sub>, x<sub>j</sub></span>: <b>labeled</b> sample pair (진짜 loss <span class="math">l</span>이 필요해서). <span class="math">l̂</span>: module의 예측 loss.</li>
+        <li><span class="math">𝟙</span>: 진짜 순서의 부호(±1)만 남겨. 그래서 loss scale이 바뀌어도 target이 안 바뀌어.</li>
+        <li><span class="math">ε</span>: margin. 순서가 맞아도 예측 차이가 ε 이상이어야 loss가 0이야. 순서가 틀리거나 차이가 작으면 벌점이 생기는 hinge 꼴, 곧 <a href="#t-ranking-loss">ranking loss</a>야. (p.7 BBB의 noise ε와 다른 기호)</li>
+      </ul>
+      <!--slot:l11-in07-->
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자 (ε = 1). 진짜 loss 2.0 &gt; 0.5라 𝟙 = +1이야. 예측이 (0.3, 0.1)이면 방향은 맞아도 차이 0.2 &lt; 1이라 loss = 0.8, (1.5, 0.2)면 0, 순서를 틀린 (0.1, 0.9)면 1.8이야. 진짜 loss가 (0.2, 0.05)로 줄어도 𝟙은 그대로 +1이라 목표가 안 바뀌어.</p></div>
+      <p><span class="k">왜 돼?</span>(해석) top-K 선택엔 <b>순서</b>만 필요해. 크기가 달라도 순서가 맞으면 같은 K개가 뽑혀.</p>
+      <!--slot:l11-in07v-->
+      <p><span class="k">차이</span>MSE는 <b>절대값</b>을 맞히는 회귀, ranking loss는 pair의 <b>상대 순서</b>를 맞혀. (연결) L03 triplet loss와 hinge 꼴은 비슷하지만, 여기선 embedding 거리 대신 예측 loss 두 값의 순서를 다뤄.</p>
+      <p class="src-q"><span class="k">원문</span>"Ranking is more stable than predicting the exact loss value." (p.13)</p>
+      <!--keep:L11B-3-->
+    </div></div>
+  </div>
+
+  

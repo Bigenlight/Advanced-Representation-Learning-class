@@ -1,0 +1,57 @@
+<div class="sum-ch" id="sum-l09">
+  <a class="sum-ch-h" href="#l09"><span class="sum-ch-n">L09</span><span class="sum-ch-t">Weakly-Supervised Learning II</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>pixel label이 없는데 pixel-level target은 어디서 오나?<span class="sum-a">→ 대개 classifier의 <b>CAM</b>을 threshold로 자른 <b>seed</b>에서 시작해: 경계 · 범위를 보강하고(SEC · saliency · SEAM · 가리기 · 지우기) → web 사진 · box 같은 다른 supervision을 빌리고 → CLIP · DINO · SAM 같은 pretrained model의 단서까지 써</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l09-p1"><span class="sum-pn">9-1</span>WSSS: 무엇으로 pixel을 맞히나 — Priors &amp; Hints</a>
+    <p class="sum-p1">"There are only two sources of information": Priors · Hints (p.5)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l09-1-1"><span class="sum-no">9-1-1</span><b>Fully vs Weakly supervised</b></a><span class="sum-d">Fully supervised = <b>Directly</b> supervised (정답 pixel mask) · Weakly supervised = <b>Indirectly</b> supervised (p.4) · "Image-level labels at training time" → "Pixel-level labels at test time" (p.19)</span><span class="sum-t">약한 쪽은 <b>train</b> label이고, pixel은 <b>test</b> 때 내는 출력이야</span></li>
+      <li><a class="sum-k" href="#l09-1-2"><span class="sum-no">9-1-2</span><b>Priors</b></a><span class="sum-d">"what do I believe to be true <b>independent of any particular image sample</b>" · Size, Location, Shape · Number of instances, Contrast · Boundaries, saliency · Class Distribution · Similarity across images · Similarity with external images</span><span class="sum-t">prior와 hint의 정의를 맞바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l09-1-3"><span class="sum-no">9-1-3</span><b>Hints</b></a><span class="sum-d">"<b>indirect supervision received for each image</b>" · Image (video) label · Image caption · Click inside object · Object bound boxes · Object extreme points · Scribbles · Eye gaze</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l09-p2"><span class="sum-pn">9-2</span>Image-level → Pixel-level: Gray box vs White box</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l09-2-1"><span class="sum-no">9-2-1</span><b>Gray box vs White box</b></a><span class="sum-d">Gray box = "Utilize the internal information in the network" (분류기의 activations or gradients를 읽음) · White box = network 구조를 바꿔서 map이 바로 나오게 함 (CAM) (p.20은 제목만 있고, 설명은 p.24–25에서 나와)</span></li>
+      <li><a class="sum-k" href="#l09-2-2"><span class="sum-no">9-2-2</span><b>Gradient saliency · SmoothGrad</b></a><span class="sum-d">"Calculate how much the score changes when the input is slightly modified" · "<b>extremely noisy</b>", "salt-and-pepper" · SmoothGrad: noise 추가 → 사본마다 gradient → <b>Average</b> · 한계: "Asking apples from the oranges tree"</span><span class="sum-t">SmoothGrad는 <b>gradient</b>를 평균 내 (noisy 사진을 먼저 평균 내는 게 아니야)</span></li>
+      <li><a class="sum-k" href="#l09-2-3"><span class="sum-no">9-2-3</span><b>CAM</b></a><span class="sum-d">Step 1) eliminate the FC layer · Step 2) add <b>GAP</b> · Step 3) 1×1 convolution = linear combination · <span class="math">M<sub>c</sub>(x,y) = Σ<sub>k</sub> w<sub>k</sub><sup>c</sup> f<sub>k</sub>(x,y)</span> (식은 논문, 슬라이드엔 그림) · Designed to Generate <b>Per-Class</b> Maps</span><span class="sum-t">map은 "<b>without the need for separate gradient calculations</b>"로 나와 (network 학습 자체는 backprop)</span></li>
+      <li><a class="sum-k" href="#l09-2-4"><span class="sum-no">9-2-4</span><b>Seeds</b></a><span class="sum-d">The Class Maps are <b>Thresholded</b>, to Generate Training Data · 확실한 영역(confident regions) = "<b>seeds</b>"</span><span class="sum-t"><b>High</b> → Foreground, <b>Low</b> → Background. 뒤집으면 False</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l09-p3"><span class="sum-pn">9-3</span>CAM 보강: not sharp · discriminative only</a>
+    <p class="sum-p1">1. Resulting masks are not sharp → resolution · boundary-aware propagation(SEC) · transfer learning(saliency) · equivariance(SEAM) / 2. Focused on discriminative area only → peek-a-boo(HaS) · adversarial peek-a-boo(AE)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l09-3-1"><span class="sum-no">9-3-1</span><b>Good, but not good enough</b></a><span class="sum-d">1. Resulting masks are <b>not sharp</b> · 2. Focused on <b>discriminative area only</b> · ⇢ Increase top layers resolution (p.29)</span></li>
+      <li><a class="sum-k" href="#l09-3-2"><span class="sum-no">9-3-2</span><b>SEC</b></a><span class="sum-d">Seed, Expand, Constrain · <b>Seeding</b> loss: CAM seed 유지 · <b>Expansion</b> loss: image-level labels via <b>GWRP</b> · <b>Constrain-to-boundary</b> loss: <b>CRF</b>로 경계에 맞추기</span><span class="sum-t">GWRP = Expand, CRF = Constrain. 둘을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l09-3-3"><span class="sum-no">9-3-3</span><b>Saliency-guided (Oh)</b></a><span class="sum-d">CAM = <b>class-specific</b>, discriminative regions만 · Saliency = complete object extent, <b>class-agnostic</b> · Seeder → Saliency → Guide Labeller → Segmentation CNN</span><span class="sum-t">class-specific ↔ class-agnostic을 뒤집은 지문 조심</span></li>
+      <li><a class="sum-k" href="#l09-3-4"><span class="sum-no">9-3-4</span><b>SEAM</b></a><span class="sum-d">"Activation maps should be <b>equivariant</b> to the input" · affine transform + Siamese network · PCM(pixel-wise affinity로 CAM 퍼뜨리기) · Classification + <b>ER</b> + <b>ECR</b> loss</span><span class="sum-t">invariant가 아니라 <b>equivariant</b> · ECR은 slide에 "Cross-view Consistency"로 적혀 있어 (논문: Equivariant Cross Regularization)</span></li>
+      <li><a class="sum-k" href="#l09-3-5"><span class="sum-no">9-3-5</span><b>Hide-and-Seek</b></a><span class="sum-d">"<b>Randomly</b> hide image patches during training" → 남은 부분으로 맞혀야 해서 CAM이 넓어져 · "Let us play peek-a-boo!"</span><span class="sum-t"><b>random</b>이야. "제일 센 곳을 골라 가린다"는 AE · ← slide cite "Wang et al. CVPR 2020", 실제는 Singh &amp; Lee ICCV 2017</span></li>
+      <li><a class="sum-k" href="#l09-3-6"><span class="sum-no">9-3-6</span><b>Adversarial Erasing</b></a><span class="sum-d">heatmap → threshold → mined region <b>erase</b> → 지운 사진으로 다시 학습 → 반복 · 지운 영역을 합치면 object region · "adversarial peek-a-boo"</span><span class="sum-t">지금 제일 센 영역을 <b>골라서</b> 지워 (random이 아니야)</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l09-p3"><span class="sum-no">표</span><b>Takeaways · 보강 비교</b></a><span class="sum-d">"Training a classifier, and hoping to get segmentations out of it ✗" · spatial continuity priors ~ · "The training can be modified to promote covering the object extent ✔" (p.42)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l09-p4"><span class="sum-pn">9-4</span>Webly Supervised Learning</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l09-4-1"><span class="sum-no">9-4-1</span><b>Webly supervised learning</b></a><span class="sum-d">"uses data collected from the web as supervision" · without manual annotation · Labels are noisy, ambiguous, and incomplete · "trading annotation cost for <b>label noise</b>"</span></li>
+      <li><a class="sum-k" href="#l09-4-2"><span class="sum-no">9-4-2</span><b>Model-T + Web-SEC (Shen)</b></a><span class="sum-d">1 Model-T(clean image labels) → 2 Model-T가 web 사진 <b>filter</b> → 3 Web-SEC(pixel labeler) 학습 → 4 target 사진에 pixel label → 5 Model-T의 CAM → 6 두 label <b>fuse</b> → final model</span><span class="sum-t">"Unlike CAM-based methods, Web-SEC actually learns a <b>pixel classifier</b>" · web 사진은 single centered object라서 mask를 자동으로 얻기 쉬워</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l09-p5"><span class="sum-pn">9-5</span>Boxly Supervised Learning</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l09-5-1"><span class="sum-no">9-5-1</span><b>Simple Does It (Khoreva)</b></a><span class="sum-d">"Convnets are <b>robust to noise</b>" · noisy mask로 학습 → CNN의 <b>예측을 pseudo-label</b>로 retrain → 반복 · Better masks lead to better segmentation · ~95% of full supervision (GrabCut++)</span><span class="sum-t">box mask를 고정 label로 계속 쓰지 않아. round마다 <b>자기 예측</b>으로 바꿔</span></li>
+      <li><a class="sum-k" href="#l09-5-2"><span class="sum-no">9-5-2</span><b>Summary</b></a><span class="sum-d">Many priors and hints have been explored · Exploit all available priors, explore new information sources · Do not underestimate the power of <b>transfer learning (and webly supervision)</b> (p.61)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l09-p6"><span class="sum-pn">9-6</span>넓히기: Beyond CAM</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l09-6-1"><span class="sum-no">9-6-1</span><b>CD-CLIP</b></a><span class="sum-d">patch를 target-class 점수 하나가 아니라 <b>class distribution</b>(target + super-class) 전체로 봐 · <b>JS divergence</b>가 작을수록 같은 영역 · CDA: affinity 보정 → CAM 완성 (CAM mIoU 70.1 → 80.3) · SBE: CLIP super-class CAM + DINO feature → prototype → boundary loss</span><span class="sum-t">CDA = <b>completeness</b>, SBE = <b>boundary</b> · boundary loss는 super-class가 <b>2개 이상</b>일 때만</span></li>
+      <li><a class="sum-k" href="#l09-6-2"><span class="sum-no">9-6-2</span><b>Learning from the Web (Liu)</b></a><span class="sum-d">원래 training image 없이 web으로 새 class 학습 · "The class name retrieves images; the caption determines their labels" · Store <b>Captions, Not Images</b> → web search → rehearsal · domain filtering · caption filtering</span><span class="sum-t">web = "external semantic memory". 옛 사진을 저장해 두고 replay하는 게 아니야</span></li>
+      <li><a class="sum-k" href="#l09-6-3"><span class="sum-no">9-6-3</span><b>WISH</b></a><span class="sum-d">homogeneous(전부 같은 label 종류) vs <b>heterogeneous</b>(사진마다 tag · point · box 중 하나) · <b>SAM's prompt space</b> = common representation · class / prompt / mask matching + Hungarian · tag → CAM peaks → point prompts</span><span class="sum-t">tags = coverage(breadth), points · boxes = localization(precision)</span></li>
+    </ul>
+  </div>
+</div>

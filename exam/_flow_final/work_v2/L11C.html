@@ -1,0 +1,64 @@
+<h3 id="l11-p3">Adversarial Setup: VAAL (p.16–22)</h3>
+  <p>앞 두 파트는 "모델이 얼마나 모르나 / 틀리나"를 쟀어. 이 파트는 "<b>labeled set이 이 sample을 얼마나 대표하나?</b>"를 물어. L10 p.20의 diversity sampling을 학습으로 푼 방법이야.</p>
+  <div class="methods">
+    <div class="m" id="l11-3-1"><div><span class="m-name">Variational Adversarial Active Learning</span><span class="m-src">Sinha 2019 · p.16</span><small class="m-full"><span class="ab"><b>V</b>ariational <b>A</b>dversarial <b>A</b>ctive <b>L</b>earning (VAAL)</span><span class="pt">Variational Adversarial Active Learning (ICCV 2019)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>labeled와 unlabeled를 구분하는 discriminator를 학습해서, labeled set과 <b>가장 다른</b> unlabeled sample부터 label을 달아.</p>
+      <p><span class="k">문제</span>uncertainty 점수는 task model의 예측을 믿어야 나와. 초반엔 labeled data가 적어 그 confidence를 믿기 어려워 (해석). uncertainty만 보면 비슷한 sample이 몰려 뽑힐 수도 있어 (해석).</p>
+      <p><span class="k">핵심</span>task uncertainty 대신 <b>data distribution</b>을 배워 (p.16).</p>
+      <ul>
+        <li><a href="#t-vae">β-VAE</a>(Variational AutoEncoder)로 labeled · unlabeled를 같은 <a href="#t-latent-space">latent</a> z에 넣어.</li>
+        <li>discriminator(어느 쪽에서 왔는지 맞히는 이진 분류기)가 z를 labeled / unlabeled로 구분해.</li>
+        <li>labeled set과 <b>가장 다른</b> unlabeled sample을 골라.</li>
+      </ul>
+      <p>기준이 <b>most uncertain</b>에서 <b>least represented</b>(현재 labeled set이 가장 덜 대표함)로 바뀌어 (p.16). (해석) D가 확실히 unlabeled로 맞히면 근처에 labeled가 거의 없다는 뜻이야.</p>
+      <p><span class="k">차이</span>uncertainty 방법(L10, BBB, Loss Prediction)은 <b>task model의 예측</b>에서 점수를 내. VAAL은 <b>data 분포</b>(β-VAE latent + D)에서 내: <b>distribution coverage</b>로 골라 (p.20).</p>
+      <p class="src-q"><span class="k">원문</span>"Select unlabeled samples that are most different from the labeled set." (p.16)</p>
+      <!--keep:L11C-1-->
+    </div></div>
+
+    <div class="m" id="l11-3-2"><div><span class="m-name">VAAL: four steps and losses</span><span class="m-src">Sinha 2019 · p.17–20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>VAE는 labeled · unlabeled를 같은 latent에 섞으려 하고, discriminator는 둘을 구분하려 해. 그래도 unlabeled로 걸리는 sample을 골라.</p>
+      <p><span class="k">문제</span>"labeled set이 못 덮은 곳"을 재려면 비교할 공간과 차이를 재는 점수가 필요해 (해석).</p>
+      <p><span class="k">핵심</span>그림 (p.17–20): 가운데 <b>Enc → latent → Dec</b>가 β-VAE. latent 위 <b>Discriminator</b>가 labeled? / unlabeled?를 맞혀. <b>Oracle</b>이 고른 <span class="math">x<sub>U</sub></span>에 label을 달아.</p>
+      <!--slot:l11-in08-->
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li><b>① shared latent space</b> (p.17): 둘 다 β-VAE로 encode → 비슷한 sample은 latent에서 가까이. <span class="math">𝓛<sub>VAE</sub> = λ<sub>1</sub>𝓛<sup>rec</sup><sub>VAE</sub> + λ<sub>2</sub>𝓛<sup>adv</sup><sub>VAE</sub></span>.
+          <ul>
+            <li><span class="math">𝓛<sup>rec</sup><sub>VAE</sub></span>: labeled x · unlabeled u 각각 <span class="math">𝔼[log p<sub>θ</sub>(x|z)] − βKL(q<sub>φ</sub>(z|x) ‖ p(z̃))</span>. 복원 + latent를 prior 쪽으로 정돈 (<span class="math">q<sub>φ</sub></span> = encoder, <span class="math">p<sub>θ</sub></span> = decoder). ← 키울 값(ELBO) 꼴이라 loss로는 부호를 뒤집어 읽어 (해석).</li>
+            <li><span class="math">𝓛<sup>adv</sup><sub>VAE</sub> = −𝔼[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − 𝔼[log D(q<sub>φ</sub>(z<sup>u</sup>|u))]</span>: 둘 다 D가 labeled(1)로 믿게 → D를 <b>속이는</b> 항 (식 해석, <a href="#t-adversarial">adversarial</a>).</li>
+          </ul></li>
+        <li><b>② discriminator</b> (p.18): z가 labeled set / unlabeled pool 중 어디서 왔나 예측. <span class="math">𝓛<sub>D</sub> = −𝔼[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − 𝔼[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span>. labeled엔 <b>1</b>, unlabeled엔 <b>0</b>을 내는 binary cross-entropy야.</li>
+        <li><b>③ select</b> (p.19): <b>unlabeled로 분류된</b> sample = poorly represented → annotation 요청. D 출력이 0에 가까운 것부터 (해석).</li>
+        <li><b>④ update</b> (p.20): labeled set에 추가하고 task learner를 다시 학습.</li>
+      </ol>
+      <!--slot:l11-in08b-->
+      <p><span class="k">왜 돼?</span>(해석) labeled와 비슷한 unlabeled는 latent에서 labeled 옆에 놓여 D가 못 가려. 비슷한 게 없는 sample만 떨어져 있어 unlabeled로 걸려.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. labeled엔 고양이 · 개만 있고 pool엔 배도 있어. unlabeled 고양이는 D = 0.8, 배는 D = 0.05 → 배부터 label.</p></div>
+      <p><span class="k">차이</span>GAN의 generator ↔ discriminator 구도를 빌렸지만, VAE는 그림을 만드는 대신 labeled · unlabeled를 섞으려 해. task learner는 점수 계산에 안 들어가 (해석).</p>
+      <p class="src-q"><span class="k">원문</span>"Samples classified as unlabeled are poorly represented." (p.19)</p>
+      <!--keep:L11C-2-->
+    </div></div>
+
+    <div class="m" id="l11-3-3"><div><span class="m-name">VAAL: observation and why</span><span class="m-src">Sinha 2019 · p.21–22</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>VAAL은 uncertainty 방법보다 꾸준히 좋았고, 특히 label이 <b>적은</b> 초반에 강했어. "불확실한 것"이 아니라 "덜 대표된 것"을 골라서야.</p>
+      <p><span class="k">문제</span>분포를 덮는 게 불확실한 걸 고르는 것보다 나은가, 언제 나은가 (해석).</p>
+      <p><span class="k">핵심</span>Observation (p.21)</p>
+      <ul>
+        <li>uncertainty 방법(<b>MC Dropout, DBAL</b>)보다 <b>꾸준히</b> 좋아.</li>
+        <li>labeling budget이 <b>작을 때</b> 특히 효과적이야.</li>
+        <li>CIFAR-10/100 · Caltech-256 · ImageNet에서 일관돼.</li>
+      </ul>
+      <p>Why? (p.22) ← 괄호는 앞 카드 단계 (정리)</p>
+      <ul>
+        <li>불확실한 것보다 <b>underrepresented</b> sample을 골라 (③).</li>
+        <li>prediction confidence나 calibrated 확률(0.8이면 실제로 80% 맞음)에 <b>기대지 않아</b> (②–③).</li>
+        <li>latent에서 전체 data 분포를 배워 (①).</li>
+      </ul>
+      <p>Takeaway (p.22): 분포를 보는 acquisition이 uncertainty 기반보다 <b>나을 수 있어</b>, <b>특히 초반</b>에. ← always로 바꾸면 틀려.</p>
+      <p><span class="k">왜 돼?</span>(해석) 초반엔 덜 배운 모델의 confidence가 엉뚱한 곳을 고를 수 있어서, 빈 영역을 고르게 덮는 게 이득이야. MAL(<a href="#l11-p4">11-4</a>)은 여기에 uncertainty를 다시 붙여 (p.23).</p>
+      <p><span class="k">차이</span>MC Dropout · DBAL(L10)은 task model의 예측 갈림을, VAAL은 labeled와의 분포 차이를 봐. 비교 대상 짝: VAAL ↔ MC Dropout · DBAL, Loss Prediction ↔ random · entropy · core-set (p.15).</p>
+      <p class="src-q"><span class="k">원문</span>"Distribution-aware acquisition can be more effective than uncertainty-based sampling, especially in the early stages of active learning." (p.22)</p>
+      <!--keep:L11C-3-->
+    </div></div>
+  </div>

@@ -1,0 +1,95 @@
+<h2>Masked Autoencoders</h2><p class="ch-meta">43p · W14 · Self-supervised (masked image modeling)</p><a class="to-sum" href="#sum-l12">↑ 요약</a></div>
+  <p class="ch-q"><span class="k">질문</span>label이 하나도 없으면, 사진 자체를 가려서 target으로 쓸 수 있나? 그리고 그게 왜 vision에서 잘 커지나(scalable)?</p>
+  <p>L08–L11은 모두 "사람 label을 덜 쓰는" 이야기였어. L08–L09는 label을 <b>약하게</b> 줬어 (image label만 주고 box · pixel은 모델이 찾았어). L10–L11은 label을 <b>골라서</b> 달았어 (모델이 고른 sample에만 사람이 label을 달았어). 그래도 어딘가엔 사람이 단 label이 있었어. L12의 MAE는 pre-training 단계에서 사람 label이 <b>0개</b>야. 사진을 작은 조각(patch)으로 잘라 대부분(75%)을 가리고, 가린 조각의 pixel을 맞히게 해. 정답(target)은 원래 사진이 이미 갖고 있으니까 사람 손이 안 들어가. 중간고사 범위를 꿴 질문 "학습 target은 어디서 오나?"에 대한 L12의 답은 <b>입력 자체(가린 patch의 원래 pixel)</b>야.</p>
+  <p>중간 범위와 바로 이어져. L02의 Context Encoders(L02 p.24–28)도 사진 일부를 가리고 채우는(inpainting) pretext task였어. L02 p.14의 BERT<span class="fn">(<b>B</b>idirectional <b>E</b>ncoder <b>R</b>epresentations from <b>T</b>ransformers)</span>는 문장의 단어 일부를 [MASK]로 가리고 원래 단어를 맞혔어. MAE는 스스로를 "BERT-like algorithm, but with crucial design changes for vision"(p.7)이라고 소개해. 반대편엔 L04의 SimCLR(L04 p.23–29)처럼 같은 사진의 두 view를 가깝게 만드는 contrastive(Siamese) 방법이 있어. 이 강의는 두 갈래를 나란히 놓고 시작해 (p.6). MAE 그림은 L01 p.8에도 이미 나왔어.</p>
+  <p>파트는 슬라이드 목차(p.2) 다섯 개 그대로야: Introduction (p.3–7) → How MAE works (p.8–19) → Key Design Principles (p.20–26) → Understanding MAE (p.27–34) → Scalability and Beyond (p.35–43). 파트 4–5는 표와 그래프를 읽는 ablation(설계 하나만 바꿔 가며 비교하는 실험)이야. 숫자는 "무엇이 기본값이고 어느 쪽으로 움직였나"만 잡아. 마지막 강의라서 "다음으로" 블록은 없어. p.43의 masked video · audio는 슬라이드는 Next Week라고 하지만 L01 일정표상 W15(12/10)는 Final Quiz, VideoMAE+는 W16(12/17)이라 기말 범위(W10–W14) 밖으로 보여.</p>
+
+  <h3 id="l12-p1">Introduction to Masked Autoencoders (p.3–7)</h3>
+  <p>self-supervised learning이 뭘 하려는지(p.4–5), 그 안의 두 갈래(p.6), 그리고 MAE 한 줄 소개(p.7)야. 이 파트가 강의 전체의 지도야.</p>
+  <div class="methods">
+    <div class="m" id="l12-1-1"><div><span class="m-name">Self-supervised learning (pre-train without labels)</span><span class="m-src">p.4–5</span><small class="m-full"><span class="ab">GPT = <b>G</b>enerative <b>P</b>re-trained <b>T</b>ransformer</span><span class="pt">p.5 cite: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (NAACL 2019) · GPT-3: Language Models are Few-Shot Learners (NeurIPS 2020)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>label 없는 data로 network를 먼저 학습(pre-train)해서 쓸 만한 표현(representation)을 만들어 두고, 그걸 label이 있는 진짜 task(downstream task)로 가져가 쓰는 방식이야.</p>
+      <p><span class="k">문제</span>label은 비싸. L08–L11 내내 이 문제를 돌아서 갔어. vision의 보통 출발점은 ImageNet처럼 사람이 class label을 단 사진으로 하는 supervised pre-training이야. 그러면 사람이 label을 다는 속도만큼만 data를 늘릴 수 있어. NLP는 달랐어. 인터넷의 text는 label 없이도 학습 재료가 돼서 BERT · GPT-3가 크게 성공했어 ("Tremendously successful in NLP", p.5). p.5 그림의 Language 칸엔 BERT · GPT-3가 있고, Vision 칸엔 물음표만 있어. "vision에서도 그렇게 될 수 있나?"가 이 강의의 출발점이야.</p>
+      <p><span class="k">핵심</span>"Pre-train representations <b>without labels</b> for <b>downstream tasks</b>" (p.4).</p>
+      <ul>
+        <li>representation(표현): 사진을 network에 넣었을 때 나오는 feature 벡터야. 좋은 representation이면 그 위에 간단한 classifier만 얹어도 task가 풀려.</li>
+        <li><a href="#t-pretraining">pre-training</a>은 진짜 task 전에 먼저 하는 학습이고, downstream task는 그 뒤에 실제로 풀려는 task(분류, detection, segmentation …)야.</li>
+        <li>"<b>Scalable</b>: use unlimited data to train unlimited-sized models" (p.5). label이 필요 없으니 data를 얼마든지 늘릴 수 있어. (일반론) data가 많으면 큰 모델을 학습해도 overfitting 걱정이 줄어. 그래서 "data와 모델을 같이 키울 수 있다"가 핵심 장점이야. scalable이라는 단어가 강의 끝(p.42)까지 반복돼.</li>
+      </ul>
+      <!--slot:l12-in01-->
+      <p><span class="k">어떻게</span>p.4 그림의 흐름이야.</p>
+      <ol>
+        <li>label 없는 대량의 사진으로 network(encoder)를 pre-train해 (가운데 큰 원 "unsupervised pre-training").</li>
+        <li>학습된 encoder를 여러 downstream task로 가져가: image classification, object detection and segmentation, human understanding … (오른쪽 세 갈래, "⋮"는 더 있다는 뜻).</li>
+        <li>downstream에선 label을 써서 짧게 맞춰. 방법은 두 가지야: encoder까지 같이 학습하는 fine-tuning, 또는 encoder는 고정하고 classifier만 학습하는 linear probing (12-4-1).</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 사진 자체에 규칙이 많아. 물체의 모양, 부분끼리의 관계, 장면 배치 같은 거야. label 없이도 이런 규칙을 맞히는 연습을 시키면 network가 여러 task에 두루 쓰이는 feature를 배워. 한 번 비싸게 pre-train해 두면 여러 task가 같은 encoder를 나눠 써서, task마다 처음부터 학습할 필요가 없어. p.4 그림에서 케이크 하나(pre-training)에서 여러 task로 선이 뻗는 게 그 뜻이야.</p>
+      <p><span class="k">차이</span>L08–L11에선 사람 label(약하든 골랐든)이 학습 신호였어. self-supervised는 <b>pre-training 단계에서</b> 사람 label을 안 써. downstream에선 label을 써. "label 0"은 pre-training 얘기야. 틀은 L02 p.16의 "Pretext task → Downstream task"와 같아. 달라지는 건 pretext task를 무엇으로 정하나야: L02는 rotation · jigsaw처럼 사람이 정한 퍼즐이었고, L03–L05는 contrastive, L12는 masked reconstruction이야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain self-supervised representation learning in 3 sentences: problem → core idea → why it is scalable.</span></summary>
+        <p class="en"><b>Summary.</b> Labels are expensive, so supervised pre-training can only use as much data as humans can annotate. Self-supervised learning pre-trains representations without labels, and the learned encoder is then transferred to downstream tasks such as image classification, object detection and segmentation. Because no labels are needed, it is scalable: it can use unlimited data to train unlimited-sized models, which has been tremendously successful in NLP with BERT and GPT-3.</p>
+        <p class="en"><b>Definition.</b> "Pre-train representations without labels for downstream tasks." (p.4) <b>↔ Trap.</b> "Self-supervised learning pre-trains representations with human-annotated labels for downstream tasks." → <b>False.</b> Corrected: "Self-supervised learning pre-trains representations <i>without labels</i>; labels are used only in the downstream tasks."</p>
+        <p class="en"><b>What is it for?</b> <i>Pre-training</i>: it learns a general representation once, so each downstream task needs fewer labels; without it, every task has to be trained from scratch with its own labels. <i>Downstream task</i>: it is the task we actually care about, where labels are used to adapt the pre-trained encoder.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-1-2"><div><span class="m-name">Contrastive / Siamese vs Reconstructive / Auto-Encoding</span><span class="m-src">Chen 2020 · He 2022 · p.6</span><small class="m-full"><span class="ab">SimCLR = <b>Sim</b>ple framework for <b>C</b>ontrastive <b>L</b>earning of visual <b>R</b>epresentations</span><span class="pt">p.6 cite: A Simple Framework for Contrastive Learning of Visual Representations (ICML 2020) · Masked Autoencoders Are Scalable Vision Learners (CVPR 2022)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>label 없이 학습 신호를 만드는 두 큰 갈래야. 같은 사진에서 만든 두 변형본을 서로 가깝게 하는 쪽(contrastive / Siamese)과, 망가뜨린 입력에서 원래 입력을 되살리는 쪽(reconstructive / auto-encoding).</p>
+      <p><span class="k">문제</span>label이 없으면 network에게 "무엇을 맞혀라"를 data에서 직접 만들어야 해. 곧 "target을 어디서 가져오나"의 문제야. p.6은 그 답을 두 갈래로 나눠.</p>
+      <p><span class="k">핵심</span>p.6의 두 도식이야.</p>
+      <ul>
+        <li><b>Contrastive / Siamese</b> (위 도식, [Chen et al, ICML 2020] = SimCLR): 사진 x에 augmentation(자르기 · 색 바꾸기 같은 변형)을 두 번 해서 x′, x″를 만들고, 각각 encoder에 넣어 나온 두 표현이 가깝도록 학습해. <a href="#t-siamese">Siamese</a>는 "쌍둥이"라는 뜻으로, 두 갈래가 같은 weight를 쓰는 구조야 (L03 p.8). target = <b>다른 view의 표현</b>.</li>
+        <li><b>Reconstructive / Auto-Encoding</b> (아래 도식, [He et al, CVPR 2022] = MAE): 화살표가 왼쪽 x̂ → 큰 사다리꼴(encoder) → 작은 상자(decoder) → 오른쪽 x로 가. (해석) 그래서 x̂는 <b>망가뜨린 입력</b>, x는 맞혀야 할 <b>원본</b>으로 읽는 게 자연스러워. 슬라이드엔 기호 설명이 없어. ⚠️ 보통 autoencoder 표기에선 x̂를 "복원 결과(출력)"로 쓰는 경우도 많으니, 지문에서 x̂ 정의를 먼저 확인해. 입력을 압축했다가 다시 펼쳐 입력 쪽으로 되돌리는 encoder–decoder가 <a href="#t-autoencoder">autoencoder</a>야. target = <b>원래 입력 자체</b>.</li>
+      </ul>
+      <!--slot:l12-in02-->
+      <p><span class="k">어떻게</span>한 학습 step을 나란히 쓰면 이래.</p>
+      <ol>
+        <li>Contrastive: x → augmentation 두 번 → 같은 encoder 두 갈래 → 두 표현의 similarity를 키워. SimCLR는 다른 사진과는 멀어지게도 해 (InfoNCE, L04 p.23–29).</li>
+        <li>Reconstructive: x를 망가뜨려 x̂를 만들어 (MAE는 patch 대부분을 가림) → encoder → decoder → 원본 x와 비교하는 reconstruction loss.</li>
+      </ol>
+<!--slot:l12-vz01-->
+      <p><span class="k">왜 돼?</span>(해석) contrastive는 "augmentation이 바꾼 것(색, 위치, 크기)에는 신경 쓰지 마라"를 배워. 그래서 어떤 augmentation을 쓰느냐가 무엇을 배우느냐를 정해. p.34도 "For Siamese learning, augmentation is crucial"이라고 해. reconstructive는 "남은 부분으로 없어진 부분을 추론해라"를 배워. 입력을 안 망가뜨리면 그냥 복사(identity)만 해도 원본이 나오니까, 망가뜨리는 게 과제의 핵심이야. target이 고정된 원래 pixel이라서, 모든 출력이 한 값으로 무너지는 <b>collapse</b>(L04 BYOL에서 본 문제) 걱정도 없어 (해석).</p>
+      <p><span class="k">차이</span>target이 어디서 오나로 보면 contrastive = 같은 사진의 <b>다른 view의 표현</b>(network가 만든 값), reconstructive = <b>입력 pixel</b>(data가 원래 가진 값)이야. contrastive는 두 view를 다 encoder에 넣어야 하고 augmentation 설계가 중요해. MAE는 view 하나로 되고 augmentation이 거의 없어도 돼 (p.33 "minimal data augmentation"). 중간 범위로 보면 L03–L05가 contrastive 쪽, L02 Context Encoders가 reconstructive 쪽이야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Compare contrastive (Siamese) and reconstructive (auto-encoding) self-supervised learning in 3 sentences.</span></summary>
+        <p class="en"><b>Summary.</b> Without labels, self-supervised learning needs a target that comes from the data itself. Contrastive or Siamese methods such as SimCLR create two augmented views of the same image and train a shared encoder so that their representations are similar, while reconstructive or auto-encoding methods such as MAE corrupt the input and train an encoder–decoder to reconstruct the original input. The key difference is the target: another view's representation in contrastive learning versus the input pixels themselves in reconstruction, so augmentation is crucial for Siamese learning, while MAE can work with minimal augmentation.</p>
+        <p class="en"><b>Definition.</b> p.6 splits self-supervised learning into "Contrastive / Siamese" and "Reconstructive / Auto-Encoding". <b>↔ Trap.</b> "MAE is a contrastive (Siamese) method that maximizes the similarity between two augmented views." → <b>False.</b> Corrected: "MAE is a <i>reconstructive (auto-encoding)</i> method that reconstructs the original input from a corrupted (masked) input; SimCLR is the contrastive (Siamese) example."</p>
+        <p class="en"><b>What is it for?</b> <i>Corrupting the input</i>: it makes reconstruction a real task; without it, the autoencoder could simply copy the input. <i>Augmentation in Siamese learning</i>: it defines what the two views share; without it, the two views would be identical and the task would be trivial.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-1-3"><div><span class="m-name">MAE (Masked Autoencoders)</span><span class="m-src">He 2022 · p.7</span><small class="m-full"><span class="ab"><b>M</b>asked <b>A</b>uto<b>e</b>ncoders</span><span class="pt">Masked Autoencoders Are Scalable Vision Learners (CVPR 2022)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진을 patch로 잘라 대부분(75%)을 무작위로 가리고, 보이는 patch만 큰 encoder에 넣은 뒤, 작은 decoder가 가린 patch의 pixel을 복원하게 해서 encoder를 학습하는 방법이야.</p>
+      <p><span class="k">문제</span>NLP에선 BERT의 "가리고 맞히기"(<a href="#t-bert">masked language modeling</a>: 단어 일부를 [MASK]로 바꾸고 원래 단어 맞히기)가 크게 성공했어. 같은 생각을 사진에 그대로 옮기면 될 것 같지만, p.5의 Vision 칸은 물음표였어. 단어와 사진은 성질이 달라서 BERT를 그대로 가져오면 안 맞는 부분이 있어. 그걸 어떻게 바꾸나가 이 논문의 내용이야 (파트 3).</p>
+      <p><span class="k">핵심</span>"What is MAE?" (p.7) 세 줄이야.</p>
+      <ul>
+        <li>"Very <b>simple</b> method, but highly <b>effective</b>". 부품은 ViT encoder · decoder · 무작위 masking · pixel 복원이 전부야. ViT(Vision Transformer)는 사진 patch를 단어처럼 token으로 보고 Transformer에 넣는 모델이야 (12-3-1). token은 patch 하나가 Transformer 입력 벡터로 바뀐 거야 (12-2-1).</li>
+        <li>"<b>BERT-like</b> algorithm, but with crucial <b>design changes for vision</b>". 같은 점은 Transformer와 masked prediction이고, 바꾼 점은 높은 mask ratio(15% → 75%)와 비대칭 encoder–decoder야 (p.21–25, 카드 12-3-1 ~ 12-3-3).</li>
+        <li>"Intriguing properties – better <b>scalability</b> and more from analysis". 모델 · 학습 길이를 키울수록 계속 좋아지고(파트 5), ablation에서 흥미로운 성질이 나와 (파트 4).</li>
+      </ul>
+      <p>논문 제목 "Masked Autoencoders Are Scalable Vision Learners"를 단어별로 풀면 이 강의 요약이 돼. <b>Masked</b> = 입력 patch 대부분을 가려 (p.9, p.23). <b>Autoencoders</b> = encoder로 압축하고 decoder로 입력을 되살리는 구조야 (p.6 Reconstructive / Auto-Encoding). <b>Scalable</b> = 모델 · 학습 길이를 키울수록 계속 좋아져 (p.36–38). <b>Vision Learners</b> = 목적은 복원 그림이 아니라 vision task에 쓸 encoder야 (p.26). take-away 문장 "Masked auto-encoders can serve as scalable vision learners"(p.42)가 제목을 그대로 되풀이해. "MAE는 contrastive 방법이다", "MAE의 목적은 고화질 복원이다" 같은 지문은 이 네 단어로 걸러.</p>
+      <p><span class="k">어떻게</span>p.9–12가 그림 하나를 한 단계씩 키워 가. 카드 12-2-1 ~ 12-2-3이 하나씩 맡아.</p>
+      <ol>
+        <li><b>Random masking</b> (p.9): 사진을 patch로 자르고 대부분을 무작위로 가려.</li>
+        <li><b>Encode visible patches</b> (p.10): 보이는 patch만 encoder에 넣어.</li>
+        <li><b>Add mask tokens</b> (p.11): encoder 출력 사이사이, 가린 자리에 mask token을 채워 원래 길이로 만들어.</li>
+        <li><b>Reconstruct</b> (p.12): decoder가 모든 자리의 pixel을 예측하고, 원본 사진(target)과 비교해.</li>
+        <li>pre-training이 끝나면 decoder는 버리고 encoder만 downstream에 써 (p.26, 12-3-4).</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>(해석) 75%를 가리면 옆 patch를 베끼는 것만으론 빈칸을 못 채워. 물체가 뭔지, 부분이 어떻게 이어지는지를 알아야 해서 encoder가 의미 있는 feature를 배워. 동시에 encoder가 보는 token이 25%뿐이라 계산이 싸. 그래서 큰 모델을 오래 학습할 수 있어. "어려운 과제"와 "싼 계산"이 같은 설계(높은 mask ratio)에서 같이 나와. 이게 제목의 "Scalable Vision Learners"가 가리키는 지점이야.</p>
+      <p><span class="k">차이</span>BERT와는 mask ratio(15% vs 75%)와 구조(encoder-only vs 큰 encoder + 작은 decoder, mask token은 decoder에만)가 달라. SimCLR(contrastive)와는 target이 달라: 다른 view의 표현이 아니라 가린 patch의 pixel이야. 그래서 view 두 개도, negative도 필요 없어. L02 Context Encoders(L02 p.24–28)와는 "가리고 채우기"가 같아. 차이는 Context Encoders가 CNN에 주로 사진 가운데의 큰 영역 하나를 가렸고, MAE는 ViT에 작은 patch 대부분을 무작위로 가린다는 거야 (Context Encoders 쪽은 L02 노트 기준).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain MAE in 3 sentences: problem → core idea → difference from previous methods.</span></summary>
+        <p class="en"><b>Summary.</b> Masked language modeling in BERT was tremendously successful in NLP, but applying the same idea to images requires crucial design changes for vision. MAE randomly masks a high ratio (75%) of image patches, encodes only the visible patches with a large ViT encoder, and uses a small decoder with mask tokens to reconstruct the pixels of the masked patches. Unlike BERT, it uses a much higher mask ratio and an asymmetric encoder–decoder, and unlike contrastive methods, its target is the input pixels rather than another view's representation.</p>
+        <p class="en"><b>Definition.</b> "BERT-like algorithm, but with crucial design changes for vision." (p.7) <b>↔ Trap.</b> "MAE is a BERT-like algorithm that makes crucial design changes for vision, but it masks only about 15% of the patches, as BERT does." → <b>False.</b> Corrected: "MAE masks a <i>high ratio of 75%–80%</i> of the patches, unlike BERT's 15%; this high mask ratio is one of its crucial design changes for vision."</p>
+        <p class="en"><b>What is it for?</b> <i>Masking</i>: it creates the self-supervised task; without it, the autoencoder could just copy the input. <i>The decoder</i>: it reconstructs the pixels during pre-training only and is thrown away afterwards. <i>The encoder</i>: it is the part we keep, because its representation is used for downstream tasks.</p>
+        <ol class="en">
+          <li>Split the image into patches and randomly mask 75% of them.</li>
+          <li>Encode only the visible patches with a large ViT encoder.</li>
+          <li>Add mask tokens at the masked positions.</li>
+          <li>Reconstruct the pixels of all patches with a small decoder and compare them with the original image.</li>
+          <li>After pre-training, throw away the decoder and use the encoder for downstream tasks.</li>
+        </ol>
+        <p class="en"><b>Who does what.</b> Target: the original pixels of the masked patches / Trained: the encoder, the decoder and the mask token / Kept for downstream: the encoder only.</p>
+      </details>
+    </div></div>
+  </div>
+
+  

@@ -1,0 +1,111 @@
+<h3 id="l08-p4">MIL 보강 1: 틀린 box에 굳지 않게 (p.22–26)</h3>
+  <div class="methods">
+    <div class="m" id="l08-4-1"><div><span class="m-name">Relaxing max operator</span><span class="m-src">Bilen 2014 · p.22</span><small class="m-full"><span class="pt">Weakly Supervised Detection with Posterior Regularization (BMVC 2014)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>window 하나에 다 걸지 말고 점수 높은 여러 window에 나눠 걸어 (hedge your bets).</p>
+      <p><span class="k">문제</span>hard max는 사진마다 window 하나만 써서, 틀리면 그대로 굳어.</p>
+      <p><span class="k">핵심</span>Re-train 조건의 hard max를 soft-max, 즉 부드러운 max인 log-sum-exp(LSE)로 바꿔. 확률 softmax와는 이름만 같아.</p>
+      <p><b>positive</b>: <span class="math">log Σ<sub>b</sub> exp A(x<sub>b</sub><sup>+</sup>) &gt; Δ</span> · <b>negative</b>: <span class="math">log Σ<sub>b</sub> exp A(x<sub>b</sub><sup>−</sup>) &lt; −Δ</span></p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>(보충) A = [3, 2.9, −1]일 때 gradient: max [1, 0, 0], LSE [0.52, 0.47, 0.01]. 2등도 배워.</p></div>
+      <!--slot:l08-in09-->
+<!--slot:l08-vz03-->
+      <p><span class="k">차이</span>window <b>하나</b> → <b>여러 개</b>라 initialization에 덜 민감해.</p>
+      <p class="src-q"><span class="k">원문</span>"Relax hard max into soft-max (log-sum-exp) to learn from multiple high-scoring proposals instead of a single proposal." (p.22)</p>
+    </div></div>
+
+    <div class="m" id="l08-4-2"><div><span class="m-name">Self-paced learning</span><span class="m-src">Sangineto · p.23</span><small class="m-full"><span class="pt">Self Paced Deep Learning for Weakly Supervised Object Detection (TPAMI 2019) ← slide엔 PAMI 17</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span><b>쉬운</b> 샘플부터 배우고 점점 <b>어려운</b> 샘플을 넣어 (curriculum learning).</p>
+      <p><span class="k">문제</span>처음 box가 틀리면 그 box로 학습하고 또 고르는 악순환(locking)이 생겨.</p>
+      <p><span class="k">핵심</span>쉬움 기준(easiness measure) 셋: max window의 confidence · 작은 window 허용 · class 간 경쟁.</p>
+      <p><span class="k">차이</span>Relaxing max는 window 고르는 <b>방식</b>, self-paced는 샘플 <b>순서</b>를 바꿔.</p>
+    </div></div>
+
+    <div class="m" id="l08-4-3"><div><span class="m-name">Multifold MIL</span><span class="m-src">Cinbis 2017 · p.24</span><small class="m-full"><span class="pt">Weakly Supervised Object Localization with Multi-fold Multiple Instance Learning (TPAMI 2017) ← slide 크레딧엔 Sangineto PAMI 17</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진의 box는 그 사진을 학습에 <b>안 쓴</b> detector가 골라 (cross-validation식).</p>
+      <p><span class="k">문제</span>detector가 자기가 학습한 box에 overfit돼 그 box를 또 골라.</p>
+      <p><span class="k">핵심</span>positive를 K fold로 나눠. fold k 뺀 positive + <b>negative 전부</b>로 학습 → fold k만 re-localize → 반복.</p>
+      <!--slot:l08-in10-->
+      <p><span class="k">차이</span>앞 둘은 optimization, 이건 re-localization을 고쳐.</p>
+      <p class="src-q"><span class="k">원문</span>"Idea: the detector performing localization for an image must be one that has not been trained on that image." (p.24)</p>
+    </div></div>
+
+    <div class="m" id="l08-4-4"><div><span class="m-name">Pairwise similarity</span><span class="m-src">Chum 07 · Deselaers 10 · Siva 11 · Bilen 15 · p.25</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>positive 사진들끼리 닮은 window를 <b>한꺼번에</b> 골라.</p>
+      <p><span class="k">문제</span>사진 한 장씩 고르면 애매해.</p>
+      <p><span class="k">핵심</span>사진 = node, window = state, window 간 similarity = pairwise 항인 <a href="#t-crf">CRF</a>로 풀어.</p>
+      <!--slot:l08-in11-->
+      <p><span class="k">차이</span>overfitting은 줄지만 N² similarity라 <b>비싸</b>고, intra-class variation을 무시해.</p>
+    </div></div>
+
+    <div class="m" id="l08-4-5"><div><span class="m-name">Sub-categories · Exemplars</span><span class="m-src">Wang 2014 · Chum 07 · Bilen 2015 · p.26</span><small class="m-full"><span class="pt">Weakly Supervised Object Localization with Latent Category Learning (ECCV 2014)</span><span class="pt">Weakly Supervised Object Detection with Convex Clustering (CVPR 2015)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>"전부 닮아야 해"를 "그룹 안에서만 닮으면 돼"로 풀어.</p>
+      <p><span class="k">문제</span>Pairwise는 intra-class variation을 무시해.</p>
+      <ul>
+        <li><b>Sub-categories</b>: pLSA<span class="fn">(<b>p</b>robabilistic <b>L</b>atent <b>S</b>emantic <b>A</b>nalysis)</span>로 clustering.</li>
+        <li><b>Exemplars</b>: 대표 샘플 고르기.</li>
+      </ul>
+      <!--slot:l08-in12-->
+      <p><span class="k">차이</span>Sub-categories는 cluster 수에 <b>민감</b>, Exemplars는 cluster 수를 <b>안 정해도</b> 돼.</p>
+    </div></div>
+  </div>
+
+  <h3 id="l08-p5">MIL 보강 2: 추가 단서와 prior (p.27–31)</h3>
+  <p>image label만으론 box가 안 정해져서(ill-posed), 다른 단서와 prior로 후보를 좁혀.</p>
+  <div class="methods">
+    <div class="m" id="l08-5-1"><div><span class="m-name">Context</span><span class="m-src">Russakovsky 12 · Kantorov 2016 · p.27</span><small class="m-full"><span class="pt">ContextLocNet: Context-Aware Deep Network Models for Weakly Supervised Localization (ECCV 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>box 바깥 배경(context)도 단서로 써.</p>
+      <ul>
+        <li><b>Additive</b>: context와 <b>어울리는</b> ROI(Region of Interest) 고르기.</li>
+        <li><b>Contrastive</b>: context에서 <b>튀는</b> ROI 고르기.</li>
+      </ul>
+      <!--slot:l08-in13-->
+      <p><span class="k">차이</span>L03 contrastive learning과는 이름만 같아.</p>
+    </div></div>
+
+    <div class="m" id="l08-5-2"><div><span class="m-name">Objectness</span><span class="m-src">Ferrari slide · p.28</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>class 무관한 물체다움 점수를 box 고를 때 섞어.</p>
+      <p><span class="math">arg max<sub>b</sub> λA(x<sub>b</sub>) + (1−λ)Obj(b)</span></p>
+      <p>A = class별 점수, Obj(b) = proposal b의 <a href="#t-objectness">objectness</a>(EdgeBoxes · Selective Search · BING), λ = 비중.</p>
+      <p><span class="k">핵심</span>배경·부분 대신 <b>물체 전체</b> 쪽으로 box를 밀어.</p>
+      <!--slot:l08-in14-->
+      <p><span class="k">차이</span>A는 class별, Obj는 <b>class-independent</b> prior.</p>
+    </div></div>
+
+    <div class="m" id="l08-5-3"><div><span class="m-name">Priors: Equivariance</span><span class="m-src">Bilen 2014 · p.29</span><small class="m-full"><span class="pt">Weakly Supervised Detection with Posterior Regularization (BMVC 2014)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진을 변환하면(예: 좌우 뒤집기) 예측도 똑같이 변환돼야 해.</p>
+      <!--slot:l08-in15-->
+      <p><span class="k">차이</span>invariant는 출력이 <b>그대로</b>, equivariant는 출력이 <b>같이 바뀌어</b>.</p>
+      <p class="src-q"><span class="k">원문</span>"The predicted output should be equivariant to image transformations" (p.29)</p>
+    </div></div>
+
+    <div class="m" id="l08-5-4"><div><span class="m-name">Priors: Scale</span><span class="m-src">Shi &amp; Ferrari 2016 · p.30</span><small class="m-full"><span class="pt">Weakly Supervised Object Localization Using Size Estimates (ECCV 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span><b>큰</b> 물체부터 <b>작은</b> 물체 순으로 배우고(curriculum learning), 추정 크기로 proposal에 가중치를 줘.</p>
+      <p><span class="k">핵심</span>물체 일부(part)만 잡는 오류를 줄여.</p>
+      <!--slot:l08-in16-->
+      <p><span class="k">차이</span>self-paced와 달리 쉬움 기준이 <b>크기</b>야. 대신 size estimator를 작은 set으로 따로 학습해야 해.</p>
+    </div></div>
+
+    <div class="m" id="l08-5-5"><div><span class="m-name">Priors: Motion</span><span class="m-src">Prest 2012 · p.31</span><small class="m-full"><span class="pt">Learning Object Class Detectors from Weakly Annotated Video (CVPR 2012)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>비디오 움직임으로 물체를 찾아 image detector의 pseudo box로 써.</p>
+      <p><span class="k">핵심</span>motion segmentation으로 후보 tube(시간 따라 이어진 box) → <b>비디오마다 tube 하나</b>를 전체 비디오에서 jointly 선택 → objectness로 후보 축소 → domain adaptation으로 video/image gap 메우기.</p>
+      <!--slot:l08-in17-->
+      <p><span class="k">차이</span><b>시간</b> 정보를 써. (+) 물체 경계 단서 (−) noisy data.</p>
+    </div></div>
+  </div>
+
+  <p>열한 가지 정리 (— = 슬라이드에 약점이 안 적힘).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>슬라이드 표현</th><th>방법</th><th>슬라이드에 적힌 약점</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">More robust optimization</td><td><b>Relaxing max</b></td><td>—</td></tr>
+      <tr><td><b>Self-paced</b></td><td>—</td></tr>
+      <tr><td>More robust re-localization</td><td><b>Multifold MIL</b></td><td>—</td></tr>
+      <tr><td rowspan="3">Pairwise similarity</td><td><b>Pairwise</b></td><td>N² 비용, intra-class variation 무시</td></tr>
+      <tr><td><b>Sub-categories</b></td><td>cluster 수에 민감</td></tr>
+      <tr><td><b>Exemplars</b></td><td>—</td></tr>
+      <tr><td rowspan="2">Additional cues</td><td><b>Context</b></td><td>—</td></tr>
+      <tr><td><b>Objectness</b></td><td>—</td></tr>
+      <tr><td rowspan="3">Priors</td><td><b>Equivariance</b></td><td>—</td></tr>
+      <tr><td><b>Scale</b></td><td>size estimator 필요</td></tr>
+      <tr><td><b>Motion</b></td><td>noisy data</td></tr>
+    </tbody>
+  </table></div>

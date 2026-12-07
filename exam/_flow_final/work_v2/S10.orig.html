@@ -1,0 +1,53 @@
+<div class="sum-ch" id="sum-l10">
+  <a class="sum-ch-h" href="#l10"><span class="sum-ch-n">L10</span><span class="sum-ch-t">Active Learning I</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>label budget이 한정돼 있을 때, 어느 unlabeled sample에 label을 달아야 하나?<span class="sum-a">→ <b>acquisition function</b> U(x)로 sample마다 informativeness 점수를 매겨서 골라: 한 모델의 <b>uncertainty</b>(LC · Margin · Entropy) → 여러 모델의 <b>disagreement</b>(QBC) → diversity · expected model change · hybrid → deep network에선 <b>MC Dropout</b>으로 ensemble을 싸게 흉내 내고, <b>BALD</b>로 <b>epistemic</b> uncertainty가 큰 sample만 골라</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p1"><span class="sum-pn">10-1</span>Introduction to Active Learning Framework</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-1-1"><span class="sum-no">10-1-1</span><b>Active Learning</b></a><span class="sum-d">Huge amounts of unlabeled data · Only a <b>limited labeling budget</b> · Goal: Select the <b>most informative</b> unlabeled samples, Maximize model improvement with <b>minimum annotation cost</b> · Workflow: Select informative samples → Human annotation → Retrain the model → Repeat (p.4–5)</span><span class="sum-t">고른 sample의 label은 <b>사람</b>이 달아. 모델 예측을 label로 쓰는 pseudo label(L06–L07)과 달라</span></li>
+      <li><a class="sum-k" href="#l10-1-2"><span class="sum-no">10-1-2</span><b>Acquisition Function</b></a><span class="sum-d">"Assigns an <b>informativeness score</b> to each unlabeled sample" · U(x) = Scoring function for active learning selection · <span class="math">P<sub>θ</sub>(y|x)</span> = softmax classifier · ŷ = most confident prediction · B = Labeling budget · b = Batch size (p.6) · 고르는 과정 = "sampling strategy" or "query strategy" (p.7)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p2"><span class="sum-pn">10-2</span>Sampling Strategy ①: 한 모델의 uncertainty</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-2-1"><span class="sum-no">10-2-1</span><b>Uncertainty Sampling</b></a><span class="sum-d">Label the samples that the current model is <b>least confident</b> about · Not all unlabeled samples are equally informative · Samples <b>near the decision boundary</b> often provide the greatest learning benefit (p.9) · 재는 법: Least Confidence · Margin · Entropy (p.10)</span></li>
+      <li><a class="sum-k" href="#l10-2-2"><span class="sum-no">10-2-2</span><b>Least Confidence</b></a><span class="sum-d"><span class="math">ŷ = arg max<sub>y</sub> P(y|x)</span>, <span class="math">U(x) = 1 − P(ŷ|x)</span> · Uses only the <b>highest</b> predicted probability · Lower confidence → Higher priority (p.11)</span></li>
+      <li><a class="sum-k" href="#l10-2-3"><span class="sum-no">10-2-3</span><b>Margin Sampling</b></a><span class="sum-d"><span class="math">U(x) = P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span> · Use the <b>top two</b> probabilities · <b>Small</b> margin → High uncertainty (p.12)</span><span class="sum-t">U가 <b>작은</b> sample을 골라. LC · Entropy와 방향이 반대야</span></li>
+      <li><a class="sum-k" href="#l10-2-4"><span class="sum-no">10-2-4</span><b>Entropy Sampling</b></a><span class="sum-d"><span class="math">U(x) = −Σ<sub>y</sub> P(y|x) log P(y|x)</span> · Uses the <b>entire</b> probability distribution · Higher entropy → Higher uncertainty (p.13)</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l10-p2"><span class="sum-no">표</span><b>세 측정 비교</b></a><span class="sum-d">쓰는 확률: LC = top-1 · Margin = top-2 · Entropy = 전체 분포 · 고르는 방향: LC · Entropy는 U가 큰 것, Margin은 U가 작은 것</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p3"><span class="sum-pn">10-3</span>Sampling Strategy ②: 여러 모델의 disagreement, QBC</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-3-1"><span class="sum-no">10-3-1</span><b>Query-by-Committee (QBC)</b></a><span class="sum-d">"Instead of relying on a single model, measure uncertainty by <b>disagreement among multiple models</b>" · Train multiple models (committee) → Each model predicts independently → Select samples with the <b>largest disagreement</b> (p.14) · 재는 법: Voter Entropy · Consensus Entropy · KL Divergence (p.15)</span></li>
+      <li><a class="sum-k" href="#l10-3-2"><span class="sum-no">10-3-2</span><b>Voter Entropy</b></a><span class="sum-d"><span class="math">U(x) = H(V(y) / C)</span> · V(y) = class y에 표를 던진 모델 수, C = committee 모델 수 · Only considers the <b>predicted label</b> of each model · High vote diversity → High uncertainty (p.16)</span></li>
+      <li><a class="sum-k" href="#l10-3-3"><span class="sum-no">10-3-3</span><b>Consensus Entropy</b></a><span class="sum-d"><span class="math">P<sub>C</sub>(y) = (1/C) Σ<sub>c</sub> P<sub>θ<sub>c</sub></sub>(y|x)</span>, <span class="math">U(x) = H(P<sub>C</sub>)</span> · Uses the <b>full probability distribution</b> · Measures uncertainty of the committee <b>consensus</b> (p.17)</span></li>
+      <li><a class="sum-k" href="#l10-3-4"><span class="sum-no">10-3-4</span><b>KL Divergence</b></a><span class="sum-d"><span class="math">U(x) = (1/C) Σ<sub>c</sub> D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span> · disagreement between <b>each model</b> and the <b>committee average</b> · Larger KL → Larger disagreement (p.18)</span><span class="sum-t">KL은 <b>각 모델 ‖ 평균</b>이야. 평균 분포 하나의 퍼짐만 보는 건 Consensus Entropy야</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l10-p3"><span class="sum-no">표</span><b>세 측정 비교</b></a><span class="sum-d">Voter = Final class labels only · Consensus = Full probability distributions · KL = Distance between distributions (p.19) · "How many people chose which class?" / "How much uncertainty is there on average?" / "How much does each model differ from the average opinion?"</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p4"><span class="sum-pn">10-4</span>Sampling Strategy ③: 다른 기준과 한계</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-4-1"><span class="sum-no">10-4-1</span><b>Diversity Sampling</b></a><span class="sum-d">Select <b>representative</b> samples that cover the data distribution · Avoid selecting <b>redundant</b> samples · Cover different regions of the feature space · Improve generalization (p.20)</span></li>
+      <li><a class="sum-k" href="#l10-4-2"><span class="sum-no">10-4-2</span><b>Expected Model Change</b></a><span class="sum-d">Select samples expected to <b>change the model the most</b> after labeling · Large parameter update · Large loss reduction · High training impact (p.21)</span></li>
+      <li><a class="sum-k" href="#l10-4-3"><span class="sum-no">10-4-3</span><b>Hybrid Strategy</b></a><span class="sum-d">Combine multiple criteria · Uncertain <b>and</b> representative · Informative <b>and</b> diverse · Most modern active learning methods (p.22)</span></li>
+      <li><a class="sum-k" href="#l10-4-4"><span class="sum-no">10-4-4</span><b>Limitations</b></a><span class="sum-d"><b>Hand-crafted</b> acquisition functions (No single strategy works best for all tasks) · <b>Computationally expensive</b> (Committee models · Pairwise similarity computation · Expected model update estimation · Retraining after every acquisition round) · <b>Separate objectives</b> → "Can we learn the acquisition function directly using deep neural networks?" (p.23)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p5"><span class="sum-pn">10-5</span>Deep Active Learning (Ensemble-based Estimation)</a>
+    <p class="sum-p1">Ensemble(믿을 만하지만 비쌈) → MC Dropout(싼 근사) → DBAL이 BALD로 epistemic만 골라 → Beyond MC Dropout(Snapshot · DEE · Multi-head)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-5-1"><span class="sum-no">10-5-1</span><b>Aleatoric vs Epistemic</b></a><span class="sum-d">Aleatoric = caused by <b>data noise</b> (Sensor noise · Occlusion · Motion blur · Intrinsic ambiguity), <b>Cannot</b> be reduced by collecting more data · Epistemic = caused by <b>limited model knowledge</b>, <b>Can</b> be reduced with more labeled data (p.25)</span><span class="sum-t">"Active Learning mainly targets <b>Epistemic</b> Uncertainty". 둘을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l10-5-2"><span class="sum-no">10-5-2</span><b>Ensemble-based Estimation</b></a><span class="sum-d">Train multiple models independently → If they disagree, the sample is likely informative · EX) AdaBoost, Bootstrapping, Random forests · Problems: Need multiple networks · High training cost · High inference cost (p.26)</span></li>
+      <li><a class="sum-k" href="#l10-5-3"><span class="sum-no">10-5-3</span><b>MC Dropout</b></a><span class="sum-d">"Instead of training multiple networks, apply dropout during <b>inference</b>" · Different dropout masks ≈ Different models · Single network · Low memory · Good approximation to Bayesian inference · 예측의 variance = epistemic uncertainty 추정 (p.27)</span><span class="sum-t">dropout을 test 때도 <b>켜 둬</b> (보통은 꺼)</span></li>
+      <li><a class="sum-k" href="#l10-5-4"><span class="sum-no">10-5-4</span><b>DBAL</b></a><span class="sum-d">Goal: "samples that the model is truly unsure about" · Train a classifier with dropout → Multiple stochastic forward passes → Estimate predictive uncertainty (<b>BALD</b>) → Select → Query labels and retrain (p.28) · "MC Dropout consistently outperforms <b>random sampling</b>" (p.32)</span></li>
+      <li><a class="sum-k" href="#l10-5-5"><span class="sum-no">10-5-5</span><b>BALD</b></a><span class="sum-d"><b>mutual information</b> between the label y and the model parameters θ · <span class="math">BALD(x) ≈ H[p̄(y|x)] − (1/T) Σ<sub>t</sub> H[p<sub>t</sub>(y|x)]</span> = Entropy of mean prediction − Mean entropy of predictions · Case 1 aleatoric: High − High ≈ 0 · Case 2 epistemic: High − Low = Large (p.29–31)</span><span class="sum-t">두 case 모두 평균 예측의 entropy는 <b>High</b>야. 차이는 빼는 항(모델 각자의 entropy)에서 나와</span></li>
+      <li><a class="sum-k" href="#l10-5-6"><span class="sum-no">10-5-6</span><b>Beyond MC Dropout</b></a><span class="sum-d">Naïve ensembles = most <b>reliable</b> uncertainty estimates, but computationally expensive (p.33) · Snapshot Ensemble(cyclic learning rate로 checkpoint 여러 개) · DEE(shared backbone + dropout) · Multi-head / Split-head(feature extractor 하나 + head 여러 개) (p.34) · Accuracy: Naïve Ensemble &gt; Efficient Approximations · Efficiency: Efficient Approximations &gt; Naïve Ensemble (p.35)</span><span class="sum-t">"MC Dropout remains one of the best <b>trade-offs</b> between uncertainty quality and computational cost" (p.35)</span></li>
+    </ul>
+  </div>
+</div>
+

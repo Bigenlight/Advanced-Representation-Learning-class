@@ -1,0 +1,202 @@
+<h3>Bayesian · learned acquisition (L11)</h3>
+  <dl class="gloss">
+    <dt id="t-bayesian-nn">Bayesian neural network (BNN)<small>L11 p.4–5</small></dt>
+    <dd>weight를 숫자 하나로 두지 않고 <b>분포</b>로 두는 network야. "Learn a distribution over network weights, instead of a single deterministic weight" (p.4). 기호로는 <span class="math">w ~ q(w|θ), θ = (μ, σ)</span>야 (p.5).
+      <p><span class="k">예</span>설명용: 보통 network는 어떤 weight가 0.5면 끝이야. BNN은 그 weight를 "평균 0.5, 표준편차 0.1인 Gaussian"으로 둬. 그래서 "Bayesian NNs can be viewed as learning the mean and variance of the weights" (p.5).</p>
+      <p><span class="k">왜</span>forward할 때마다 weight를 새로 뽑으면 매번 조금 다른 network가 돼. 예측이 많이 갈리면 모델이 아직 모르는 곳(<a href="#t-epistemic">epistemic</a> uncertainty)이야 (p.8). Bayes by Backprop(Blundell et al., ICML 2015)이 이걸 학습하는 방법이야.</p>
+      <span class="rlx">Bootstrapped DQN의 Q head 여러 개나 posterior sampling(Thompson sampling)과 같은 발상이야. Q 함수 하나 대신 "가능한 Q들의 분포"를 들고 있다가 하나씩 뽑아 써.</span></dd>
+
+    <dt id="t-prior">Prior p(w)<small>L11 p.6</small></dt>
+    <dd>data를 보기 <b>전에</b> weight에 대해 가진 믿음(분포)이야. "Prior belief about the network weights", "Before observing any training data" (p.6).
+      <p><span class="k">예</span>설명용: "weight는 대개 0 근처의 작은 값일 거야"라는 믿음을 <span class="math">N(0, I)</span> 같은 분포로 적어. 슬라이드는 prior의 구체적 모양을 정하지 않았어.</p>
+      <p><span class="k">왜</span>BBB loss를 전개하면 <span class="math">KL[q(w|θ) ‖ p(w)]</span> 항이 나와 (p.6). q가 prior에서 너무 멀어지지 않게 당기는 regularizer 역할이야 (보충: 해석).</p>
+      <span class="rlx">offline RL이나 RLHF에서 policy를 reference(behavior) policy 쪽으로 KL로 묶어 두는 것과 같은 모양이야.</span></dd>
+
+    <dt id="t-likelihood">Likelihood p(D|w)<small>L11 p.6</small></dt>
+    <dd>weight가 w일 때 지금 가진 data D가 나올 확률이야. "Probability of the observed data given the weights", "Measures how well the weights explain the training data" (p.6).
+      <p><span class="k">예</span>보충: 분류에선 <span class="math">log p(D|w)</span>가 정답 class의 log 확률을 다 더한 값이야. 즉 cross-entropy loss에 − 부호를 붙인 거야.</p>
+      <p><span class="k">왜</span>BBB loss의 <span class="math">−E<sub>q(w|θ)</sub>[log p(D|w)]</span> 항이 이거야 (p.6). 뽑은 weight들이 data를 잘 맞히게 만들어.</p>
+      <span class="rlx">behavior cloning의 목적함수(expert action의 log-likelihood를 최대화)와 같은 항이야.</span></dd>
+
+    <dt id="t-posterior">Posterior p(w|D)<small>L11 p.6</small></dt>
+    <dd>data를 <b>본 뒤</b> 고쳐 쓴 weight 분포야. "Updated distribution over the weights after observing the data", "The target distribution we want to estimate" (p.6). Bayes rule로 <span class="math">p(w|D) = p(D|w) p(w) / p(D)</span>이고, 분모 p(D)가 evidence = "Normalization term"이야 (p.6).
+      <p><span class="k">예</span>설명용: prior가 "0 근처"였어도, data가 "이 weight는 0.8쯤이어야 잘 맞는다"고 하면 posterior는 0.8 근처로 옮겨 가.</p>
+      <p><span class="k">왜</span>BBB가 맞추려는 진짜 목표(true posterior)야 (p.6). 다만 p(D) = <span class="math">∫ p(D|w) p(w) dw</span>는 weight가 수백만 개인 network에선 계산이 안 돼 (보충). 그래서 직접 구하지 않고 <a href="#t-variational-inference">variational inference</a>로 근사해.</p>
+      <span class="rlx">PSRL(posterior sampling RL)이 MDP에 대한 posterior에서 하나를 뽑아 그 episode 동안 따라가. (Q 위의 posterior 쪽은 RLSVI 같은 변형.) 여기선 그 posterior가 network weight 위에 있어.</span></dd>
+
+    <dt id="t-variational-inference">Variational inference<small>L11 p.4–6</small></dt>
+    <dd>계산이 안 되는 posterior를, 다루기 쉬운 분포 q(w|θ)로 <b>근사</b>하는 방법이야. 분포족(예: weight마다 독립 Gaussian)을 정해 두고, posterior와 가장 가까운 θ를 찾아: <span class="math">L(θ) = KL[q(w|θ) ‖ p(w|D)]</span> (p.6). "Approximate the Bayesian posterior using variational inference" (p.4).
+      <p><span class="k">예</span>전개하면 <span class="math">KL[q(w|θ) ‖ p(w)] − E<sub>q(w|θ)</sub>[log p(D|w)]</span>가 돼 (p.6). 계산 안 되던 p(D)는 θ와 상관없는 상수라서 빠져 (보충: 유도). "prior에 가깝게 + data를 잘 맞히게" 두 항의 줄다리기야.</p>
+      <p><span class="k">왜</span>적분(posterior 계산) 문제를 <b>최적화</b> 문제로 바꿔서 backprop으로 풀 수 있게 돼. 이름이 Bayes by <b>Backprop</b>인 이유야. 보충: 이 식은 VAE에서 보는 ELBO(Evidence Lower BOund)에 − 부호를 붙인 것과 같아 (슬라이드 밖 용어).</p>
+      <span class="rlx">SAC의 policy update가 π를 <span class="math">exp(Q/α)/Z</span>에 KL로 맞추는데, 정규화 상수 Z는 π와 상관없어서 빠져. evidence p(D)가 빠지는 것과 같은 구조야.</span></dd>
+
+    <dt id="t-reparameterization">Reparameterization trick<small>L11 p.6–7</small></dt>
+    <dd>무작위 sampling을 parameter 밖으로 빼서 <b>gradient가 흐르게</b> 하는 기법이야. q에서 w를 바로 뽑는 대신 <span class="math">ε ~ N(0, I)</span>를 먼저 뽑고 <span class="math">w = μ + log(1 + exp(ρ)) ∘ ε</span>로 만들어 (p.7). ∘는 원소별 곱이야. "Sample weights during optimization (reparameterization trick)" (p.6).
+      <p><span class="k">예</span>설명용: μ = 0.5, σ = 0.1, ε = 1.2를 뽑았으면 w = 0.5 + 0.1 × 1.2 = 0.62야. 무작위성은 ε에만 있고, w는 μ와 σ의 평범한 함수라서 <span class="math">∂w/∂μ = 1</span>, <span class="math">∂w/∂σ = ε</span>로 미분이 돼.</p>
+      <p><span class="k">왜</span>"분포에서 뽑기"는 미분할 수 없는 연산이야. 그대로면 loss가 μ, ρ까지 gradient를 못 보내. 그래서 5단계에서 "gradient of f(w, θ) w.r.t. to μ and ρ"를 계산할 수 있어 (p.7). 보충: VAE도 latent z를 뽑을 때 같은 trick을 써.</p>
+      <span class="rlx">SAC의 <code>rsample()</code>이 정확히 이거야: <span class="math">a = tanh(μ + σ·ε)</span>로 action을 만들어서 Q의 gradient가 policy parameter까지 흘러.</span></dd>
+
+    <dt id="t-softplus">Softplus log(1 + exp ρ)<small>L11 p.7</small></dt>
+    <dd>아무 실수 ρ를 받아서 <b>항상 양수</b>를 내는 함수야. BBB는 σ를 직접 학습하지 않고 ρ를 학습한 뒤 <span class="math">σ = log(1 + exp(ρ))</span>로 바꿔. 슬라이드 설명은 "To ensure non-negativity" (p.7).
+      <p><span class="k">예</span>계산: ρ = 0 → σ ≈ 0.693, ρ = −3 → σ ≈ 0.049, ρ = 3 → σ ≈ 3.049. ρ가 아무리 음수여도 σ는 0보다 커.</p>
+      <p><span class="k">왜</span>σ(표준편차)는 음수면 말이 안 되는데, gradient step은 σ를 음수로 밀 수 있어. ρ로 바꾸면 제약 없이 학습해도 돼. 그래서 학습 parameter가 p.5에선 <span class="math">θ = (μ, σ)</span>, p.7에선 <span class="math">θ = (μ, ρ)</span>로 적혀 있어. 같은 뜻을 다른 변수로 쓴 거야.</p>
+      <span class="rlx">Gaussian policy의 std를 <code>log_std</code>로 두고 exp하거나 softplus를 씌우는 것과 같은 이유야: std를 양수로 보장해.</span></dd>
+
+    <dt id="t-loss-prediction-module">Loss prediction module<small>L11 p.10–11</small></dt>
+    <dd>unlabeled sample의 <b>training loss를 예측</b>하는 작은 network야. "Add a lightweight Loss Prediction Network", "Input: intermediate features from the backbone", "Output: predicted training loss" (p.11). Yoo et al.(CVPR 2019) "Learning Loss for Active Learning"의 부품이야.
+      <p><span class="k">예</span>unlabeled pool의 사진마다 predicted loss를 하나씩 내고, 큰 순서로 top-K개를 사람(human oracles)에게 보내 (p.14).</p>
+      <p><span class="k">왜</span>label이 없으면 진짜 loss를 계산할 수 없어. 그래서 예측해: "High predicted loss → the sample is likely difficult for the current model", "Hard samples are expected to provide larger model improvements" (p.10). 사람이 정한 점수(entropy 등) 대신 점수를 <b>학습</b>하니까 L10 p.23의 질문("Can we learn the acquisition function…?")에 대한 답이야.</p>
+      <span class="rlx">PER(Prioritized Experience Replay)이 TD error가 큰 transition을 먼저 뽑는 것과 닮았어. 차이: PER은 TD error를 이미 계산할 수 있지만, 여기선 label이 없어서 loss를 <b>예측</b>해야 해.</span></dd>
+
+    <dt id="t-ranking-loss">Ranking loss (pair loss)<small>L11 p.12–13</small></dt>
+    <dd>값을 맞히지 않고 <b>둘 중 어느 쪽이 더 큰지</b>를 맞히게 하는 loss야. <span class="math">L<sub>loss</sub>(x<sub>i</sub>, x<sub>j</sub>) = max(0, −𝟙(l<sub>i</sub>, l<sub>j</sub>) · (l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>, 여기서 𝟙 = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, −1 otherwise (p.13). l은 진짜 loss, l̂은 예측 loss, ε은 margin(여유 폭)이야.
+      <p><span class="k">예</span>설명용: <span class="math">l<sub>i</sub> = 2.0, l<sub>j</sub> = 0.5</span>면 𝟙 = +1이라 loss = <span class="math">max(0, −(l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span>야. l̂<sub>i</sub>가 l̂<sub>j</sub>보다 ε 이상 크면 0이고, 순서를 거꾸로 예측하면 커져. 정답 loss l의 절대 크기는 상관없고, 둘 중 누가 큰지(𝟙)와 예측 차이 l̂<sub>i</sub> − l̂<sub>j</sub>가 ε 이상인지만 봐.</p>
+      <p><span class="k">왜</span>"The absolute training loss changes during optimization", 그래서 "Direct regression with MSE is unstable" (p.12). 학습이 진행되면 loss 값 전체가 작아지는데(보충: 순서는 상대적으로 덜 바뀌어). "Ranking is more stable than predicting the exact loss value" (p.13). 고를 땐 순서(top-K)만 있으면 돼.</p>
+      <span class="rlx">RLHF reward model의 pairwise preference(Bradley–Terry)와 같은 발상이야: 절대 점수 대신 "A가 B보다 낫나"를 배워. 다만 Bradley–Terry는 logistic(부드러운) loss고, 여기는 margin이 있는 hinge 꼴이야.</span></dd>
+
+    <dt id="t-vae">VAE · β-VAE<small>L11 p.16–17</small></dt>
+    <dd><b>V</b>ariational <b>A</b>uto<b>E</b>ncoder. encoder가 입력 x를 latent z의 분포 <span class="math">q<sub>φ</sub>(z|x)</span>로 보내고, decoder가 z에서 x를 다시 그려(재구성). β-VAE는 KL 항에 가중치 β를 붙인 VAE야. 슬라이드 식은 <span class="math">L<sub>VAE</sub> = λ<sub>1</sub>L<sup>rec</sup><sub>VAE</sub> + λ<sub>2</sub>L<sup>adv</sup><sub>VAE</sub></span>이고, 그중 재구성 항은 <span class="math">L<sup>rec</sup><sub>VAE</sub> = E[log p<sub>θ</sub>(x<sup>l</sup>|z<sup>l</sup>)] − β KL(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>) ‖ p(z̃)) + (unlabeled u도 같은 두 항)</span>야 (p.17).
+      <p><span class="k">예</span>VAAL은 labeled · unlabeled 사진을 <b>둘 다</b> 같은 β-VAE에 넣어 "shared latent space"를 만들어. "Similar samples are mapped to nearby latent features" (p.17).</p>
+      <p><span class="k">왜</span>재구성은 label이 필요 없어서 unlabeled data로도 학습돼. 그래서 task model의 예측 확률 없이 data 분포 자체를 볼 수 있어: "Learn the data distribution instead of the task uncertainty" (p.16). 보충: BBB의 reparameterization을 weight 대신 z에 쓰는 게 VAE야.</p>
+      <span class="rlx">Dreamer 같은 world model이 observation을 latent로 압축하는 encoder, 또는 ACT의 CVAE action encoder와 같은 부품이야 (슬라이드 밖).</span></dd>
+
+    <dt id="t-latent-space">Latent space<small>L11 p.17 · p.24</small></dt>
+    <dd>encoder가 입력을 압축해 보낸 저차원 feature 공간이야. 사진은 수천–수십만 차원(CIFAR는 3,072)이지만 z는 수십–수백 차원 정도로 작아 (보충).
+      <p><span class="k">예</span>VAAL ① "Learn a shared latent space" (p.17), MAL Feature Encoder F "Learn a shared latent space for labeled and unlabeled data" (p.24). labeled와 unlabeled가 <b>같은 공간</b>에 있어야 둘을 비교할 수 있어.</p>
+      <p><span class="k">왜</span>discriminator의 입력이 이 z야: "Input: latent feature z" (p.18). "labeled set이 이 영역을 덮었나"를 latent 공간에서 판단해.</p>
+      <span class="rlx">state representation learning의 latent state와 같아. 비슷한 상황이 가까이 모이면 coverage나 novelty를 그 공간에서 잴 수 있어.</span></dd>
+
+    <dt id="t-discriminator">Discriminator D<small>L11 p.18–19 · p.26 · p.30</small></dt>
+    <dd>입력이 <b>어느 집합에서 왔는지</b> 맞히는 이진 분류기야. VAAL에선 "Input: latent feature z", "Predict whether the feature comes from labeled set / unlabeled pool" (p.18). 식은 <span class="math">L<sub>D</sub> = −E[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − E[log(1 − D(q<sub>φ</sub>(z<sup>u</sup>|u)))]</span>야 (p.18). 즉 labeled → 1, unlabeled → 0으로 학습해.
+      <p><span class="k">예</span>VAAL ③ "Samples classified as unlabeled are poorly represented" → 이걸 query해 (p.19). MAL도 "A score closer to 0 is better to select unfamiliar data points" (p.30).</p>
+      <p><span class="k">왜</span>D가 "이건 확실히 unlabeled 쪽"이라고 하면, labeled set엔 그 근처 sample이 없다는 뜻이야. 그곳에 label을 달면 labeled set이 분포를 더 넓게 덮어. MAL에선 D가 "Measure sample representativeness" 역할이야 (p.26).</p>
+      <span class="rlx">GAIL의 discriminator가 expert transition과 policy transition을 구별하는 것과 같은 부품이야. 여기선 expert ↔ policy 대신 labeled ↔ unlabeled를 구별해.</span></dd>
+
+    <dt id="t-adversarial">Adversarial training<small>L11 p.16–18</small></dt>
+    <dd>두 network가 <b>반대 목표</b>로 같이 학습하는 방식이야 (GAN이 대표). 한쪽이 구별하려 하면 다른 쪽은 속이려 해.
+      <p><span class="k">예</span>VAAL: D는 labeled와 unlabeled를 구별하려 하고(<span class="math">L<sub>D</sub></span>, p.18), VAE는 <span class="math">L<sup>adv</sup><sub>VAE</sub> = −E[log D(q<sub>φ</sub>(z<sup>l</sup>|x<sup>l</sup>))] − E[log D(q<sub>φ</sub>(z<sup>u</sup>|u))]</span>로 D가 둘 다 "labeled(1)"라고 말하게 속여 (p.17). L08의 Concrete DropBlock(<span class="math">arg min<sub>w</sub> max<sub>θ</sub></span>, L08 p.38)도 같은 계열이야.</p>
+      <p><span class="k">왜</span>VAE가 열심히 속여도 D가 여전히 "unlabeled"라고 잡아내는 sample은, labeled set과 정말 다른 곳에 있는 sample이야 (해석). 그래서 이 게임이 "least represented" sample을 찾는 도구가 돼.</p>
+      <span class="rlx">GAIL(policy가 discriminator를 속임)이나 robust adversarial RL(protagonist vs adversary)과 같은 구도야.</span></dd>
+
+    <dt id="t-representativeness">Representativeness<small>L11 p.16 · p.26 · p.32</small></dt>
+    <dd>고른 sample들이 unlabeled data 분포를 <b>얼마나 잘 덮나(대표하나)</b>야. Design principle로 "Which samples best cover the unlabeled distribution?" (p.32).
+      <p><span class="k">예</span>VAAL은 "Which sample is least represented by the current labeled set?"을 물어 (p.16). "Representative samples are selected by distribution coverage, not prediction uncertainty" (p.20). L10의 <a href="#t-diversity-sampling">Diversity Sampling</a>(p.20)과 같은 계열이야.</p>
+      <p><span class="k">왜</span>uncertainty만 보면 decision boundary 근처의 비슷한 sample만 잔뜩 뽑힐 수 있어. 덜 덮은 곳을 채우면 labeled set이 전체 분포를 대표해. 주의: 뽑히는 sample은 "현재 labeled set에 대해 <b>under</b>represented"인 것이고, 그걸 넣어서 labeled set을 <b>representative</b>하게 만드는 거야.</p>
+      <span class="rlx">count-based · RND exploration이 덜 가 본 state로 agent를 보내는 것과 같은 동기야: 성능보다 coverage를 먼저 늘려.</span></dd>
+
+    <dt id="t-minimax">Minimax<small>L11 p.28–29</small></dt>
+    <dd>한 목적함수를 한쪽은 <b>줄이고(min)</b> 다른 쪽은 <b>키우는(max)</b> 게임이야. MAL: <span class="math">θ*<sub>F</sub>, θ*<sub>C</sub> = min<sub>F</sub> max<sub>C</sub> L<sub>Ent</sub></span>, update는 <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>(gradient descent), <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span>(gradient ascent) (p.28).
+      <p><span class="k">예</span>Feature Encoder F는 "Minimize entropy", "Learn compact and discriminative feature representations", "Pull similar samples together". Classifier C는 "Maximize entropy", "Produce uncertain predictions on unlabeled samples", "Reveal informative regions" (p.29).</p>
+      <p><span class="k">왜</span>C가 entropy를 키우려고 해도 높게 남는 sample이 진짜 informative한 곳이야 (해석). 그 entropy를 MAL의 uncertainty 점수로 써 (p.30). F와 C의 방향(min/max)을 바꾼 T/F가 나오기 좋아.</p>
+      <span class="rlx">GAN, 또는 robust RL의 <span class="math">min<sub>adversary</sub> max<sub>policy</sub></span>와 같은 구조야. ∇ 앞의 부호 하나로 descent와 ascent가 갈려.</span></dd>
+
+    <dt id="t-core-set">Core-set<small>L11 p.15 · p.31</small></dt>
+    <dd>슬라이드엔 비교 대상 이름으로만 나와: "Also surpasses core-set selection across multiple vision tasks" (p.15), MAL 결과표의 "Coreset" (p.31). 보충(슬라이드 밖): feature 공간에서 전체 data를 <b>고르게 덮는 작은 부분집합</b>을 고르는 diversity 계열 방법이야 (Sener &amp; Savarese, ICLR 2018).
+      <p><span class="k">예</span>보충: unlabeled 점마다 "가장 가까운 labeled 점까지 거리"를 재고, 그 거리가 제일 먼 점부터 골라 (k-Center greedy).</p>
+      <p><span class="k">왜</span>Loss Prediction이 random · entropy-based에 더해 이 diversity 계열 baseline도 이긴다는 게 p.15의 주장이야. 정의 자체는 시험 범위 밖이고, "core-set = 비교 baseline"까지만 알면 돼.</p>
+      <span class="rlx">state space를 고르게 덮도록 landmark · waypoint를 고르는 farthest-point sampling과 같은 계산이야.</span></dd>
+  </dl>
+
+  <h3>Masked image modeling (L12)</h3>
+  <dl class="gloss">
+    <dt id="t-pretraining">Pre-training · downstream task<small>L12 p.4 · p.26 · p.28</small></dt>
+    <dd>큰 data로 network를 <b>먼저</b> 학습해 두는 게 pre-training이고, 그 weight를 가져가서 실제로 풀고 싶은 task(분류, detection, segmentation …)에 쓰는 게 downstream task야. "Pre-train representations without labels for downstream tasks" (p.4).
+      <p><span class="k">예</span>MAE는 ImageNet-1K 사진만 label 없이 써서 pre-train하고 (p.28), 그 encoder를 ImageNet 분류 · COCO detection · ADE20K segmentation에 옮겨 써 (p.28, p.40). 옮길 땐 decoder는 버리고 encoder만 가져가 (p.26).</p>
+      <p><span class="k">왜</span>label은 비싸고 label 없는 사진은 거의 무한히 있어. 그래서 "Scalable: use unlimited data to train unlimited-sized models" (p.5)가 가능해. L02의 pretext task → downstream task 틀(L02 p.16)과 같은 구조야. 옮긴 뒤 학습하는 방법은 <a href="#t-fine-tuning">fine-tuning</a>과 <a href="#t-linear-probing">linear probing</a> 두 가지야.</p>
+      <span class="rlx">대량의 play data나 사람 영상으로 visual encoder · world model을 먼저 배우고, 그 위에서 task별 policy를 학습하는 구도야.</span></dd>
+
+    <dt id="t-autoencoder">Autoencoder<small>L12 p.6</small></dt>
+    <dd>입력을 encoder로 압축된 표현(latent)으로 바꾸고, decoder로 다시 그려서 <b>원본 사진과 같아지게</b> 학습하는 network야. 정답(target)이 사진 자기 자신이라 label이 필요 없어. p.6의 "Reconstructive / Auto-Encoding" 그림은 <b>x̂ → 큰 encoder → 작은 decoder → x</b>야: 입력이 망가뜨린(가린) x̂이고 target이 원본 x야. 교과서에선 보통 출력을 x̂로 쓰는데, 이 그림에선 x̂가 <b>입력</b>이니 헷갈리지 마.
+      <p><span class="k">예</span>MAE(<b>M</b>asked <b>A</b>uto<b>e</b>ncoder)는 입력의 patch를 많이 가린 뒤 <b>원래 사진</b>을 복원해. L02의 Context Encoders(inpainting, L02 p.24–28)도 사진 가운데를 가리고 채우는 같은 계열이야. 확률 버전은 L11의 <a href="#t-vae">VAE</a>야.</p>
+      <p><span class="k">왜</span>(보충) 아무것도 안 가린 autoencoder는 입력을 그대로 베끼는 쉬운 답이 있어. 가리거나 압축해서 "그냥 베끼기"를 막아야 encoder가 쓸모 있는 feature를 배워. MAE는 "가리기" 쪽으로 이 문제를 풀어.</p>
+      <span class="rlx">world model의 observation reconstruction loss(Dreamer), image-based RL의 auxiliary decoder(SAC-AE)와 같은 부품이야. pixel을 다시 그리게 해서 encoder가 장면 정보를 담게 해.</span></dd>
+
+    <dt id="t-bert">BERT · masked language modeling<small>L12 p.5 · p.23–24 (L02 p.14)</small></dt>
+    <dd><b>B</b>idirectional <b>E</b>ncoder <b>R</b>epresentations from <b>T</b>ransformers (Devlin et al., NAACL 2019). 문장의 일부 token을 [MASK]로 가리고, Transformer encoder가 <b>앞뒤 문맥</b>을 보고 가린 단어를 맞히게 하는 pre-training이야. 이 task를 masked language modeling이라고 해.
+      <p><span class="k">예</span>p.24 그림: "[CLS] my dog is [MASK] [SEP] he likes [MASK] ##ing [SEP]"를 넣고 가린 자리의 단어를 맞혀. 가리는 비율은 "BERT: 15% is enough to create a challenging task" (p.23). 그림 출력 줄의 NSP는 두 문장이 이어지는지 맞히는 BERT의 두 번째 task야 (보충).</p>
+      <p><span class="k">왜</span>MAE는 "BERT-like algorithm, but with crucial design changes for vision" (p.7)이야. 같은 점은 Transformer로 가리고 맞히기, 다른 점은 mask ratio(15% vs 75%, p.23)와 구조(BERT "encoder-only pre-training" vs MAE encoder-decoder, p.24–25)야. BERT는 [MASK]를 encoder에 넣는데("Encoder w/[M] is default in BERT", p.31), MAE는 안 넣어.</p>
+      <span class="rlx">궤적의 state · action token 일부를 가리고 복원하는 Masked Trajectory Models(MTM, Wu et al., ICML 2023, 슬라이드 밖)가 BERT 방식을 RL data에 옮긴 거야.</span></dd>
+
+    <dt id="t-token">Token<small>L12 p.21 · p.25</small></dt>
+    <dd>Transformer가 다루는 입력 단위 하나야. 문장에선 단어(조각) 하나, ViT에선 <a href="#t-patch">patch</a> 하나를 vector 하나로 바꾼 게 token이야. 입력 전체는 token의 줄(sequence)이야.
+      <p><span class="k">예</span>설명용 계산: 224×224 사진을 16×16 patch로 자르면 14×14 = 196개 token이야 (슬라이드엔 이 숫자가 없어). 75%를 가리면 encoder에는 49개만 들어가.</p>
+      <p><span class="k">왜</span>MAE의 효율 이야기는 전부 "token 몇 개를 누가 처리하나"야: "Large encoder on visible tokens", "Small decoder on all tokens" (p.25). (보충) self-attention의 계산량은 token 수가 늘면 제곱으로 커져서, encoder token을 196 → 49로 줄이면 비용이 크게 줄어.</p>
+      <span class="rlx">Decision Transformer나 VLA가 state · action · 언어를 token으로 늘어놓는 것과 같아. sequence 길이가 곧 계산 비용이야.</span></dd>
+
+    <dt id="t-patch">Patch · patchify<small>L12 p.9 · p.21</small></dt>
+    <dd>사진을 바둑판처럼 <b>겹치지 않게</b> 자른 작은 정사각형 조각이 patch야. 사진을 patch로 자르는 걸 patchify라고 해.
+      <p><span class="k">예</span>p.9 그림은 사진을 격자로 자르고 일부 칸을 회색으로 가려. ViT는 patch 하나를 펼쳐서(flatten) linear projection으로 vector(token)로 만들어 ("Linear Projection of Flattened Patches", p.21 그림).</p>
+      <p><span class="k">왜</span>ViT의 "Non-overlapping tokenization"(p.21) 덕분에 patch 단위로 "이건 가리고 이건 보여 준다"를 깔끔하게 나눌 수 있어. 슬라이드는 이걸 "Easier for masked auto-encoding"이라고 적었어 (p.21). (해석) CNN처럼 window가 겹치면 가린 칸의 정보가 이웃 window를 통해 샐 수 있어.</p>
+      <span class="rlx">image-based RL에서 CNN 대신 ViT encoder를 쓰면 camera observation이 patch token 줄이 돼.</span></dd>
+
+    <dt id="t-vit">ViT (Vision Transformer)<small>L12 p.21–22 · p.37</small></dt>
+    <dd><b>Vi</b>sion <b>T</b>ransformer (Dosovitskiy et al., ICLR 2021, "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale"). 사진을 patch token 줄로 바꿔서 NLP의 Transformer encoder에 그대로 넣는 모델이야. p.21 그림: patch + position embedding (+ [class] token) → Transformer Encoder → MLP Head → class.
+      <p><span class="k">예</span>ViT-B/16 · ViT-L/16 · ViT-H/14 (p.37): B · L · H = Base · Large · Huge 크기, /16 · /14 = patch 한 변의 pixel 수야. MAE 기본 encoder는 ViT-Large, "24-blocks, 1024-dimensional" (p.28–29).</p>
+      <p><span class="k">왜</span>MAE가 "BERT-like"인 부분이 바로 Transformer를 쓴다는 거야. 슬라이드가 든 이유: "Less inductive bias", "Non-overlapping tokenization", "Easier for masked auto-encoding", "Scalable": "with larger models", "on larger datasets" (p.21).</p>
+      <span class="rlx">VLA의 vision encoder(SigLIP · DINOv2)도 ViT야 (슬라이드 밖).</span></dd>
+
+    <dt id="t-inductive-bias">Inductive bias<small>L12 p.21–22</small></dt>
+    <dd>모델 구조에 미리 박아 둔 <b>가정</b>이야. data를 보기 전부터 "이런 답이 그럴듯하다"고 정해 둔 것.
+      <p><span class="k">예</span>(보충) CNN은 "가까운 pixel끼리 관련 있다(locality)", "물체가 옮겨 가도 같은 feature가 나온다(translation equivariance)"를 구조로 가정해. ViT는 이런 가정이 적어서 patch 사이 관계를 data에서 배워: "Less inductive bias" (p.21).</p>
+      <p><span class="k">왜</span>가정이 적으면 data가 적을 땐 불리하지만, data와 모델이 커지면 가정에 덜 묶여서 더 잘 커져 (p.21 "Scalable"). p.22 그래프를 읽으면: ImageNet만 쓰면 ViT 대부분이 BiT(CNN)의 위쪽 선보다 낮은데, JFT-300M까지 data를 키우면 ViT-H/14가 BiT를 넘어서. 그래서 data를 무한히 쓰려는 self-supervised learning(p.5)과 잘 맞아.</p>
+      <span class="rlx">물리 법칙을 구조에 넣은 dynamics model(가정 많음)과 범용 network(가정 적음)의 trade-off와 같아. data가 적으면 가정이 돕고, 많으면 범용 쪽이 따라잡아.</span></dd>
+
+    <dt id="t-positional-embedding">Positional embedding<small>L12 p.21</small></dt>
+    <dd>token이 원래 <b>어느 자리</b>에 있었는지 알려 주려고 token vector에 더하는 vector야. self-attention은 token 순서를 스스로 모르기 때문에 위치를 따로 넣어 줘야 해. p.21 그림의 "Patch + Position Embedding"과 0, 1, 2 … 번호가 이거야.
+      <p><span class="k">예</span>(논문 보충) MAE는 가리기 전에 모든 patch에 위치를 붙여서, encoder가 보이는 25%만 받아도 각 patch가 "몇 번 자리"인지 알아. decoder에선 <a href="#t-mask-token">mask token</a>에도 위치를 더해.</p>
+      <p><span class="k">왜</span>mask token은 모두 <b>같은 vector</b>야. 위치를 안 더하면 decoder가 "이 mask token은 어느 칸을 그려야 하나"를 구별할 수 없어 (논문 보충).</p>
+      <span class="rlx">Decision Transformer의 timestep embedding과 같은 역할이야.</span></dd>
+
+    <dt id="t-mask-token">Mask token [M]<small>L12 p.11 · p.31</small></dt>
+    <dd>가린 자리를 채우는 "여기는 비어 있음" 표시 token이야. (논문 보충) MAE에선 가린 자리 전부가 <b>학습되는 vector 하나</b>를 같이 써.
+      <p><span class="k">예</span>p.11 그림의 회색 칸이야. encoder가 낸 visible token(파랑) 사이사이, 원래 위치에 끼워 넣어서 전체 token 줄을 만들어 ("Add mask tokens").</p>
+      <p><span class="k">왜</span>MAE는 이걸 encoder가 아니라 <b>decoder 입력에만</b> 넣어. BERT처럼 encoder에 넣으면("Encoder w/[M] is default in BERT") "Big domain gap for linear probing"이 생기고 계산도 커져: w/ [M] 84.2 / 59.6 · 3.3× FLOPs vs w/o [M] 84.9 / 73.5 · 1× (ft / lin, p.31). 슬라이드 설명은 "Pre-train sees 25% of the images only, while evaluation sees 100%"야. (해석) gap의 핵심: w/ [M]이면 pre-train 땐 encoder 입력의 75%가 [M]인데, 평가 땐 사진을 다 보여 주니까 [M]이 0%야.</p>
+      <span class="rlx">classifier-free guidance에서 "조건 없음"을 나타내는 학습된 null embedding과 비슷한 부품이야: 내용 대신 "비어 있음"을 표시하는 learned vector. 다만 mask token은 그 자리를 decoder가 <b>채워야 할 대상</b>으로 표시하고, null embedding은 조건이 <b>없다</b>고 알린다는 점이 달라.</span></dd>
+
+    <dt id="t-mask-ratio">Mask ratio (masking ratio)<small>L12 p.23 · p.30</small></dt>
+    <dd>전체 patch 중 <b>가리는 비율</b>이야. "BERT: 15% is enough to create a challenging task", "MAE: a high ratio of 75% - 80% is about optima" (p.23).
+      <p><span class="k">예</span>설명용: 75%면 196개 중 147개를 가리고 49개만 보여 줘. p.30: 최고점은 ft가 60%(85.0), lin이 75%(73.5)로 달라. 80%는 둘 다 75%보다 낮고, 90%에선 lin이 66.1까지 떨어져. 그래서 p.23도 "about optima"라고 hedge해.</p>
+      <p><span class="k">왜</span>(논문 보충) 사진은 이웃 patch끼리 비슷해서(정보가 중복돼서) 조금만 가리면 주변을 보고 쉽게 메워. 많이 가려야 물체 전체를 이해해야 풀리는 task가 돼. 동시에 encoder가 보는 token이 줄어서 싸져: "Very efficient when coupled with high mask ratio (75%)" (p.25).</p>
+      <span class="rlx">augmentation 세기나 dropout 비율처럼 task 난이도를 정하는 knob야. 너무 쉬우면 배울 게 없고, 너무 어려우면 못 풀어 (90%에서 떨어지는 이유).</span></dd>
+
+    <dt id="t-siamese">Contrastive / Siamese<small>L12 p.6 · p.34 (L04)</small></dt>
+    <dd>같은 사진에서 augmentation으로 만든 두 view를 <b>weight를 공유하는</b>(weight sharing) 두 encoder에 넣고, 두 출력이 비슷해지게 학습하는 구조야. 쌍둥이 network라서 Siamese라고 불러. contrastive는 여기에 "다른 사진과는 멀어지게"(negative)를 더한 거야.
+      <p><span class="k">예</span>SimCLR(Chen et al., ICML 2020, L04)가 대표야 (p.6 cite). p.34 그림: 1st view x₁, 2nd view x₂ → encoder(weight sharing) → p₁, p₂ → similarity.</p>
+      <p><span class="k">왜</span>MAE와 반대 축이라서 비교로 나와. Siamese는 두 view가 달라야 배울 게 생기니까 "For Siamese learning, augmentation is crucial"이고, MAE는 "MAE can work with minimal data augmentation"이야 (p.33–34). (논문 보충) MAE는 random masking이 매번 다른 입력을 만들어서 augmentation 역할을 대신해.</p>
+      <span class="rlx">CURL(L05 p.20–21)이 image-based RL에 contrastive를 붙인 예야. CURL 방법 자체는 중간 범위였어.</span></dd>
+
+    <dt id="t-linear-probing">Linear probing<small>L12 p.28 (L02 p.48)</small></dt>
+    <dd>pre-train한 encoder를 <b>얼려(frozen)</b> 두고, 그 feature 위에 linear classifier 하나만 학습해서 정확도를 재는 평가야. "lin": "linear probing, a single classifier on top of frozen encoder features" (p.28).
+      <p><span class="k">예</span><a href="#t-fine-tuning">fine-tuning</a>("ft": "end-to-end tuning with MAE as an initialization", p.28)은 encoder까지 다 학습해. 그래서 같은 MAE도 숫자가 달라: 기본 설정이 ft 84.9 / lin 73.5야 (p.29).</p>
+      <p><span class="k">왜</span>lin은 "encoder feature에 class 정보가 이미 선형으로 나뉘어 있나"를 봐서 representation 품질을 더 직접 재. 그래서 설계 차이가 lin에서 크게 드러나: decoder depth 1 → 8에 lin 65.5 → 73.5 (ft는 84.8 → 84.9, p.29), encoder에 [M]을 넣으면 lin 73.5 → 59.6 (p.31). L02의 "Linear classifiers on fixed features"(L02 p.48)와 같은 평가야.</p>
+      <span class="rlx">pre-trained visual encoder를 freeze하고 policy head만 학습하는 것과 같아. frozen encoder로도 잘 되면 representation이 좋은 거야.</span></dd>
+
+    <dt id="t-pixel-norm">Per-patch normalization (normalized pixels)<small>L12 p.32</small></dt>
+    <dd>복원 <b>target</b>을 만들 때 patch마다 그 patch의 pixel 평균을 빼고 표준편차로 나누는 거야: "Pixels with normalization: per-patch -- minus mean, divide by std" (p.32).
+      <p><span class="k">예</span>설명용: 같은 벽돌 무늬가 어두운 곳에 있든 밝은 곳에 있든, patch마다 평균을 빼고 표준편차로 나누면 밝기 차이는 사라지고 무늬(대비 · 경계)가 비슷해져. (보충) 거의 평평한 patch는 표준편차가 작아서 작은 noise가 커지는 예외가 있어. 보통 분모에 아주 작은 상수를 더해.</p>
+      <p><span class="k">왜</span>결과가 더 좋아: pixel (w/ norm) 85.4 / 73.9 vs pixel (w/o norm) 84.9 / 73.5 (ft / lin, p.32). (논문 보충) patch 안의 대비(local contrast)가 강조돼서 representation이 좋아져. 주의: 정규화 단위는 사진 전체가 아니라 <b>patch마다</b>고, 바꾸는 건 입력이 아니라 <b>target</b>이야.</p>
+      <span class="rlx">PPO에서 advantage를 batch마다 정규화하는 것처럼, 절대 크기를 빼고 상대값만 남기는 처리야.</span></dd>
+
+    <dt id="t-pca">PCA<small>L12 p.32</small></dt>
+    <dd><b>P</b>rincipal <b>C</b>omponent <b>A</b>nalysis(주성분 분석). data가 가장 많이 퍼진 방향(주성분) 몇 개만 남겨서 차원을 줄이는 선형 방법이야.
+      <p><span class="k">예</span>MAE 실험에선 patch를 PCA 계수로 바꿔 그걸 복원 target으로 써 봤어. "PCA: only low-frequency component is retained" (p.32): 큰 주성분은 부드러운 색 변화(저주파)라서 세밀한 무늬(고주파)가 빠져. 결과는 84.6 / 72.3이야 (p.32).</p>
+      <p><span class="k">왜</span>"target을 압축해서 쉽게 만들면 더 좋아질까?"에 대한 답이 "아니, normalized pixel(85.4 / 73.9)이 더 낫다"야 (p.32).</p>
+      <span class="rlx">state를 PCA로 줄이면 빠르지만, 정밀 제어에 필요한 작은 디테일까지 날아갈 수 있는 것과 같아.</span></dd>
+
+    <dt id="t-dvae-token">dVAE token<small>L12 p.32 · p.40</small></dt>
+    <dd>dVAE(discrete VAE)라는 <b>별도로 학습한</b> network가 patch를 사전(codebook)의 번호 하나로 바꾼 거야. 복원 target을 pixel 대신 이 번호로 두면 "가린 patch의 번호 맞히기" 분류 문제가 돼.
+      <p><span class="k">예</span>DALL-E(Ramesh et al., ICML 2021)의 tokenizer를 BEiT(Bao et al., ICLR 2022)가 target으로 썼어 (p.32 cite). p.40 비교표에서 BEiT의 pre-train data가 "IN1K+DALLE"로 적힌 이유야. MAE에서 dVAE token을 target으로 쓰면 85.3 / 71.6이야 (p.32).</p>
+      <p><span class="k">왜</span>"dVAE token: from DALLE, expensive to compute" (p.32): tokenizer를 따로 대규모로 학습하고 매번 돌려야 해서 비싸. 그런데 normalized pixel(85.4 / 73.9)이 ft는 비슷하고 lin은 더 좋아서, MAE는 비싼 tokenizer 없이 pixel로 가 (해석).</p>
+      <span class="rlx">action을 bin token으로 바꿔 분류로 예측하는 policy(RT-2 등)와, 연속 값을 직접 내는 policy(diffusion · flow matching)의 선택과 같은 구도야.</span></dd>
+
+    <dt id="t-flops">FLOPs<small>L12 p.31</small></dt>
+    <dd><b>FL</b>oating-point <b>Op</b>eration<b>s</b>. network를 한 번 돌릴 때 필요한 부동소수점 연산 횟수야. 계산 비용 지표고, 초당 연산 속도(FLOPS)와는 다른 뜻이야.
+      <p><span class="k">예</span>p.31: encoder w/ [M] = 3.3×, w/o [M] = 1×. mask token까지 encoder에 넣으면 encoder가 보이는 25% 대신 100% token을 처리하니까 비용이 크게 늘어.</p>
+      <p><span class="k">왜</span>MAE 설계의 이유 절반이 효율이야: "Very efficient when coupled with high mask ratio (75%)" (p.25), "Wall-clock speed still efficient thanks to MAE design" (p.36). 정확도와 계산량을 같이 봐야 "왜 [M]을 encoder에서 뺐나"가 설명돼.</p>
+      <span class="rlx">실시간 제어에선 policy의 inference FLOPs가 control frequency를 정해. 큰 VLA에서 visual token 수를 줄이려는 이유도 같아.</span></dd>
+  </dl>
+</section>
+
+<!-- ============ L08 ============ -->
+<section id="l08">
+  <div class="ch-head"><span class="ch-num">L08</span>

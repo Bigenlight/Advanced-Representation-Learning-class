@@ -1,0 +1,79 @@
+<h3 id="l10-p2">Sampling Strategy ①: 한 모델의 uncertainty (p.8–13)</h3>
+  <p>Sampling Strategy(p.8–23)는 세 파트로 나눴어. 이 파트는 모델 <b>하나</b>의 예측 확률 <span class="math">P<sub>θ</sub>(y|x)</span>만 보고 얼마나 헷갈리나를 재.</p>
+  <div class="methods">
+    <div class="m" id="l10-2-1"><div><span class="m-name">Uncertainty Sampling</span><span class="m-src">p.9–10</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>지금 모델이 가장 자신 없어 하는 sample에 label을 달아.</p>
+      <p><span class="k">문제</span>unlabeled sample이 다 똑같이 informative하진 않아 (p.9). random으로 뽑으면 이미 잘 맞히는 sample에도 budget을 써 (해석).</p>
+      <p><span class="k">핵심</span>current model이 <b>least confident</b>한 sample을 골라. <a href="#t-decision-boundary">decision boundary</a>(class를 가르는 경계) 근처 sample이 학습에 가장 도움이 될 때가 <b>많아</b> (p.9).</p>
+      <!--slot:l10-in03-->
+      <ol>
+        <li>지금 모델로 unlabeled sample마다 <span class="math">P<sub>θ</sub>(y|x)</span>를 구해.</li>
+        <li>확률 벡터를 점수 <span class="math">U(x)</span> 하나로 바꿔. 대표 측도 3개: Least Confidence(LC) · Margin · Entropy (p.10).</li>
+        <li>가장 불확실한 sample을 사람에게 보내 label을 받고 다시 학습해.</li>
+      </ol>
+      <p>방향: LC · Entropy는 <b>U 큰 쪽</b>, Margin은 <b>U 작은 쪽</b>을 골라.</p>
+      <p><span class="k">차이</span>모델 <b>하나</b>의 확률만 봐. QBC(Query-By-Committee, 10-3)는 모델 <b>여러 개</b>가 얼마나 갈리나를 봐. 확률 하나로는 data가 원래 애매한 건지(aleatoric) 모델이 덜 배운 건지(epistemic) 구분 못 해 → 10-5 BALD (해석).</p>
+      <p>함정 (L07 연결): FixMatch는 confidence가 <b>높은</b> sample을 <b>모델이</b> pseudo label로 써. active learning은 confidence가 <b>가장 낮은</b> sample을 <b>사람에게</b> 보내.</p>
+      <p class="src-q"><span class="k">원문</span>"Label the samples that the current model is least confident about." (p.9)</p>
+      <!--keep:L10B-1-->
+    </div></div>
+
+    <div class="m" id="l10-2-2"><div><span class="m-name">Least Confidence</span><span class="m-src">p.11</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>1등 class의 확률(confidence)이 낮을수록 먼저 골라.</p>
+      <p><span class="k">문제</span>확률 벡터를 숫자 하나로 바꾸는 가장 단순한 방법이 필요해 (해석).</p>
+      <p><span class="k">핵심</span><b>top-1 확률만</b> 써.</p>
+      <ul>
+        <li><span class="math">ŷ = argmax<sub>y</sub> P(y|x)</span>: 모델의 예측 class.</li>
+        <li><span class="math">U(x) = 1 − P(ŷ|x)</span>: <span class="math">P(ŷ|x)</span>가 confidence고, 1에서 빼서 뒤집어.</li>
+        <li>confidence가 <b>낮을수록</b> U가 커져 → <b>U 큰 쪽</b>부터 골라 (p.11).</li>
+      </ul>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. A = (0.5, 0.3, 0.2), B = (0.5, 0.25, 0.25)면 둘 다 U = 0.5로 같아. 2등 아래를 안 봐서 둘을 구분 못 해.</p></div>
+      <p><span class="k">차이</span>LC = top-1, Margin = top-2, Entropy = 분포 전체 (p.11–13). 2등 아래를 버리는 약점이 Margin의 출발점이야 (해석).</p>
+      <p class="src-q"><span class="k">원문</span>"Uses only the highest predicted probability" (p.11)</p>
+      <!--keep:L10B-2-->
+    </div></div>
+
+    <div class="m" id="l10-2-3"><div><span class="m-name">Margin Sampling</span><span class="m-src">p.12</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>1등과 2등 확률의 차이(margin)가 작을수록 먼저 골라.</p>
+      <p><span class="k">문제</span>LC는 1등이 같은 두 sample을 구분 못 해. 두 class 사이에서 망설이는지는 2등까지 봐야 보여 (해석).</p>
+      <p><span class="k">핵심</span><b>top-2</b> 확률을 써.</p>
+      <ul>
+        <li><span class="math">U(x) = P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span>: <span class="math">ŷ<sub>1</sub>, ŷ<sub>2</sub></span>는 1등 · 2등 class. U가 곧 margin이야.</li>
+        <li>margin이 <b>작을수록</b> uncertainty가 <b>높아</b> → <b>U 작은 쪽</b>(argmin)부터 골라 (p.12).</li>
+      </ul>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>같은 숫자로 A는 0.5 − 0.3 = 0.2, B는 0.5 − 0.25 = 0.25야. margin이 작은 <b>A</b>를 먼저 골라.</p></div>
+      <p><span class="k">차이</span>3등 아래는 안 봐. U가 margin 그 자체라서 고르는 방향이 LC · Entropy(U 큰 쪽)와 <b>반대</b>야. 시험 1순위 함정이야.</p>
+      <p class="src-q"><span class="k">원문</span>"Small margin → High uncertainty" (p.12)</p>
+      <!--keep:L10B-3-->
+    </div></div>
+
+    <div class="m" id="l10-2-4"><div><span class="m-name">Entropy Sampling</span><span class="m-src">p.13</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>예측 분포 전체의 entropy가 높을수록 먼저 골라.</p>
+      <p><span class="k">문제</span>LC는 1등만, Margin은 2등까지만 봐. 나머지 class에 퍼진 확률은 버려져 (해석).</p>
+      <p><span class="k">핵심</span><b>분포 전체</b>를 써.</p>
+      <ul>
+        <li><span class="math">U(x) = −Σ<sub>y</sub> P(y|x) log P(y|x)</span>: 모든 class를 더해.</li>
+        <li><a href="#t-entropy">entropy</a>는 분포가 얼마나 퍼졌나를 재. one-hot이면 0, uniform이면 최대 log K야 (보충).</li>
+        <li>entropy가 <b>높을수록</b> uncertainty가 높아 → <b>U 큰 쪽</b>부터 골라 (p.13).</li>
+      </ul>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야 (자연로그). A ≈ 1.030, B ≈ 1.040이라 <b>B</b>를 먼저 골라. Margin은 A, LC는 동점이었어. 세 기준의 순위가 다를 수 있어. (보충, 슬라이드 밖) class가 2개면 셋의 순서가 항상 같고, 차이는 K ≥ 3에서 생겨.</p></div>
+      <p><span class="k">차이</span>LC · Margin은 확률 한두 개, Entropy는 전부를 봐. 셋 다 <b>모델 하나</b>의 확률이라 aleatoric과 epistemic을 구분 못 해. 모델 하나의 entropy는 BALD 첫 항(T개 모델 <b>평균 예측</b>의 entropy, p.29)과 <b>달라</b>.</p>
+      <p>(RL 비유, 시험 범위 아님) 식은 SAC의 policy entropy와 같아. SAC는 entropy를 보너스로 <b>키우고</b>, 여기선 entropy 큰 sample을 <b>골라</b>.</p>
+      <p class="src-q"><span class="k">원문</span>"Uses the entire probability distribution" (p.13)</p>
+      <!--keep:L10B-4-->
+    </div></div>
+  </div>
+
+  <p>세 기준을 한 표로 모으면 이래. 예시 숫자는 설명용이야.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>방법 (p.)</th><th>U(x)</th><th>쓰는 확률</th><th>먼저 고르는 쪽</th><th>A = (.5, .3, .2) vs B = (.5, .25, .25)</th></tr></thead>
+    <tbody>
+      <tr><td>Least Confidence (p.11)</td><td><span class="math">1 − P(ŷ|x)</span></td><td>top-1만</td><td>U 큰 쪽 (confidence 낮을수록)</td><td>0.5 vs 0.5 → 같음</td></tr>
+      <tr><td>Margin (p.12)</td><td><span class="math">P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span></td><td>top-2</td><td><b>U 작은 쪽</b> (margin 작을수록)</td><td>0.2 vs 0.25 → A</td></tr>
+      <tr><td>Entropy (p.13)</td><td><span class="math">−Σ<sub>y</sub> P(y|x) log P(y|x)</span></td><td>전체 분포</td><td>U 큰 쪽 (entropy 높을수록)</td><td>1.030 vs 1.040 → B</td></tr>
+    </tbody>
+  </table></div>
+  <!--slot:l10-in04-->
+<!--slot:l10-vz01-->
+
+    

@@ -1,0 +1,244 @@
+<h3>L10 고르기 가족: 한 모델의 uncertainty</h3>
+  <p>L10 슬라이드 36장에도 Algorithm · 코드 박스는 <b>0개</b>야. 그래서 p.5–7 workflow와 p.11–13, 16–18, 29의 수식을 코드로 옮겼어. 여기엔 1순위 4개(AL-1–AL-4)만 있고, 2순위는 맨 끝에 핵심 줄만 적었어. 전체 6장(AL-1–AL-6)과 빈칸 · 모범 설명은 repo의 <code>exam/pseudocode_final.md</code>에 있어.</p>
+  <p>L08 · L09 카드는 target을 만들고 loss로 update하는 코드였어. L10 카드는 거의 다 <b>점수를 계산해서 top-b를 고르는</b> 코드야. update는 사람이 고른 sample에 label을 단 뒤 다시 학습할 때만 일어나. 새 label 값은 모델이 아니라 <b>사람</b>이 줘 (L07 pseudo label과 다른 점).</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Active learning loop</span><span class="m-src">AL-1 · p.5–7</span></div>
+    <!--keep:PCB-1-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>점수가 높은 b개만 사람에게 label 받고, 다시 학습하고, budget B를 다 쓸 때까지 반복해.</p>
+      <p><span class="k">입력 → 출력</span>작은 초기 labeled set, unlabeled pool, 점수 함수 <code>U</code>, budget <code>B</code>, round당 개수 <code>b</code>를 받아서 B개가 늘어난 labeled set과 다시 학습한 <code>model</code>을 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>U(model, x[unlabeled])</code>: acquisition function이야. "Assigns an informativeness score to each unlabeled sample" (p.7). 이 자리에 아래 LC · Entropy · QBC · BALD가 들어가.</li>
+        <li><code>scores.topk(b)</code>: 한 round에 <b>b</b>개만 골라 (p.6: B = labeling budget, b = batch size). <code>B</code>를 넣으면 한 round에 budget을 다 써.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Select informative samples → Human annotation → Retrain the model → Repeat" (p.5). target은 <b>사람이 단 label</b>이고, <code>y</code>는 고른 index에서만 읽어. update되는 건 round마다 다시 학습하는 <code>model</code>뿐이야. 이 재학습이 p.23의 "Retraining after every acquisition round" 비용이야.</p>
+      <p><span class="k">알아보는 법</span><code>topk</code>로 고르고, <code>isin</code>으로 pool에서 빼고, loop 안에서 다시 <code>train</code>해. <code>topk</code>는 큰 쪽을 고르니까 <code>U</code>는 "클수록 가치 큼"이어야 해. Margin은 <code>-U_margin</code>으로 넣어.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Uncertainty sampling: LC · Margin · Entropy</span><span class="m-src">AL-2 · p.9–13</span></div>
+    <!--keep:PCB-2-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>모델 하나의 softmax가 덜 확신하는 sample을 골라. 셋의 차이는 확률 분포에서 어디까지 보느냐야.</p>
+      <p><span class="k">입력 → 출력</span>이미 학습된 모델 하나와 unlabeled sample <code>x_u</code>를 받아서 세 점수([N])와 각 점수로 고른 index b개를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>1 - top2[:, 0]</code>: LC는 <b>top-1 확률만</b> 써 ("Uses only the highest predicted probability", p.11).</li>
+        <li><code>top2[:, 0] - top2[:, 1]</code>: Margin은 <b>top-2</b>를 써 (p.12).</li>
+        <li><code>-(p * p.log()).sum(dim=1)</code>: Entropy는 <b>분포 전체</b>를 써 (p.13). 균등 분포면 최대 <span class="math">log K</span>야.</li>
+        <li><code>largest=False</code>: margin만 방향이 반대야. "Small margin → High uncertainty" (p.12). <code>largest=True</code>로 두면 가장 확신하는 sample을 골라.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Samples near the decision boundary often provide the greatest learning benefit" (p.9). 셋은 순위가 다를 수 있어. 설명용 숫자로 A = [0.50, 0.30, 0.20], B = [0.50, 0.49, 0.01]이면 LC는 둘이 같고(0.5), margin은 B(0.01)를, entropy는 A(1.03 &gt; 0.74)를 골라. class가 2개면 셋의 순위가 같아. 이 코드에서 update되는 건 없어.</p>
+      <p><span class="k">알아보는 법</span>모델이 <b>하나</b>고 <code>softmax</code> 한 번에서 점수 셋이 나와. <code>topk(2</code>가 보이면 margin, <code>log</code>와 <code>sum</code>이 보이면 entropy야.</p>
+    </div>
+  </div>
+
+  <h3>L10 disagreement 가족: 여러 모델이 엇갈리나</h3>
+  <p>두 카드는 같은 질문의 두 답이야: <b>여러 모델의 의견이 엇갈리는 정도를 어떻게 재나?</b> QBC는 따로 학습한 모델 C개를 쓰고, MC Dropout은 network 하나에 dropout mask를 T번 바꿔서 모델 T개처럼 써. 두 카드 모두 예측을 <code>[모델 수, N, K]</code>로 쌓고 <b>첫 축(dim=0)으로 평균</b>해.</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Query-by-Committee: Voter · Consensus · KL</span><span class="m-src">AL-3 · p.14–19</span></div>
+    <!--keep:PCB-3-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>모델 여러 개(committee)가 가장 크게 엇갈리는 sample을 골라.</p>
+      <p><span class="k">입력 → 출력</span>따로 학습된 모델 C개와 unlabeled sample <code>x_u</code>를 받아서 disagreement 점수 셋([N])을 돌려줘. <code>H</code>는 entropy helper야.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>F.one_hot(P.argmax(dim=2), K).sum(dim=0)</code>: Voter는 각 모델의 <b>최종 label만</b> 세 (p.16 "Only considers the predicted label of each model").</li>
+        <li><code>P.mean(dim=0)</code>: committee 평균 <span class="math">P<sub>C</sub></span>야. Consensus는 그 entropy, 즉 <b>확률 분포 전체</b>를 써 (p.17).</li>
+        <li>KL 줄: 각 member와 평균 사이 거리 <span class="math">D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span>를 C명에 대해 평균해 (p.18). member가 앞, 평균이 뒤야.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Instead of relying on a single model, measure uncertainty by disagreement among multiple models" (p.14). p.14 그림처럼 5명 중 cat 3, dog 2면 vote 분포 [3/5, 2/5]의 entropy는 0.67이야. 세 모델이 cat 0.99 / 0.55 / 0.75로 전부 cat을 찍으면 voter는 0인데 KL은 0.11로 잡아. 이 코드에서 update되는 건 없어.</p>
+      <p><span class="k">알아보는 법</span>모델 <b>목록</b>(<code>committee</code>)을 돌고, <code>one_hot</code>으로 표를 세고, <code>mean(dim=0)</code>으로 member 축을 평균해.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MC Dropout + BALD</span><span class="m-src">AL-4 · p.27–31</span></div>
+    <!--keep:PCB-4-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>dropout을 켠 채 같은 입력을 T번 넣고, "평균의 entropy − entropy의 평균"이 큰 sample을 골라.</p>
+      <p><span class="k">입력 → 출력</span>dropout이 들어간 학습된 network 하나와 unlabeled sample <code>x_u</code>, pass 수 <code>T</code>를 받아서 BALD 점수([N])와 고른 index b개를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>model.train()</code>: inference인데 dropout을 <b>켜</b> 둬. "Different dropout masks ≈ Different models" (p.27). <code>eval()</code>이면 T번 출력이 다 같아서 BALD = 0이야.</li>
+        <li><code>H(p_bar) - H(P).mean(dim=0)</code>: <span class="math">BALD(x) ≈ 𝓗[p̄(y|x)] − (1/T) Σ<sub>t</sub> 𝓗[p<sub>t</sub>(y|x)]</span> (p.29). 빼는 순서가 거꾸로면 0 이하가 돼.</li>
+      </ol>
+      <p><span class="k">core idea</span>BALD는 label y와 parameter θ 사이의 mutual information이야 (p.29). Case 1(aleatoric, 다 50:50)은 High − High ≈ 0, Case 2(epistemic, 각자 확신하는데 서로 다름)는 High − Low = Large야 (p.30–31). 첫 항 <span class="math">𝓗[p̄]</span>만 보면 두 case가 둘 다 높아서 구분이 안 돼. 둘째 항을 빼야 data noise 몫이 빠지고, active learning이 노리는 <b>epistemic</b> 몫만 남아 (p.25). 이 코드에서 update되는 건 없고, 고른 sample은 "Query labels and retrain"으로 넘어가 (p.28).</p>
+      <p><span class="k">알아보는 법</span>모델은 <b>하나</b>인데 <code>for _ in range(T)</code>로 같은 입력을 여러 번 넣어. <code>train()</code>이 <code>no_grad</code>와 같이 나오고, <code>mean(dim=0)</code>이 두 군데(평균의 entropy / entropy의 평균)에 있어.</p>
+    </div>
+  </div>
+  <p><span class="k">2순위</span>p.34의 싼 ensemble 둘은 핵심 줄만 기억해. 둘 다 위 BALD · KL 점수를 그대로 붙여 쓸 수 있어.</p>
+  <ul>
+    <li><b>Snapshot Ensemble</b> (AL-5): 학습을 <b>한 번</b>만 하면서 cyclic lr이 바닥일 때마다 저장해. <code>if t == iters_per_cycle - 1: snapshots.append(copy.deepcopy(model))</code>. "Different local minima act as an implicit ensemble" (p.34).</li>
+    <li><b>Multi-head / Split-head</b> (AL-6): feature extractor는 <b>한 번</b>만 돌리고 head 여러 개를 member로 써. <code>feat = backbone(x_u)</code> → <code>P = torch.stack([h(feat).softmax(dim=1) for h in heads])</code>. "Share one feature extractor" (p.34).</li>
+    <li>p.35: 정확도는 naive ensemble이 낫고, 효율은 근사 방법들이 나아. MC Dropout은 "one of the best trade-offs"야.</li>
+  </ul>
+<!--code-l11-->
+  <h3>L11 parameter space · loss 예측 가족: 점수를 더 제대로 재거나 학습하기</h3>
+  <p>두 카드는 L10의 "정해진 식으로 점수 계산"에서 한 걸음 더 가. BBB는 uncertainty를 <b>weight 분포</b>에서 직접 재고 (MC Dropout은 dropout mask를 뽑았어, p.9), Loss Prediction은 고르는 점수(예측 loss) 자체를 <b>작은 network로 학습</b>해. L11 카드는 이 PC 정책상 torch가 안 떠서 <b>numpy 미러 + finite difference로만</b> 검증했어 (torch 문법 자체는 미실행).</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Bayes by Backprop: reparameterization + f(w, θ)</span><span class="m-src">AL-7 · p.5–7</span></div>
+    <!--keep:PCB-5-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>weight를 숫자 하나 대신 분포 <span class="math">q(w|θ)</span>로 두고, noise ε로 weight를 뽑아서 <span class="math">f(w, θ)</span>를 줄이는 쪽으로 <span class="math">θ = (μ, ρ)</span>를 update해.</p>
+      <p><span class="k">입력 → 출력</span>배우는 변수 <code>mu</code>·<code>rho</code>(weight마다 하나씩)와 labeled batch <code>x</code>, <code>y</code>를 받아서 한 step 학습해. 출력은 update된 <span class="math">(μ, ρ)</span>야.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>torch.log(1 + torch.exp(rho))</code>: σ = softplus(ρ). "To ensure non-negativity" (p.7). 양수로 만드는 대상은 weight가 아니라 <b>σ</b>야.</li>
+        <li><code>w = mu + sigma * eps</code>: reparameterization trick. 무작위성은 ε에만 있어서 <code>f.backward()</code>가 μ와 ρ까지 gradient를 보내 (p.7 step 2, 5).</li>
+        <li><code>f = log_q - (log_prior + log_lik)</code>: <span class="math">f(w, θ) = log q(w|θ) − log p(w)p(D|w)</span> (p.7 step 4). p.6의 <span class="math">KL[q(w|θ) ‖ p(w|D)]</span>를 sample 하나로 추정한 값이야 (상수 log p(D)만큼 차이).</li>
+      </ol>
+      <p><span class="k">core idea</span>"Learn a distribution over network weights, instead of a single deterministic weight" (p.5). 학습 target은 data의 label(likelihood 항)과 prior가 같이 정해. KL[q ‖ prior]는 q가 prior에서 너무 멀어지지 않게 잡고, likelihood 항은 data를 잘 설명하게 해. update되는 건 weight 값이 아니라 분포의 parameter <span class="math">(μ, ρ)</span>야.</p>
+      <p><span class="k">알아보는 법</span><code>randn_like</code> + <code>log(1 + exp(...))</code> + <code>mu + sigma * eps</code> 세 줄이 같이 나오면 BBB 학습이야. loss에 <code>log_prior</code>가 따로 있는 것도 표시야.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">Loss Prediction: pair ranking loss</span><span class="m-src">AL-9 · p.11–13</span></div>
+    <!--keep:PCB-6-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>sample 두 개씩 묶어서 "어느 쪽 loss가 더 큰가"만 맞히게 loss prediction module을 학습해. 정확한 loss 값은 안 맞혀.</p>
+      <p><span class="k">입력 → 출력</span>labeled batch <code>x</code>, <code>y</code>와 backbone의 중간 feature <code>feats</code>를 받아서 ranking loss 하나를 돌려줘. 이 loss로 <code>loss_net</code>이 학습돼.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>loss_net(feats)</code>: 입력은 image가 아니라 "intermediate features from the backbone"이야 (p.11).</li>
+        <li><code>torch.where(li &gt; lj, 1.0, -1.0)</code>: <span class="math">𝟙(l<sub>i</sub>, l<sub>j</sub>)</span> = +1 if <span class="math">l<sub>i</sub> &gt; l<sub>j</sub></span>, −1 otherwise (p.13). 진짜 loss는 <b>부호(순서)</b>만 정해.</li>
+        <li><code>torch.clamp(-sign * (hi - hj) + eps, min=0)</code>: <span class="math">max(0, −𝟙·(l̂<sub>i</sub> − l̂<sub>j</sub>) + ε)</span> (p.13). 순서가 맞고 차이가 margin ε 이상이면 0이야.</li>
+      </ol>
+      <p><span class="k">core idea</span>"The absolute training loss changes during optimization. Direct regression with MSE is unstable" (p.12). 그래서 "Predict which sample is harder, not the exact loss value" (p.13). target은 모델 자신의 진짜 loss(labeled라 계산 가능)에서 오고, gradient를 받는 건 <code>loss_net</code>이야. 고를 땐 unlabeled에 대해 예측 loss가 큰 top-K를 사람에게 물어 (p.14).</p>
+      <p><span class="k">알아보는 법</span><code>[0::2]</code>·<code>[1::2]</code>로 pair를 만들고, <code>where(… , 1.0, -1.0)</code> 부호와 <code>clamp(…, min=0)</code> hinge가 같이 나와. MSE(<code>(l - l_hat)**2</code>)가 아니야.</p>
+    </div>
+  </div>
+  <h3>L11 adversarial 가족: labeled set이 덜 덮는 곳</h3>
+  <p>두 카드 모두 latent feature 위에 <b>discriminator D</b>(labeled 1 / unlabeled 0)를 둬. VAAL은 D로 representativeness만 보고 (p.16), MAL은 여기에 C의 entropy(uncertainty)를 더해 (p.23). 둘 다 D 점수가 <b>낮은</b> 쪽을 골라 (p.19, p.30).</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">VAAL: discriminator로 labeled vs unlabeled</span><span class="m-src">AL-11 · p.16–19</span></div>
+    <!--keep:PCB-7-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>β-VAE latent에서 D가 labeled(1)와 unlabeled(0)를 가르게 학습하고, D가 "unlabeled 같다"고 보는(점수가 낮은) sample을 골라.</p>
+      <p><span class="k">입력 → 출력</span>labeled <code>x_l</code>, unlabeled <code>x_u</code>, pool <code>x_pool</code>을 받아서 D의 loss, VAE의 adversarial loss, 고른 index <code>pick</code>(b개)을 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>bce(d_u, torch.zeros_like(d_u))</code>: unlabeled 정답 = 0. 식으로 <span class="math">L<sub>D</sub> = −E[log D(z<sup>l</sup>)] − E[log(1 − D(z<sup>u</sup>))]</span> (p.18). <code>detach</code>라서 이 loss는 D만 학습시켜.</li>
+        <li><code>L_adv</code>: 둘 다 정답을 1로 둬. <span class="math">L<sup>adv</sup><sub>VAE</sub> = −E[log D(z<sup>l</sup>)] − E[log D(z<sup>u</sup>)]</span> (p.17). VAE가 D를 속이려는 쪽이야 (식 해석).</li>
+        <li><code>score.topk(b, largest=False)</code>: "Samples classified as unlabeled are poorly represented. Query these samples" (p.19). 작은 점수부터 골라.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Instead of asking 'Which sample is most uncertain?' VAAL asks 'Which sample is least represented by the current labeled set?'" (p.16). target은 class label이 아니라 <b>labeled/unlabeled 소속</b>에서 와. 그래서 "Does not rely on prediction confidence or calibrated probabilities" (p.22). D와 VAE가 번갈아 update되고, task learner는 고른 sample에 label이 달린 뒤 다시 학습돼 (p.20).</p>
+      <p><span class="k">알아보는 법</span><code>ones_like</code>/<code>zeros_like</code> BCE가 두 줄(D용·VAE용)이고, 고를 때 <code>largest=False</code>야. entropy나 softmax 확률은 안 나와.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAL: entropy minimax (F min, C max)</span><span class="m-src">AL-12 · p.28–29</span></div>
+    <!--keep:PCB-8-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>labeled에선 F와 C가 CE로 같이 배우고, unlabeled에선 같은 entropy를 두고 F는 줄이고 C는 키워 싸워.</p>
+      <p><span class="k">입력 → 출력</span>labeled <code>x_l</code>, <code>y_l</code>, unlabeled <code>u</code>, encoder <code>Fenc</code>, classifier <code>C</code>, temperature <code>T</code>, step 크기 <code>a1</code>·<code>a2</code>를 받아서 F와 C의 parameter를 한 번씩 update해.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>L_ent = -(logp.exp() * logp).sum(dim=1).mean()</code>: <span class="math">L<sub>Ent</sub> = −Σ<sub>k</sub> p(y = k|u) log p(y = k|u)</span> (p.28).</li>
+        <li><code>w -= a1 * g</code> (F): <span class="math">θ<sub>F</sub> ← θ<sub>F</sub> − α<sub>1</sub>∇L<sub>Ent</sub></span>. F는 entropy를 <b>줄여</b>: "Learn compact and discriminative feature representations" (p.29).</li>
+        <li><code>w += a2 * g</code> (C): <span class="math">θ<sub>C</sub> ← θ<sub>C</sub> + α<sub>2</sub>∇L<sub>Ent</sub></span>. C는 entropy를 <b>키워</b>: "Produce uncertain predictions on unlabeled samples. Reveal informative regions" (p.29).</li>
+      </ol>
+      <p><span class="k">core idea</span><span class="math">θ<sub>F</sub><sup>*</sup>, θ<sub>C</sub><sup>*</sup> = min<sub>F</sub> max<sub>C</sub> L<sub>Ent</sub></span> (p.28). Step 1의 CE는 cosine 꼴 classifier <span class="math">σ((1/T) W<sup>⊤</sup>F(x)/‖F(x)‖)</span>를 써 (p.28). target은 Step 1에선 사람 label, Step 2에선 label 없이 entropy 자체야. 부호를 바꿔 쓰면(C도 <code>-=</code>) 둘이 같은 방향으로 가서 싸움이 없어져.</p>
+      <p><span class="k">알아보는 법</span>같은 <code>L_ent</code>의 gradient를 두 번(<code>gF</code>, <code>gC</code>) 받고, update 부호가 <code>-=</code>와 <code>+=</code>로 갈려. <code>F.normalize</code>와 <code>/ T</code>도 MAL 표시야.</p>
+    </div>
+  </div>
+  <p><span class="k">2순위</span>핵심 줄만 기억해. 전체 카드는 <code>exam/pseudocode_final.md</code>에 있어.</p>
+  <ul>
+    <li><b>BBB inference</b> (AL-8): pass마다 <b>새</b> ε로 weight를 뽑아 T번 예측하고 흔들림을 재. <code>mu + sigma * torch.randn_like(mu)</code> → <code>P.var(dim=0)</code>. "Sample multiple weight sets … Measure epistemic uncertainty from prediction variability" (p.8).</li>
+    <li><b>Learning Loss top-K</b> (AL-10): <code>l_hat = loss_net(feats)</code> → <code>unlabeled[l_hat.topk(K).indices]</code>. "Human oracles annotate top-K data points" (p.14). 고를 땐 <code>eval()</code> + <code>no_grad</code>.</li>
+    <li><b>MAL selection</b> (AL-13): D 점수가 0에 가까운 것(<code>topk(…, largest=False)</code>) + C의 entropy가 높은 것 (p.30). 두 점수를 합치는 방식(여기선 2b 후보 → entropy 상위 b)은 <b>슬라이드에 없는 가정</b>이야.</li>
+  </ul>
+<!--code-l12-->
+  <h3>L12 masked autoencoding 가족: 가리고 → 보이는 것만 encode → 복원</h3>
+  <p>L12는 방법이 <b>MAE 하나</b>라서, p.9–12의 네 단계("Random masking" → "Encode visible patches" → "Add mask tokens" → "Reconstruct")를 카드 세 장(masking · encode · mask token과 reconstruct를 합친 decoder)으로, loss를 한 장으로 잘랐고, pre-training 뒤에 쓰는 법(p.26, 28)을 카드 한 장 더 붙였어. 앞 가족들과 가장 크게 다른 점은 <b>target이 어디서 오나</b>야. 사람 label도, 모델 예측(pseudo label)도 아니고 <b>입력 사진 자체</b>, 그중 지운 patch의 원본 pixel이야. 슬라이드엔 코드도 식도 없어서 pipeline 문장을 옮겼고, 슬라이드 밖 구현은 "논문 보충"이라고 적었어. L12 카드는 md의 코드 블록을 <b>그대로 뽑아 torch로 실행</b>해서 검증했어 (<code>exam/_tools/test_cards_L12.py</code>).</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAE random masking: 섞고 → 앞 25%만 남기고 → 되돌릴 지도</span><span class="m-src">MAE-1 · p.9, 23</span></div>
+    <!--keep:PCB-9-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>patch 순서를 무작위로 섞고 앞 25%만 남겨. 나중에 원래 순서로 되돌릴 지도(<code>ids_restore</code>)와 "어디를 지웠나" 지도(<code>mask</code>)도 같이 돌려줘.</p>
+      <p><span class="k">입력 → 출력</span>patch token <code>x</code> <code>[N, L, D]</code>를 받아서 <code>x_vis</code> <code>[N, L/4, D]</code>, <code>mask</code> <code>[N, L]</code>(1 = 지움), <code>ids_restore</code> <code>[N, L]</code>을 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>mask_ratio=0.75</code>: "MAE: a high ratio of 75% - 80% is about optima", BERT는 "15% is enough to create a challenging task" (p.23). L = 196(224px, 16×16 patch)이면 49개만 남아.</li>
+        <li><code>ids_restore = torch.argsort(ids_shuffle, dim=1)</code>: 섞은 순서의 <b>역순열</b>이야. decoder에서 token을 원래 patch 자리로 돌려놓을 때 써 (shuffle → keep → unshuffle 구현은 논문 보충).</li>
+        <li><code>mask[:, :len_keep] = 0</code> → <code>gather(mask, 1, ids_restore)</code>: <b>0 = 남김, 1 = 지움</b>, 원래 patch 순서로. MAE-4에서 <code>loss * mask</code>가 "지운 patch만"이 되는 이유야.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Random masking" (p.9). target을 사람이 아니라 <b>사진 자체</b>가 만들어: 지운 patch의 원본 pixel이 MAE-4의 target이야. 이 단계엔 parameter가 없어서 update되는 건 없어. 매 step 새 mask를 뽑으니까 같은 사진도 매번 다른 문제가 돼. (해석) 원문이 "about" optima라고 한 건, p.30에서 lin은 75%(73.5)가 최고지만 ft는 60%(85.0)가 최고이고 75%는 84.9라서 딱 한 점이 최적은 아니기 때문으로 읽혀.</p>
+      <p><span class="k">알아보는 법</span><code>argsort</code>가 두 번(<code>ids_shuffle</code>, <code>ids_restore</code>) 나오고, <code>1 - mask_ratio</code>로 남길 개수를 정해.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAE encoder: 보이는 patch만, mask token 없이</span><span class="m-src">MAE-2 · p.10, 21, 25</span></div>
+    <!--keep:PCB-10-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>patch를 token으로 바꾸고 위치를 더한 다음, 25%만 남겨서 큰 encoder에 넣어. mask token은 encoder에 안 들어가.</p>
+      <p><span class="k">입력 → 출력</span>사진 <code>imgs</code>를 받아서 <code>latent</code> <code>[N, L/4, D]</code>와 MAE-1의 <code>mask</code>, <code>ids_restore</code>를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>x = x + pos_embed</code>를 지우기 <b>전에</b>: 남은 token이 자기 원래 자리를 들고 다녀. p.21 ViT 그림의 "Patch + Position Embedding"이야 (masking과의 순서는 논문 보충).</li>
+        <li><code>latent = encoder(x_vis)</code>: "Large encoder on visible tokens" (p.25). token이 196 → 49개라 계산이 크게 줄어. p.31 표에서 encoder에 [M]을 넣으면 FLOPs(연산량) 3.3×, MAE는 1×야.</li>
+      </ol>
+      <p><span class="k">core idea</span>"Encoder w/[M] is default in BERT"(p.31)인데 MAE는 [M]을 encoder에서 뺐어. 결과는 lin 59.6 → 73.5, 슬라이드 설명은 "Big domain gap for linear probing" (p.31). encoder는 지운 patch의 pixel을 아예 안 봐 (test: 지운 patch를 바꿔도 <code>latent</code>가 그대로). gradient는 MAE-4의 loss에서 와서 <code>patch_embed</code>와 <code>encoder</code>가 update돼.</p>
+      <p><span class="k">알아보는 법</span>encoder 입력이 <code>x_vis</code>(L/4개)야. <code>x</code>(L개 전부)가 들어가면 downstream(MAE-5)이거나 BERT 방식이야.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAE decoder: [M] 붙이고 → 원래 순서로 → 전체 복원</span><span class="m-src">MAE-3 · p.11–12, 25</span></div>
+    <!--keep:PCB-11-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>projection으로 decoder 폭에 맞추고, 지운 자리마다 같은 [M]을 붙이고, 원래 patch 순서로 되돌린 뒤 작은 decoder가 <b>모든</b> patch의 pixel을 예측해.</p>
+      <p><span class="k">입력 → 출력</span><code>latent</code> <code>[N, L/4, D]</code>와 <code>ids_restore</code>를 받아서 <code>pred</code> <code>[N, L, p·p·3]</code>을 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>proj(latent)</code>: "Projection layer to connect the two" (p.25). 1024-dim encoder → 512-dim decoder (p.28–29).</li>
+        <li><code>torch.cat([z, mask_token.expand(…)])</code>: "Add mask tokens" (p.11). [M]은 <b>학습되는 vector 하나</b>를 지운 자리마다 복사해 써 (논문 보충).</li>
+        <li><code>torch.gather(z, 1, ids_restore…)</code>: 섞인 순서 → 원래 patch 순서. <code>ids_shuffle</code>을 넣으면 자리가 틀어져 (test).</li>
+        <li><code>z + dec_pos_embed</code>: [M]이 전부 같은 vector라서, 위치를 더해야 "어느 patch를 채울지" 구분돼. 빼면 지운 자리 예측이 전부 똑같아져 (test, 논문 보충).</li>
+      </ol>
+      <p><span class="k">core idea</span>"Small decoder on all tokens" (p.25), 기본 8 blocks · 512-dim (p.29). 복원 전용 도구라 "After MAE pre-training, just throw away the decoder" (p.26). 이 단계에서 새로 생기는 학습 parameter는 <code>proj</code> · <code>mask_token</code> · <code>decoder</code> · <code>head</code>야. loss의 gradient는 앞의 encoder까지 이어져서 같이 update돼 (MAE-4).</p>
+      <p><span class="k">알아보는 법</span><code>mask_token</code>이 encoder <b>뒤</b>에서 <code>cat</code>되고, <code>ids_restore</code>로 <code>gather</code>해.</p>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAE loss: patch마다 정규화한 pixel, 지운 patch에서만</span><span class="m-src">MAE-4 · p.12, 32</span></div>
+    <!--keep:PCB-12-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>원본 사진을 patch로 잘라 patch마다 정규화한 게 target이고, MSE를 <b>지운 patch에서만</b> 평균 내.</p>
+      <p><span class="k">입력 → 출력</span><code>imgs</code>, <code>pred</code>, <code>mask</code>를 받아서 숫자 하나 <code>loss</code>를 돌려줘.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>(target - mean) / (var + 1e-6) ** 0.5</code>: "Pixels with normalization: per-patch -- minus mean, divide by std" (p.32). 사진 전체가 아니라 patch 하나 안에서 평균·std를 구해. ft 84.9 → 85.4, lin 73.5 → 73.9 (p.32).</li>
+        <li><code>(loss * mask).sum() / mask.sum()</code>: mask = 1(지운 patch)에서만 평균 (논문 보충). 보이는 patch 예측엔 gradient가 정확히 0이야 (test). <code>(1 - mask)</code>를 넣으면 입력 베끼기 문제가 되고 분모와도 안 맞아.</li>
+      </ol>
+      <p><span class="k">core idea</span>target은 <b>입력 data 자체</b>야 (p.4 "Pre-train representations without labels"). L02 Context Encoder도 가린 영역에서만 L2를 걸었어 (L02 p.25). 이 loss 하나로 encoder · projection · [M] · decoder가 같이 update돼. 주의: 다른 표들(p.29–31, 33, 36)의 기본값 84.9 / 73.5는 p.32 회색 칸(정규화 <b>없는</b> pixel target)과 같은 숫자야. 최종 모델이 어느 쪽인지는 슬라이드에 없어.</p>
+      <p><span class="k">알아보는 법</span><code>patchify(imgs)</code>가 target이고 <code>* mask</code>로 곱해. CE나 InfoNCE가 아니라 제곱 오차야.</p>
+    </div>
+  </div>
+  <h3>L12 쓰기: decoder는 버리고 encoder만</h3>
+  <p>pre-training이 끝나면 복원 도구(projection · [M] · decoder)는 전부 버리고 encoder만 남겨 (p.26). 평가는 두 가지야: encoder를 얼리는 "lin"과 전부 다시 학습하는 "ft" (p.28). 슬라이드의 분석 표는 늘 이 두 숫자를 같이 보여 줘.</p>
+  <div class="pc">
+    <div class="pc-h"><span class="m-name">MAE downstream: 안 가린 전체 patch → frozen encoder → linear</span><span class="m-src">MAE-5 · p.26, 28</span></div>
+    <!--keep:PCB-13-->
+    <div class="m-body">
+      <p><span class="k">한 줄</span>decoder는 버리고, 안 가린 전체 patch를 encoder에 넣어 feature를 뽑아. linear probing은 encoder를 얼리고 linear classifier 하나만 학습해.</p>
+      <p><span class="k">입력 → 출력</span>사진 <code>imgs</code>와 사람 label <code>y</code>를 받아서 classifier <code>linear</code>만 gradient를 받게 해.</p>
+      <p><span class="k">핵심 줄</span></p>
+      <ol>
+        <li><code>x = patch_embed(patchify(imgs)) + pos_embed</code>: masking이 없어. "Encoder is used for representations with full-sequence input" (p.26).</li>
+        <li><code>with torch.no_grad()</code>: "lin" = "linear probing, a single classifier on top of frozen encoder features" (p.28). <code>inference_mode</code>는 이 코드에선 backward에서 에러가 나 (test).</li>
+        <li><code>logits = linear(feat)</code>: 여기서 처음으로 <b>사람 label</b> <code>y</code>가 target이 돼.</li>
+      </ol>
+      <p><span class="k">core idea</span>"After MAE pre-training, just throw away the decoder" (p.26). "ft"는 "end-to-end tuning with MAE as an initialization"이라 <code>no_grad</code>를 빼고 encoder까지 update해 (p.28). 두 평가는 따로 움직여: decoder depth 1 → 8 blocks면 lin 65.5 → 73.5인데 ft는 84.8 → 84.9야 (p.29).</p>
+      <p><span class="k">알아보는 법</span>encoder에 <code>x</code>(전체) + <code>no_grad</code> + linear 하나. decoder · <code>mask</code> · <code>ids_restore</code>가 안 나와.</p>
+    </div>
+  </div>
+  <p><span class="k">2순위</span>핵심 줄만 기억해. 전체 카드와 빈칸 · 모범 설명은 <code>exam/pseudocode_final.md</code>에 있어.</p>
+  <ul>
+    <li><b>BERT-style: [M]을 encoder에</b> (MAE-6, 비교용): <code>x_bert = torch.where(mask.bool().unsqueeze(-1), mask_token.expand_as(x), x)</code> → <code>encoder(x_bert + pos_embed)</code>. encoder가 L개 전부(MAE의 4배)를 처리해. "Encoder w/[M] is default in BERT" (p.31). p.31 표: w/ [M] ft 84.2 · lin 59.6 · FLOPs 3.3× vs w/o [M] 84.9 · 73.5 · 1×. 여기 [M]은 encoder 폭이라 MAE-3의 decoder 폭 <code>mask_token</code>과 다른 parameter야 (구현 설명, 슬라이드엔 없음).</li>
+    <li><b>[M]은 어디로 들어가나</b>: BERT = encoder 입력 (p.24 "encoder-only pre-training") · MAE = decoder 입력에서만 (p.11 "Add mask tokens", p.25) · SimCLR(L04) = [M] 없이 두 view를 비교. MAE와 SimCLR은 p.6의 "Reconstructive / Auto-Encoding" vs "Contrastive / Siamese"야.</li>
+  </ul>
+</section>
+
+<!-- ============ Physical AI ============ -->
+<section id="bridge">
+  

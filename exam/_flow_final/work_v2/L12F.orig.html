@@ -1,0 +1,174 @@
+<div class="m" id="l12-5-3"><div><span class="m-name">Scalability: Sequence length</span><span class="m-src">Hu 2022 · p.41</span><small class="m-full"><span class="pt">Hu, Debnath, Xie &amp; Chen, Exploring Long-Sequence Masked Autoencoders (arXiv 2210.07224, 2022) ← 슬라이드 p.41의 arXiv 2202.04639는 다른 논문(Point-Level Region Contrast, Bai et al.)의 번호라 오기로 보여. 슬라이드 원문은 유지</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>pre-training 때만 사진 한 장을 더 많은 <a href="#t-token">token</a>(긴 sequence)으로 넣어 학습하면, downstream에선 길이를 고정해서 써도 detection 성능이 올라. 특히 큰 ViT-L에서 잘 올라.</p>
+      <p><span class="k">문제</span><a href="#l12-5-1">5-1</a>(학습 시간), <a href="#l12-5-2">5-2</a>(모델 크기) 다음 축이야. 사진 한 장을 몇 개 token으로 보느냐(sequence length)도 키울 수 있는 축인가? 그런데 downstream에서 token을 늘리면 계산이 그만큼 비싸져. pre-training에서만 늘려도 효과가 남나가 질문이야.</p>
+      <p><span class="k">핵심</span>원문 "<b>Longer sequence length during pre-training, but fixed length during downstream transfers</b>" (p.41).</p>
+      <ul>
+        <li>sequence length <span class="math">L</span> = encoder에 들어가는 token 수야 (보충: ViT에선 patch 하나가 token 하나야. 224×224 사진을 16×16 patch로 자르면 14×14 = 196개). 사진을 크게 넣거나 patch를 잘게 자르면 L이 늘어 (보충).</li>
+        <li>그래프 두 개: 가로축 pretraining sequence length L(200–1000), 세로축 COCO detection box AP<sup>b</sup>(detection 정확도 지표, 높을수록 좋아). 왼쪽은 COCO 사진으로 pre-training, 오른쪽은 ImageNet-1K로 pre-training이야. 선은 ViT-L(파랑 ●)과 ViT-B(주황 ▲)야.</li>
+        <li>ViT-L: COCO pre-training에선 L이 늘수록 꾸준히 올라 (그래프 눈금으로 약 52 → 54 위). ImageNet-1K pre-training에선 오르다가 800 근처부터 평평해.</li>
+        <li>ViT-B: 둘 다 중간(600–800)까지 오르다가 가장 긴 길이(1000 근처)에선 조금 내려. <b>길수록 좋아지는 건 ViT-L</b>이야.</li>
+      </ul>
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>pre-training 때 L을 바꿔 가며 MAE를 학습해 (그래프 가로축은 200부터야. 보충: 224×224를 16×16 patch로 자르면 196 token이라 200 근처가 보통 길이야).</li>
+        <li>downstream(COCO detection)에선 L을 고정해서 transfer해.</li>
+        <li>pre-training L에 따라 detection box AP가 어떻게 변하나 봐.</li>
+      </ol>
+      <p>(논문 보충, 슬라이드엔 없음) 이 논문은 mask 크기를 patch 크기와 분리해서 sequence를 늘리고, transfer 때 계산을 더하지 않는다고 적어.</p>
+      <!--slot:l12-in24-->
+      <p><span class="k">왜 돼?</span>(해석) token이 많으면 같은 사진을 더 잘게 보고 복원해야 해서, encoder가 더 세밀한 위치 정보를 배울 수 있어. detection은 물체 위치를 맞혀야 하는 task라 이 효과가 잘 보여. 큰 ViT-L은 긴 sequence의 추가 정보를 흡수할 용량이 있어서 길수록 좋아지거나 최고 수준을 유지하고, 작은 ViT-B는 오르다가 가장 긴 길이에서 조금 내려가. 그래서 "scalable"은 모델 크기 하나가 아니라 <b>여러 축이 같이 커질 때</b> 이득이 나온다는 뜻으로 읽어. 그리고 비용은 pre-training에서만 더 내. downstream 길이는 그대로라 transfer 비용은 안 늘어.</p>
+      <p><span class="k">차이</span>5-1 · 5-2는 MAE 원 논문(He et al., CVPR 2022)의 결과고, 5-3은 후속 논문(Hu et al.)의 결과야. 핵심은 <b>pre-training만 길게, downstream은 고정</b>이야. ⚠️ 함정: "Longer sequences are needed during downstream transfer as well"은 틀려. "longer is always better for every model"도 그래프와 달라 (ViT-B는 1000에서 내려).</p>
+      <!--keep:L12F-1-->
+    </div></div>
+
+    <div class="m" id="l12-5-4"><div><span class="m-name">Take-aways</span><span class="m-src">p.42–43</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>SSL의 목표는 <b>scalable</b> representation learning이고, MAE(가리고 복원하기)는 vision에서 그 목표를 이루는 학습자가 될 수 있어.</p>
+      <p><span class="k">문제</span>강의 첫 질문으로 돌아가. p.5는 "Scalable: use unlimited data to train unlimited-sized models", "Tremendously successful in NLP"라고 했고, 그림에서 Language 칸엔 BERT · GPT-3가 있었는데 Vision 칸엔 물음표("?")만 있었어. MAE가 그 물음표에 답했나가 정리 질문이야.</p>
+      <p><span class="k">핵심</span>Take-aways 원문이야 (p.42).</p>
+      <ul>
+        <li>"Self-supervised learning aims at <b>scalable</b> representation learning"</li>
+        <li>"Masked auto-encoders can serve as <b>scalable vision learners</b>" ← 원 논문 제목 "Masked Autoencoders Are Scalable Vision Learners"와 같은 말이야. 원문은 "can serve as"야.</li>
+        <li>"Exciting years ahead in this direction!"</li>
+      </ul>
+      <p>p.43 "Next Week.. Self-supervised learning from masked video and audio.."는 다음 강의(VideoMAE+) 예고야. ← 슬라이드는 "Next Week"라고 하지만, L01 일정표상 W15(12/10)는 Final Quiz고 VideoMAE+는 W16(12/17)이야. 그래서 기말 범위(W10–W14) <b>밖으로 보여</b> (공지로 확인).</p>
+      <p><span class="k">어떻게</span>"scalable"을 이 강의의 축별로 모으면 이래.</p>
+      <ul>
+        <li><b>data</b>: label 없는 사진만 써 (IN1K, no labels) (p.4, p.28)</li>
+        <li><b>계산</b>: 큰 encoder는 visible 25%만, decoder는 작게, [M]은 decoder에만 → FLOPs 3.3배 절약 (p.25, p.29, p.31)</li>
+        <li><b>학습 시간</b>: 1600 epochs까지 계속 오르고, wall-clock은 효율적 (p.36)</li>
+        <li><b>모델 크기</b>: ViT-B → L → H로 계속 오르고, IN1K SOTA 87.8% (no extra data) (p.37–38)</li>
+        <li><b>sequence length</b>: pre-training에서만 늘려도 detection이 올라 (p.41)</li>
+        <li><b>transfer</b>: 5 classification + 4 robust SOTA, COCO +4.0%, ADE20K +3.7% (p.39–40)</li>
+      </ul>
+      <p>기본 레시피(파트 2–4)는 한 줄로: random masking 75% → ViT encoder는 visible patch만 → [M]을 붙여 작은 decoder(8 blocks · 512-dim)가 pixel을 복원 → target은 patch마다 정규화한 pixel이 표에서 최고 (회색 기본값은 w/o norm) → augmentation은 crop 정도 → 끝나면 decoder는 버리고 encoder만 downstream에.</p>
+      <p><span class="k">왜 돼?</span>(해석) MAE가 scalable한 이유는 두 가지가 맞물려서야.</p>
+      <ol>
+        <li><b>학습 신호가 풍부해</b>: 가린 patch의 pixel 전부를 맞혀야 하고 mask가 매번 달라. 그래서 큰 모델과 긴 학습에도 신호가 바닥나지 않아.</li>
+        <li><b>계산이 싸</b>: 높은 mask ratio와 asymmetric encoder-decoder(큰 encoder는 일부만, 작은 decoder는 전부) 덕에 큰 encoder가 25%만 처리해.</li>
+      </ol>
+      <p>1번만 있으면 비싸서 못 키우고, 2번만 있으면 키워도 배울 게 모자라. 둘이 같이 있어야 "unlimited-sized models"에 가까이 가.</p>
+      <p><span class="k">차이</span>중간 범위와 한 줄씩 비교하면 이래.</p>
+      <ul>
+        <li>L02 pretext task(rotation, jigsaw, Context Encoders): 사람이 정한 작은 문제였고, 높은 층의 feature는 잘 일반화되지 않았어 (L02 p.49 "Higher layers do not generalize").</li>
+        <li>L03–L05 contrastive/Siamese: view 사이를 비교하고, augmentation이 crucial해 (<a href="#l12-4-6">12-4-6</a>).</li>
+        <li>MAE: 가린 부분을 복원하는 reconstructive 방식이고(<a href="#l12-1-2">12-1-2</a>), augmentation은 minimal이고, 모델이 커질수록 계속 좋아져.</li>
+      </ul>
+      <!--keep:L12F-2-->
+    </div></div>
+  </div>
+
+  <p>L12의 MAE를 중간 범위의 비슷한 방법들과 한 표로 모으면 이래. 계열 이름은 p.6 분류(Contrastive / Siamese, Reconstructive / Auto-Encoding)를 따르되, BERT 칸의 masked language modeling은 이 표를 위해 붙인 이름이야.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Context Encoders (L02 p.24–28)</th><th>BERT (p.23–24)</th><th>SimCLR (L04 p.23–29)</th><th>MAE (L12)</th></tr></thead>
+    <tbody>
+      <tr><td>계열 (p.6)</td><td>reconstructive (inpainting)</td><td>masked language modeling</td><td>contrastive / Siamese</td><td>reconstructive / auto-encoding</td></tr>
+      <tr><td>입력</td><td>일부 영역(주로 가운데)을 가린 사진</td><td>단어 15%를 [MASK]로 바꾼 문장</td><td>같은 사진의 augment된 두 view</td><td>75%를 뺀 visible patch</td></tr>
+      <tr><td>target</td><td>가린 영역의 pixel</td><td>가린 단어</td><td>같은 사진의 다른 view 표현(positive)과는 가깝게, 다른 사진과는 멀게</td><td>가린 patch의 pixel</td></tr>
+      <tr><td>network</td><td>CNN encoder–decoder</td><td>Transformer encoder-only</td><td>CNN encoder 두 갈래(weight 공유) + projection head g</td><td>ViT 큰 encoder + 작은 decoder</td></tr>
+      <tr><td>augmentation</td><td>(이 강의엔 언급 없음)</td><td>(이 강의엔 언급 없음)</td><td>crucial (Siamese 일반, p.34)</td><td>minimal로도 돼 (can work with, p.33)</td></tr>
+      <tr><td>끝나고 남기는 것</td><td>encoder</td><td>encoder</td><td>encoder f (g는 버림)</td><td>encoder (decoder는 버림)</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유라서 시험 범위가 아니야. 각 줄의 단서까지 같이 봐.</p>
+    <ul>
+      <li>MAE의 target(원본 pixel) ↔ Monte Carlo return 같은 <b>고정된 정답</b>. BYOL · DINO의 target(움직이는 teacher 출력)은 TD의 bootstrapped target처럼 학습 중에 변해서 collapse 같은 문제를 따로 막아야 했어. MAE target은 data가 정하니까 그런 걱정이 없어.</li>
+      <li>75%를 가리고 나머지를 추론 ↔ POMDP에서 일부 관측만 보고 숨은 state를 추론하는 것(belief). 단 MAE는 가린 걸 맞히는 게 <b>학습 과제</b>고, POMDP agent는 숨은 state를 추론해서 <b>행동</b>을 정해.</li>
+      <li>pre-training 뒤 decoder를 버림 ↔ 보조 loss용 head(관측 복원 같은 auxiliary task)는 학습에만 쓰고 policy 계산엔 안 쓰는 것. Dreamer류 world model도 observation decoder는 학습 신호용이고, 행동은 latent에서 정해. 단 world model은 decoder를 버리지 않고 학습 내내 같이 써.</li>
+      <li>MAE를 pre-train한 encoder 위에 policy를 붙임 ↔ encoder를 <b>freeze</b>하고 (작은 linear) head만 학습하느냐, BC · RL loss로 encoder까지 update하느냐의 선택이야. 각각 linear probing · fine-tuning과 같은 구도야. 단 시험에서 linear probing은 "a single classifier on top of frozen encoder features"(p.28), 곧 linear classifier 하나로 답해.</li>
+      <li>per-patch normalized pixel target(12-4-5) ↔ observation · reward normalization(running mean/std로 scale 맞추기). 단 MAE는 patch 하나 안에서 평균 · 표준편차를 계산해서 patch마다 따로 normalize해.</li>
+      <li>"MAE can work with minimal data augmentation"(p.33) ↔ 이미지 RL에서 contrastive 보조 loss(CURL, L05 p.20–21)는 augmentation(random crop)이 핵심이었던 것과 대비돼. 단 p.33–34는 ImageNet에서 MAE와 Siamese(contrastive) 방법을 견준 결과야. 이미지 RL의 reconstruction 보조 loss도 augmentation이 덜 필요하다는 뜻은 아니야. "MAE 쪽은 masking 자체가 과제를 만들어서 augmentation 의존이 작았다" 정도로만 대비해.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>MAE = <b>Reconstructive / Auto-Encoding</b>, SimCLR = <b>Contrastive / Siamese</b> (p.6). p.6 아래 도식의 x̂는 <b>망가뜨린 입력</b>, x가 <b>원본 target</b>이야 (해석: 슬라이드에 글 설명은 없고 그림 기호만 있어).</li>
+    <li>"Pre-train representations <b>without labels</b> for downstream tasks" (p.4). label을 안 쓰는 건 <b>pre-training</b> 단계야. downstream(ft · lin)에선 label을 써.</li>
+    <li>"<b>BERT-like</b> algorithm, but with crucial <b>design changes for vision</b>" (p.7). BERT-like = Transformer(ViT, p.21–22). BERT-unlike = mask ratio(p.23), encoder–decoder(p.24–25).</li>
+    <li>ViT는 CNN보다 inductive bias가 <b>적어</b> ("Less inductive bias"), patch는 <b>Non-overlapping</b> (p.21).</li>
+    <li>BERT <b>15%</b> ↔ MAE <b>75% - 80%</b> "is <b>about</b> optima" (p.23). 15%를 MAE에, 75%를 BERT에 붙인 지문 조심.</li>
+    <li>"<b>Large encoder</b> on <b>visible</b> tokens", "<b>Small decoder</b> on <b>all</b> tokens", "<b>Projection layer</b> to connect the two" (p.25). encoder ↔ decoder, visible ↔ all 바꾸기 조심.</li>
+    <li>mask token은 <b>encoder 뒤</b>에 추가돼서 <b>decoder</b>만 봐 (p.10–11). encoder에 [M]을 넣는 건 BERT의 기본값이야 ("Encoder w/[M] is default in BERT", p.31).</li>
+    <li>"Very efficient <b>when coupled with</b> high mask ratio (75%)" (p.25). 효율은 비대칭 구조와 높은 mask ratio가 <b>같이</b> 있을 때야.</li>
+    <li>pre-training 뒤 버리는 건 <b>decoder</b>, 남기는 건 <b>encoder</b> + "<b>full-sequence input</b>" (p.26).</li>
+    <li>loss는 MSE, <b>가린 patch에서만</b> (논문 보충, 슬라이드엔 없음). "visible patch에서 loss"는 틀려.</li>
+    <li>ft = "end-to-end tuning with MAE as an initialization", lin = "linear probing, a single classifier on top of <b>frozen</b> encoder features" (p.28). 둘의 정의를 바꾼 지문 조심.</li>
+    <li>decoder depth는 <b>lin</b>에 크게 영향(1 block 65.5 → 8 blocks 73.5), ft엔 거의 안 변해(84.4–84.9) (p.29). 기본값은 8 blocks · 512-dim.</li>
+    <li>mask ratio 실험(p.30): ft 최고는 <b>60%</b>의 85.0 (40–80%에서 거의 평평), lin 최고는 <b>75%</b>의 73.5. 80%는 둘 다 75%보다 낮아. 그래서 p.23도 "75% - 80% is <b>about</b> optima"라고 hedge해. lin이 mask ratio에 훨씬 민감해 (54.6 → 73.5).</li>
+    <li>encoder w/o [M]: 84.9 / 73.5 / FLOPs <b>1×</b> ↔ w/ [M]: 84.2 / 59.6 / <b>3.3×</b> (p.31). 원문 이유: "Big domain gap for linear probing", "Pre-train sees 25% of the images only, while evaluation sees 100%". (해석) w/ [M]이면 pre-train 땐 encoder 입력의 75%가 [M]인데 평가 땐 [M]이 0%야. 손해가 큰 쪽은 <b>lin</b>(73.5 → 59.6)이고 ft는 조금(84.9 → 84.2)이야.</li>
+    <li>reconstruction target(p.32): <b>pixel w/ norm</b>(per-patch: minus mean, divide by std)이 85.4 / 73.9로 제일 좋아. dVAE token은 "from DALLE, <b>expensive to compute</b>", PCA는 "only <b>low-frequency</b> component is retained".</li>
+    <li>"MAE can work with <b>minimal</b> data augmentation" (p.33): "no augmentation이 제일 좋다"가 아니야. none도 84.0 / 65.7로 돌아가고, 기본은 <b>crop, rand size</b>(84.9 / 73.5), color jitter를 더하면 오히려 떨어져(84.3 / 71.9). "For <b>Siamese</b> learning, augmentation is crucial" (p.34).</li>
+    <li>longer training(p.36): 1600 epochs까지 계속 좋아져(ft 85.1 / lin 75.1). "Wall-clock speed still efficient thanks to MAE design".</li>
+    <li>larger models(p.37–38): "new SOTA on ImageNet-1K (<b>no extra data</b>): 87.8%". 그래프에선 큰 모델일수록 MAE와 supervised(IN1K)의 차이가 커져 (+4%). 87.8%는 그래프의 ViT-H/14 점보다 높은데, 그 설정은 슬라이드에 없어서 어느 점인지 단정하지 마.</li>
+    <li>transfer(p.40): COCO detection <b>+4.0%</b>, ADE20K segmentation <b>+3.7%</b>는 <b>supervised IN1K 대비</b> (ViT-L)야. COCO ViT-L에선 BEiT와 53.3으로 같아서 "모든 방법보다 낫다"는 틀려. sequence length(p.41): <b>pre-training</b>에서 더 길게, <b>downstream</b>은 고정 길이.</li>
+    <li>p.25–26 cite는 slide엔 [Devlin et al, NAACL 2019]야 ← p.24(BERT)에서 복사된 것으로 보이고, 내용은 MAE (He et al., CVPR 2022)야. p.43 "masked video and audio"는 슬라이드는 Next Week라고 하지만 L01 일정표상 W15(12/10)는 Final Quiz, VideoMAE+는 W16(12/17)이라 기말 범위(W10–W14) 밖으로 보여.</li>
+  </ul></div>
+  <!--enw:l12-->
+  <div class="enw" id="enw-l12">
+    <p class="quiz-h">영어로 써 보기: pipeline · 답안 템플릿 · 설명 연습</p>
+    <p>중간고사 20문제 중 15개가 <b>영어로 쓰는</b> 문제였고, 교수님이 본 건 "이 방법은 무엇을 위해 이렇게 생겼나"였어 (<code>exam/midterm_recall.md</code> 4장). MAE의 학습 순서와 쓰는 법, 그리고 대비되는 BERT 순서를 영어로 정리했어. 답안 틀 세 개와 직접 써 볼 질문 여섯 개도 있어. 질문은 먼저 써 보고 열어.</p>
+    <p>각 pipeline 밑 회색 줄엔 <b>target을 만드는 쪽 / gradient를 받는(학습되는) 쪽 / 남기는 쪽</b>을 적었어. L10–L11의 "Score / Labels / Retrained" 줄 대신이야. MAE엔 고르는 점수도, 사람 label도 없으니까.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">MAE pre-training</span><span class="m-src">p.9–12, 25</span>
+      <ol class="en">
+        <li>Split the image into non-overlapping patches and randomly mask a high ratio (75%) of them.</li>
+        <li>Encode only the visible patches with a large ViT encoder.</li>
+        <li>Project the encoded tokens to the decoder width and add mask tokens at the masked positions.</li>
+        <li>Run a small decoder on all tokens to predict the pixels of every patch.</li>
+        <li>Compute the reconstruction loss (MSE) on the masked patches and update the encoder and the decoder.</li>
+      </ol>
+      <span class="who"><b>Target:</b> the original pixels of the masked patches · <b>Trained:</b> encoder, decoder, mask token · <b>Kept:</b> encoder</span>
+    </div>
+    <p>1–4번은 p.9–12의 네 단계와 p.25 원문이고, 5번의 "MSE on the masked patches"와 "mask token도 학습되는 벡터"(회색 줄의 Trained)는 논문 보충이야.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">MAE for downstream tasks</span><span class="m-src">p.26, 28</span>
+      <ol class="en">
+        <li>After pre-training, throw away the decoder.</li>
+        <li>Feed the full sequence of unmasked patches to the encoder.</li>
+        <li>For linear probing, freeze the encoder and train a single linear classifier on its features.</li>
+        <li>For fine-tuning, train the whole network end-to-end with the MAE encoder as an initialization.</li>
+      </ol>
+      <span class="who"><b>Target:</b> human labels of the downstream task · <b>Trained:</b> the classifier only (lin) or the whole network (ft) · <b>Kept:</b> encoder + task head</span>
+    </div>
+
+    <div class="enw-p">
+      <span class="enw-n">BERT masked language modeling (for contrast)</span><span class="m-src">p.23–24, 31</span>
+      <ol class="en">
+        <li>Replace about 15% of the input words with [MASK] tokens.</li>
+        <li>Feed the whole sequence, including the [MASK] tokens, to a single Transformer encoder.</li>
+        <li>Predict the original words at the masked positions (encoder-only pre-training).</li>
+      </ol>
+      <span class="who"><b>Target:</b> the original masked words · <b>Trained:</b> the encoder · <b>Kept:</b> the encoder (there is no decoder to throw away)</span>
+    </div>
+    <p>BERT 줄은 p.23–24 그림과 p.31 "Encoder w/[M] is default in BERT"에서 정리한 거야. 단어를 맞히는 head 같은 세부는 이 강의 밖이야.</p>
+
+    <p class="quiz-h">답안 틀 세 개 (L12 예)</p>
+    <div class="enw-t">
+      <p><span class="tpl">T/F True: "True. [Method] [does X] because [mechanism]."</span><span class="en">True. MAE's encoder processes only the visible patches because the mask tokens are added after the encoder, at the input of a small decoder; this makes the large encoder process only about 25% of the tokens, which is very efficient with a high mask ratio (p.10–11, 25).</span></p>
+      <p><span class="tpl">T/F False: "False. [Method] does not [X]; instead, it [Y]." + Corrected</span>(가정한 틀린 문장: "After MAE pre-training, the encoder is discarded and the decoder is used for downstream tasks.") <span class="en">False. MAE does not keep the decoder; instead, it throws away the decoder after pre-training and uses the encoder with full-sequence input for downstream tasks (p.26). Corrected: After MAE pre-training, the decoder is thrown away and the encoder is used for representations with full-sequence input.</span></p>
+      <p><span class="tpl">Code: "This code implements [step] of [method]. It [step 1], then [step 2]. The blank is [token], which [role]."</span><span class="en">This code implements the random masking step of MAE. It assigns random noise to every patch and sorts it to shuffle the patches, then keeps only the first <code>len_keep</code> patches as the visible ones. The blank is <code>mask_ratio</code>, which decides how many patches are removed; MAE uses a high value of 0.75.</span> (해석: 슬라이드엔 코드가 없어. 실제 시험 형식(짧은 코드 조각 + 빈칸 1개)을 연습하려고 가정한 PyTorch 조각이야. 예: <code>len_keep = int(L * (1 - mask_ratio))</code> → <code>ids_shuffle = torch.argsort(torch.rand(N, L), dim=1)</code> → <code>ids_keep = ids_shuffle[:, :len_keep]</code>. 실제로 돌려 본 code card는 뒤쪽 Pseudo code 섹션에 있어.)</p>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-h">직접 써 볼 질문 6개: 영어 2–3문장</p>
+      <!--keep:L12F-3-->
+      <!--keep:L12F-4-->
+      <!--keep:L12F-5-->
+      <!--keep:L12F-6-->
+      <!--keep:L12F-7-->
+      <!--keep:L12F-8-->
+    </div>
+  </div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <!--keep:L12F-9-->
+    <!--keep:L12F-10-->
+    <!--keep:L12F-11-->
+  </div>
+  <label class="done"><input type="checkbox" id="done-l12" data-done="l12">다 봤음</label>
+</section>
+
+<!-- ============ 공통 패턴 ============ -->
+<section id="patterns">
+  

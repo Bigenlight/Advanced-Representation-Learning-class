@@ -1,0 +1,219 @@
+<h3 id="l12-p4">Understanding MAE (p.27–34)</h3>
+  <p>파트 3은 MAE를 <b>어떻게 설계했나</b>(BERT-like · BERT-unlike)였어. 이 파트는 그 설계를 하나씩 바꿔 보는 실험이야. 이런 실험을 ablation(부품 하나만 바꾸고 나머지는 그대로 둬서 그 부품의 효과만 재는 실험)이라고 불러. 먼저 4-1에서 점수 두 개(ft · lin)를 읽는 법을 정하고, 4-2부터 decoder 크기 → mask ratio → encoder의 mask token → reconstruction target → augmentation 순서로 가. 모든 표에 같은 회색 기준 줄(<b>ft 84.9 / lin 73.5</b>)이 있어. 숫자를 외우기보다 <b>"기본값이 뭐고, ft와 lin 중 어느 쪽이 크게 움직였나"</b>를 잡아.</p>
+  <div class="methods">
+    <div class="m" id="l12-4-1"><div><span class="m-name">Experimental protocols: ft vs lin</span><span class="m-src">He 2022 · p.28</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>MAE로 pre-train한 encoder를 두 방법으로 평가해. encoder까지 통째로 다시 학습하는 <b>ft</b>(<a href="#t-fine-tuning">fine-tuning</a>)와, encoder는 얼려 두고 classifier 하나만 붙여 학습하는 <b>lin</b>(<a href="#t-linear-probing">linear probing</a>)이야.</p>
+      <p><span class="k">문제</span>pre-training의 loss(가린 patch의 pixel을 얼마나 잘 복원했나)가 낮다고 representation이 좋다는 보장은 없어. 좋은지 나쁜지는 <a href="#t-pretraining">downstream task</a>(실제로 풀고 싶은 일)에서 재야 해. L02 p.18의 SSL 평가 파이프라인과 같은 생각이야. 그런데 "encoder를 어떻게 옮겨서 재나"에 따라 같은 encoder도 점수가 달라. 그래서 이 파트의 모든 표가 숫자 두 개(ft, lin)를 나란히 보여 줘.</p>
+      <p><span class="k">핵심</span>Experimental Protocols 원문이야 (p.28).</p>
+      <ul>
+        <li>"Pre-training dataset: <b>ImageNet-1K</b>": 1,000 class짜리 ImageNet이야 (IN1K로 줄여 써). pre-training 땐 label 없이 사진만 써.</li>
+        <li>"Architecture: <b>ViT-Large encoder, 512-dim decoder</b>": encoder는 큰 <a href="#t-vit">ViT</a>(24 blocks, 1024-dim, p.29)고, decoder는 폭 512짜리 작은 Transformer야. dim은 token 하나를 나타내는 vector의 길이야.</li>
+        <li>"Transfer task: ImageNet-1K classification": pre-training과 같은 사진들로, 이번엔 label을 써서 1,000-class 분류를 해.</li>
+        <li>"<b>ft</b>": "end-to-end tuning with MAE as an initialization". encoder의 weight 전부를 label로 다시 학습해. MAE가 배운 weight는 출발점(initialization)일 뿐이야.</li>
+        <li>"<b>lin</b>": "linear probing, a single classifier on top of <b>frozen</b> encoder features". frozen은 "gradient를 안 받아서 weight가 고정된"이라는 뜻이야. encoder는 그대로 두고 그 위 linear classifier 한 층만 학습해.</li>
+      </ul>
+      <p><span class="k">어떻게</span>두 평가는 이 순서로 돌아가.</p>
+      <ol>
+        <li>MAE pre-training: label 없이 IN1K 사진으로 "가리고 복원하기"를 학습해.</li>
+        <li>decoder를 버리고 encoder만 남겨 (p.26, <a href="#l12-3-4">12-3-4</a>). 이제 encoder 입력은 가림 없는 전체 patch야 ("full-sequence input").</li>
+        <li><b>lin</b>: encoder를 freeze하고, encoder가 내놓은 feature 위에 linear classifier 하나만 label로 학습해.</li>
+        <li><b>ft</b>: 같은 encoder에 classifier를 붙이고, encoder까지 전부 label로 학습해.</li>
+        <li>둘 다 IN1K val set의 정확도(%)로 비교해.</li>
+      </ol>
+<!--slot:l12-vz03-->
+      <p>표를 읽기 전에 알아 둘 것: 4-2–4-6과 5-1의 표 · 그래프엔 <b>같은 기본 모델</b>의 결과가 늘 들어 있어. 회색 칸(또는 그 설정의 점)이 전부 ft 84.9 / lin 73.5야. 그 기본 모델은 75% mask · decoder 8 blocks × 512-dim · encoder에 [M] 없음 · pixel w/o norm target · crop rand size · 800 epochs야. 그러니 표마다 "기본 모델에서 한 가지만 바꾸면 어떻게 되나"를 보는 거야.</p>
+      <ul>
+        <li>decoder depth · width: <b>8 blocks · 512-dim</b> (<a href="#l12-4-2">12-4-2</a>)</li>
+        <li>mask ratio: <b>75%</b> (<a href="#l12-4-3">12-4-3</a>)</li>
+        <li>encoder의 mask token: <b>encoder w/o [M]</b> (<a href="#l12-4-4">12-4-4</a>)</li>
+        <li>reconstruction target: <b>pixel (w/o norm)</b> ← 기본값이지 최고값은 아니야 (<a href="#l12-4-5">12-4-5</a>)</li>
+        <li>augmentation: <b>crop, rand size</b> (<a href="#l12-4-6">12-4-6</a>)</li>
+        <li>학습 epochs: <b>800</b> (<a href="#l12-5-1">12-5-1</a>)</li>
+      </ul>
+      <p><span class="k">왜 돼?</span>(해석) ft는 encoder 전체를 label로 다시 학습하니까, pre-training이 만든 feature가 좀 덜 좋아도 학습 중에 고쳐져. 그래서 설계를 바꿔도 점수가 덜 움직여. lin은 feature를 못 고치고 선 하나로만 class를 나눠야 해. 그래서 pre-training이 만든 feature 자체의 질(class끼리 선형으로 갈리나)이 그대로 드러나. 실제로 이 파트의 표마다 움직인 폭이 이래:</p>
+      <ul>
+        <li>decoder depth: ft 84.4–84.9 (0.5 차이) · lin 65.5–73.5 (8.0 차이)</li>
+        <li>mask ratio: ft 83.0–85.0 · lin 54.6–73.5</li>
+        <li>mask token: ft 84.2 vs 84.9 · lin 59.6 vs 73.5</li>
+        <li>augmentation: ft 84.0–84.9 · lin 65.7–73.5</li>
+      </ul>
+      <p>그러니까 <b>설계 차이는 lin에서 크게 보여.</b> L02 p.48 그림("Linear classifiers on 'fixed' features")처럼 encoder를 고정하고 linear classifier만 얹어 평가하는 방식이 바로 lin이야. (해석) feature를 고칠 수 없어서 pre-training이 만든 representation의 질이 그대로 드러나는 거야. 이 설명 자체는 슬라이드에 없어. (비유, 시험 범위 아님) VLA에서 pretrained vision encoder를 얼리고 action head만 학습하면 lin, encoder까지 같이 학습하면 ft야.</p>
+      <p><span class="k">차이</span>평가 방식 자체는 L02(p.18, p.48)의 두 갈래와 같아. MAE에서 달라지는 점은 encoder가 pre-training 땐 visible patch 25%만 보다가 평가 땐 100%를 본다는 거야. 이 차이가 <a href="#l12-4-4">12-4-4</a>의 mask token 실험과 이어져. 그리고 두 평가 어디에도 decoder는 안 써. ⚠️ "lin = encoder도 같이 학습"은 틀려. encoder까지 학습하는 건 ft야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">What are "ft" and "lin" in the MAE experiments, and why does lin react more to design choices?</span></summary>
+        <p class="en"><b>Summary.</b> MAE is evaluated by transferring its pre-trained encoder to ImageNet-1K classification in two ways. "ft" is end-to-end fine-tuning with MAE as an initialization, while "lin" is linear probing, which trains a single classifier on top of frozen encoder features. Because linear probing cannot change the encoder, it measures the frozen features directly, so it reacts much more strongly to design choices than fine-tuning does.</p>
+        <p class="en"><b>Definition.</b> "'lin': linear probing, a single classifier on top of frozen encoder features." (p.28) <b>↔ Trap.</b> "In linear probing, the whole MAE encoder is fine-tuned end-to-end together with a linear classifier." → <b>False.</b> Corrected: "In linear probing, the encoder is <i>frozen</i> and only a single linear classifier is trained on top of its features; end-to-end tuning is the <i>ft</i> protocol."</p>
+        <p class="en"><b>What is it for?</b> <i>Linear probing</i>: it tests whether the pre-trained features are already linearly separable, without changing the encoder. <i>Fine-tuning</i>: it tests how good MAE is as an initialization for the whole network. <i>The decoder</i>: it is used in neither protocol; it is thrown away after pre-training.</p>
+        <ol class="en">
+          <li>Pre-train MAE on ImageNet-1K images without labels.</li>
+          <li>Throw away the decoder and keep the encoder.</li>
+          <li>lin: freeze the encoder and train one linear classifier with labels.</li>
+          <li>ft: train the encoder and the classifier end-to-end with labels.</li>
+        </ol>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-4-2"><div><span class="m-name">Analysis: Decoder size (depth · width)</span><span class="m-src">He 2022 · p.29</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>decoder를 얼마나 깊고 넓게 만들어야 하나? ft는 거의 상관없고, lin은 <b>깊이</b>에 크게 반응해. 기본값은 <b>8 blocks · 512-dim</b>이야. encoder보다 훨씬 작아.</p>
+      <p><span class="k">문제</span><a href="#l12-3-3">12-3-3</a>에서 MAE는 "Small decoder on all tokens"(p.25)를 골랐어. 그럼 얼마나 작아도 되나? 너무 작으면 복원을 못 하고, 너무 크면 계산이 늘어. 그리고 decoder는 pre-training이 끝나면 버리는데(p.26), 그 크기가 남는 encoder의 질에 영향을 주나가 질문이야.</p>
+      <p><span class="k">핵심</span>encoder는 고정이야: "Encoder has 24-blocks, 1024-dimensional" (p.29) = ViT-Large. block은 Transformer layer 한 층(self-attention + MLP)이고, dimensional은 token vector의 길이야. decoder의 두 축(깊이 = blocks 수, 폭 = dim)을 따로 바꿔 봐. 두 표 모두 회색 칸이 기본값이고, 숫자는 아래 읽는 순서에 다 있어.</p>
+      <p><span class="k">어떻게</span>읽는 순서야.</p>
+      <ol>
+        <li>depth 표 ft 줄: 84.4–84.9. block 1개짜리 decoder로도 84.8이야. ft는 decoder 깊이와 거의 상관없어.</li>
+        <li>depth 표 lin 줄: 65.5 → 70.0 → 71.9 → 73.5. 1 block에서 8 blocks로 가면 8.0 point 올라. 12 blocks(73.3)는 더 좋아지지 않아.</li>
+        <li>width 표: ft는 84.3–84.9로 평평해. lin은 128-dim 69.1에서 512-dim 73.5까지 오르고, 768 · 1024에선 73.1로 조금 내려. 넓다고 계속 좋은 게 아니야.</li>
+        <li>그래서 기본값은 lin이 가장 높은 8 blocks · 512-dim이야. encoder(24 blocks · 1024-dim)보다 얕고 좁아.</li>
+      </ol>
+      <!--slot:l12-in16-->
+      <p><span class="k">왜 돼?</span>슬라이드엔 이유 문장이 없어. (해석, 원 논문 He et al. 2022 Sec. 4.1도 같은 취지로 설명해 · 슬라이드엔 없음) pixel을 맞히는 일(복원)과 class를 맞히는 일(인식)은 원하는 feature가 달라.</p>
+      <ul>
+        <li>decoder가 너무 얕으면 encoder의 마지막 층들이 복원 일까지 떠맡아. 그러면 encoder 출력이 "pixel 디테일" 쪽으로 기울어.</li>
+        <li>lin은 그 마지막 feature를 고치지 못하고 그대로 쓰니까 손해가 커.</li>
+        <li>decoder가 충분히 깊으면 복원 전용 일은 decoder가 맡아. encoder 출력은 더 추상적인(인식에 쓸모 있는) 수준에 남아.</li>
+        <li>ft는 encoder 마지막 층까지 다시 학습하니까 이 차이를 스스로 메워. 그래서 깊이에 둔해.</li>
+      </ul>
+      <p>그리고 decoder는 작아도 되니까 싸. decoder의 token당 계산은 encoder의 10% 미만이야 (논문 보충, 슬라이드엔 없음). decoder는 visible + mask token 전부(all tokens)를 처리하지만, 작아서 전체 비용을 크게 늘리지 않아.</p>
+      <p><span class="k">차이</span><a href="#t-bert">BERT</a>는 decoder가 따로 없는 encoder-only야 (p.24). MAE는 별도 decoder(Transformer 여러 층)를 두고, 그 깊이가 lin 품질을 좌우해. (해석) L04 SimCLR의 projection head g와 닮은 점이 있어. 둘 다 "학습 땐 쓰고 끝나면 버리는 부품"이고, pre-training 목표에 특화된 일을 떠맡아서 그 아래 representation을 더 일반적으로 남겨 둔다고 읽을 수 있어. ⚠️ 함정 짝: "decoder depth는 ft에 중요" ↔ 실제로는 <b>lin</b>에 중요해.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">How large does the MAE decoder need to be, and which evaluation is sensitive to it?</span></summary>
+        <p class="en"><b>Summary.</b> This ablation asks how large MAE's decoder must be when the encoder is a ViT-Large with 24 blocks and 1024 dimensions. Fine-tuning accuracy barely changes with decoder depth or width (84.3–84.9), but linear probing improves strongly with depth, from 65.5 with 1 block to 73.5 with 8 blocks. The default is therefore a narrow 8-block, 512-dim decoder, which is much smaller than the encoder and is thrown away after pre-training.</p>
+        <p class="en"><b>Definition.</b> "Small decoder on all tokens" (p.25); "Encoder has 24-blocks, 1024-dimensional" (p.29). <b>↔ Trap.</b> "Decoder depth mainly matters for fine-tuning accuracy." → <b>False.</b> Corrected: "Decoder depth mainly matters for <i>linear probing</i> (65.5 → 73.5 from 1 to 8 blocks); fine-tuning accuracy stays almost the same (84.4–84.9)."</p>
+        <p class="en"><b>What is it for?</b> <i>The decoder</i>: it reconstructs the pixels of the masked patches during pre-training only. A sufficiently deep decoder takes over the reconstruction-specific work, so the encoder's output stays more useful for recognition (interpretation); if the decoder is too shallow, the last encoder layers must specialize in reconstruction, which hurts linear probing.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-4-3"><div><span class="m-name">Analysis: Mask ratio</span><span class="m-src">He 2022 · p.30</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>patch를 몇 %나 가려야 하나? 10%부터 90%까지 바꿔 보면 ft · lin 둘 다 <b>75% 근처</b>가 좋고, 10–30%처럼 적게 가리면 lin이 크게 떨어져.</p>
+      <p><span class="k">문제</span><a href="#l12-3-2">12-3-2</a>는 "BERT: 15% is enough to create a challenging task", "MAE: a high ratio of 75% - 80% is about optima"(p.23)라고 했어. p.30은 그 주장의 근거 실험이야. <a href="#t-mask-ratio">mask ratio</a>(가리는 patch의 비율)가 낮으면 문제가 쉬워지고, 너무 높으면 단서가 모자라. 어디가 균형점인가가 질문이야.</p>
+      <p><span class="k">핵심</span>masking ratio(%)를 10 · 20 · 30 · 40 · 50 · 60 · 70 · 75 · 80 · 90으로 바꿔 가며 ft와 lin을 쟀어 (p.30, 그래프 두 개).</p>
+      <ul>
+        <li>ft 최고점은 <b>60%</b>의 85.0이지만, 40–80%가 84.5–85.0으로 거의 평평해.</li>
+        <li>lin은 10%의 54.6에서 최고점인 <b>75%</b>의 73.5까지 꾸준히 올라. 그 뒤 80%에서 71.8, 90%에서 66.1로 내려.</li>
+        <li>75%는 ft 84.9 · lin 73.5로 회색 기준 줄(<a href="#l12-4-1">12-4-1</a>)과 같아. 두 평가 모두에서 좋은 값이라 기본값이 돼.</li>
+      </ul>
+      <p><span class="k">어떻게</span>그래프를 이렇게 읽어.</p>
+      <ol>
+        <li>가로축 = 가린 patch 비율, 세로축 = 정확도(%). 위가 fine-tuning, 아래가 linear probing이야.</li>
+        <li>위(ft): 30%까지 83.2–83.4로 낮다가 40%에서 84.7로 뛰어. 40–80%는 평평하고, 90%에서 83.0으로 떨어져.</li>
+        <li>아래(lin): 75%까지 거의 계속 올라 (10% → 75%에서 18.9 point). 80%부터 떨어져.</li>
+        <li>결론: <b>높은 mask ratio</b>가 좋아. 최고점은 ft가 60%(85.0), lin이 75%(73.5)로 서로 다르고, 80%는 둘 다 75%보다 낮아. 그래서 슬라이드도 "about optima"(p.23)라고 hedge해. 두 평가 모두에서 좋은 75%가 기본값이야. BERT의 15% 근처는 MAE엔 너무 쉬운 문제야.</li>
+      </ol>
+      <!--slot:l12-in17-->
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 계산이야. <a href="#l12-2-1">12-2-1</a>처럼 사진 하나를 <a href="#t-patch">patch</a> 196개(14×14)로 보면, ratio별로 encoder가 보는 patch 수는 이래: 10% → 약 176개 · 30% → 약 137개 · 75% → 49개 · 90% → 약 20개. 176개가 보이면 가린 20개는 거의 다 사방이 보여서 옆 patch만 이어 붙여도 맞혀져 (lin 54.6). 49개면 넓은 빈 곳을 추론으로 채워야 해 (lin 73.5). 20개면 단서가 너무 적어 (lin 66.1).</p></div>
+      <p><span class="k">왜 돼?</span>p.30엔 이유 문장이 없어서 p.23과 해석으로 읽어.</p>
+      <ul>
+        <li>사진은 이웃 patch끼리 매우 비슷해 (하늘 옆은 하늘, 털 옆은 털). 조금만 가리면 주변을 이어 붙이는 것(보간)만으로 복원돼서, 물체 · 장면을 이해할 필요가 없어. 그러면 encoder가 얕은 feature만 배워.</li>
+        <li>많이 가리면 남은 25%만 보고 "이건 버스고, 바퀴는 여기 있겠지"를 추론해야 복원돼. 그래서 의미 있는 feature를 배워 (논문 보충: 원 논문은 이걸 이미지의 spatial redundancy가 크다는 말로 설명해, 슬라이드엔 없음).</li>
+        <li>90%처럼 너무 많이 가리면 단서 자체가 모자라서 두 점수가 다 내려.</li>
+        <li>lin이 ft보다 훨씬 크게 반응하는 건 <a href="#l12-4-1">12-4-1</a>의 이유 그대로야.</li>
+        <li>덤으로 계산도 줄어. encoder가 보는 token이 25%뿐이라서야 ("Very efficient when coupled with high mask ratio (75%)", p.25).</li>
+      </ul>
+      <p>⚠️ <a href="#l12-2-4">12-2-4</a>의 "MAE Can Generalize"(p.18–19) 95% 복원 그림과 헷갈리지 마. 그건 75%로 학습한 모델에 더 많이 가린 사진을 넣어 본 그림이야 (논문 보충, 슬라이드엔 어떤 모델인지 안 적혀 있어). p.30은 <b>학습할 때의 ratio 자체</b>를 바꾼 실험이야.</p>
+      <p><span class="k">차이</span>BERT 15% vs MAE 75% (p.23). (논문 보충) 원 논문은 언어는 단어 하나하나에 정보가 빽빽해서 조금만 가려도 어렵고, 사진은 중복이 많아서 많이 가려야 어려워진다고 설명해. 중간 범위의 L02 Context Encoders(p.24–28)는 사진의 큰 영역 하나(보통 가운데 block)를 가리고 채웠어. MAE는 작은 patch를 무작위로 <b>아주 많이</b> 가려. ⚠️ 함정 짝: "MAE도 BERT처럼 낮은 ratio(15%)가 최적" ↔ 실제로는 75%.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">What masking ratio works best for MAE, and why is it so different from BERT?</span></summary>
+        <p class="en"><b>Summary.</b> This ablation varies the masking ratio from 10% to 90% and measures both fine-tuning and linear probing. Fine-tuning is fairly flat between 40% and 80% (84.5–85.0), while linear probing keeps rising up to 75% (from 54.6 at 10% to 73.5 at 75%) and drops after that. A high ratio of 75% works well for both, unlike BERT's 15%, because images are spatially redundant and a low ratio can be solved by simply extrapolating from neighboring patches (the paper's explanation).</p>
+        <p class="en"><b>Definition.</b> "MAE: a high ratio of 75% - 80% is about optima" (p.23) <b>↔ Trap.</b> "Like BERT, MAE works best with a low masking ratio of about 15%." → <b>False.</b> Corrected: "MAE works best with a <i>high</i> masking ratio of about 75%; at low ratios such as 10–30%, linear probing accuracy drops sharply (54.6–61.7)."</p>
+        <p class="en"><b>What is it for?</b> <i>The high mask ratio</i>: it removes most of the redundancy, so the task cannot be solved by copying neighboring patches and the encoder must learn more semantic features (the paper's explanation, not on the slides); it also makes pre-training efficient because the encoder processes only 25% of the patches. If the ratio is too high (90%), too few patches remain and both scores drop.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-4-4"><div><span class="m-name">Analysis: Mask token [M] in encoder</span><span class="m-src">He 2022 · p.31</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>가린 자리를 표시하는 <a href="#t-mask-token">mask token</a> [M]을 encoder에 넣으면(BERT 방식) 안 좋아. 빼고 decoder에만 넣는 MAE 방식이 lin이 훨씬 높고, 계산도 3.3배 적어.</p>
+      <p><span class="k">문제</span>BERT는 [MASK] token을 encoder 입력에 그대로 넣어: "Encoder w/[M] is default in BERT" (p.31). MAE는 encoder에 visible patch만 넣고, [M]은 encoder 뒤 decoder 입력에서야 붙여 (<a href="#l12-2-2">12-2-2</a>, <a href="#l12-2-3">12-2-3</a>). 이 차이가 정말 중요한가가 질문이야.</p>
+      <p><span class="k">핵심</span>표 (p.31)는 두 줄이야: <b>encoder w/ [M]</b> ft 84.2 · lin 59.6 · FLOPs 3.3× vs <b>encoder w/o [M]</b>(회색) ft 84.9 · lin 73.5 · FLOPs 1×.</p>
+      <ul>
+        <li><a href="#t-flops">FLOPs</a>(floating-point operations, 부동소수점 연산 횟수) = 계산량(곱셈 · 덧셈 횟수)이야. 3.3×는 w/o [M]보다 3.3배 계산한다는 뜻이야.</li>
+        <li>lin 차이가 13.9 point(59.6 vs 73.5)로 커. ft 차이는 0.7 point야.</li>
+        <li>슬라이드의 이유 문장: "<b>Big domain gap for linear probing</b>" — "Pre-train sees 25% of the images only, while evaluation sees 100%".</li>
+      </ul>
+      <!--slot:l12-in18-->
+      <p><span class="k">어떻게</span>두 설정을 나란히 놓으면 이래 (설명용 숫자: patch 196개, mask 75%).</p>
+      <ol>
+        <li><b>w/ [M]</b> (BERT식): 196자리 전부를 encoder에 넣어. 가린 147자리엔 같은 [M] vector가 들어가. 큰 encoder가 token 196개를 처리해.</li>
+        <li><b>w/o [M]</b> (MAE식): visible 49개만 encoder에 넣어. [M]은 encoder 출력 뒤, decoder 입력에서 붙여.</li>
+        <li>평가(lin/ft)에선 둘 다 가림 없는 사진의 patch 196개 전부를 encoder에 넣어 (p.26 "full-sequence input").</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>정확도와 계산, 두 가지로 나눠 봐.</p>
+      <ul>
+        <li><b>정확도</b> (해석): w/ [M]이면 pre-training 때 encoder 입력의 <b>75%가 [M]</b>이고 진짜 그림은 25%뿐이야. 평가(전체 이미지) 땐 [M]이 <b>0%</b>고 진짜 patch 100%가 들어와. 학습 때 본 입력과 평가 때 입력의 분포가 달라(domain gap). 슬라이드 문장 "Pre-train sees 25% of the images only, while evaluation sees 100%"가 이 얘기야. 원 논문도 "pre-training 입력엔 mask token이 많지만 실제 사진엔 없다"는 gap을 이유로 들어 (논문 보충).</li>
+        <li>lin은 encoder를 못 고치니 gap을 그대로 맞아 (59.6). ft는 다시 학습하면서 gap에 적응해서 손해가 작아 (84.2 vs 84.9).</li>
+        <li><b>계산</b> (보충, 기초 ML): Transformer의 self-attention 계산은 token 수의 제곱에 비례하고, 나머지 층은 token 수에 비례해. 큰 encoder가 196개 대신 49개만 처리하면 계산이 크게 줄어. 3.3×가 그 효과야 (논문 보충: 전체 training FLOPs 기준).</li>
+      </ul>
+      <p><span class="k">차이</span>BERT: [M]을 <b>encoder</b> 입력에 넣어 (p.24, p.31). MAE: [M]을 <b>decoder</b> 입력에만 넣어. 그래서 "Large encoder on visible tokens", "Small decoder on all tokens" (p.25)가 돼. ⚠️ 함정 두 개야. "MAE encoder processes mask tokens"는 틀려 (visible patch만). "MAE는 mask token을 아예 안 쓴다"도 틀려. decoder는 all tokens(visible + [M])를 받아야 어디를 복원할지 알아.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Why does MAE keep mask tokens out of its encoder?</span></summary>
+        <p class="en"><b>Summary.</b> BERT feeds mask tokens [M] into its encoder, but MAE skips them in the encoder and adds them only at the decoder input. Using [M] in the encoder hurts linear probing badly (59.6 vs 73.5) and costs 3.3× FLOPs (floating-point operations, i.e., computation), while fine-tuning drops only slightly (84.2 vs 84.9). The reason is a big domain gap: during pre-training such an encoder would see only 25% real image patches plus many mask tokens, while at evaluation it sees 100% real patches.</p>
+        <p class="en"><b>Definition.</b> "Encoder w/[M] is default in BERT"; "Big domain gap for linear probing" (p.31) <b>↔ Trap.</b> "MAE follows BERT and feeds mask tokens into the encoder." → <b>False.</b> Corrected: "MAE <i>removes</i> mask tokens from the encoder and adds them only at the decoder input; encoder w/o [M] gives higher linear probing (73.5 vs 59.6) with 3.3× fewer FLOPs."</p>
+        <p class="en"><b>What is it for?</b> <i>The mask token</i>: a shared, learned vector that marks a missing patch, so that the decoder knows where to reconstruct (paper detail). <i>Keeping it out of the encoder</i>: it avoids the gap between pre-training input and evaluation input, and it lets the large encoder process only the visible 25% of the tokens.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-4-5"><div><span class="m-name">Analysis: Reconstruction target</span><span class="m-src">He 2022 · p.32</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>decoder가 무엇을 맞히게 할까? 그냥 pixel, patch마다 정규화한 pixel, PCA 성분, dVAE token 넷을 비교하면 <b>patch마다 정규화한 pixel</b>이 ft · lin 둘 다 가장 좋아. 비싼 tokenizer는 필요 없어.</p>
+      <p><span class="k">문제</span>"복원"의 정답(target)을 뭘로 잡느냐도 설계 선택이야. pixel 값 그대로면 밝기 · 대비 같은 low-level 차이까지 맞혀야 해. BEiT(Bao et al., ICLR 2022)는 pixel 대신 DALL-E(Ramesh et al., ICML 2021)의 dVAE가 만든 discrete token(정해진 사전 속 번호 하나)을 맞혀 (p.32 cite). 어느 target이 representation에 좋은가가 질문이야.</p>
+      <p><span class="k">핵심</span>네 target과 원문 설명이야 (p.32).</p>
+      <ul>
+        <li>pixel (w/o norm) (회색): 가린 patch의 pixel 값 그대로 → ft / lin 84.9 / 73.5</li>
+        <li><b>pixel (w/ norm)</b>: "Pixels with normalization: per-patch -- minus mean, divide by std" → ft / lin <b>85.4 / 73.9</b></li>
+        <li>PCA: "only low-frequency component is retained" → ft / lin 84.6 / 72.3</li>
+        <li>dVAE token: "from DALLE, expensive to compute" → ft / lin 85.3 / 71.6</li>
+      </ul>
+      <!--slot:l12-in19-->
+      <ul>
+        <li><a href="#t-pixel-norm">per-patch normalization</a>: patch 하나 안의 pixel들로 평균 μ와 표준편차 σ를 구해서 <span class="math">x̂ = (x − μ<sub>patch</sub>) / σ<sub>patch</sub></span>로 바꿔. 사진 전체나 dataset 전체 평균이 아니라 <b>patch마다 따로</b>야.</li>
+        <li><a href="#t-pca">PCA</a>(Principal Component Analysis, 주성분 분석): 많은 patch를 보고 가장 크게 변하는 방향 몇 개만 남기는 압축이야. 남는 큰 성분은 부드럽고 큰 변화(low-frequency)고, 버려지는 건 가장자리 · 질감 같은 세밀한 변화(high-frequency)야.</li>
+        <li><a href="#t-dvae-token">dVAE token</a>: discrete <a href="#t-vae">VAE</a>(L11에서 본 VAE의 출력을 번호로 바꾼 버전)가 patch를 codebook의 번호 하나로 바꾼 것이야. 이걸 맞히면 회귀가 아니라 분류 문제가 돼.</li>
+      </ul>
+<!--slot:l12-vz04-->
+      <p><span class="k">어떻게</span></p>
+      <ol>
+        <li>encoder · decoder 구조는 그대로 두고, decoder 출력이 맞혀야 할 target만 바꿔.</li>
+        <li>pixel 계열과 PCA는 숫자를 맞히는 회귀(MSE)로, dVAE token은 번호를 맞히는 분류(cross-entropy)로 학습해 (논문 보충, 슬라이드엔 loss 종류가 없어).</li>
+        <li>target마다 pre-train한 encoder를 ft · lin으로 평가해.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span></p>
+      <ul>
+        <li><b>norm이 좋은 이유</b> (해석): patch마다 평균 · 분산을 빼면 "전체 밝기"나 "대비"처럼 쉬운 부분이 target에서 사라지고, patch 안의 상대적인 모양(가장자리, 무늬)만 남아. decoder가 맞혀야 할 게 국소 구조라서 encoder가 더 쓸모 있는 feature를 배워. 원 논문은 이걸 local contrast를 키운다고 설명해 (논문 보충).</li>
+        <li><b>PCA가 나쁜 이유</b>: 슬라이드 문장 그대로 low-frequency 성분만 남아. 세밀한 high-frequency 정보를 맞힐 필요가 없어지니 덜 배워. 거꾸로 말하면 high-frequency 성분도 MAE에 쓸모 있다는 뜻이야 (해석, 원 논문도 같은 결론).</li>
+        <li><b>dVAE token</b>: ft는 85.3으로 norm pixel(85.4)과 거의 같지만, lin은 71.6으로 넷 중 가장 낮아. 게다가 "expensive to compute"야. token을 만들려면 DALL-E의 dVAE를 따로 미리 학습해야 해 (해석: p.40에서 BEiT의 pre-train data가 "IN1K+DALLE"로 적힌 것과 이어져).</li>
+        <li>결론: 단순한 정규화 pixel이 비싼 tokenizer와 ft는 비슷하고 lin은 더 높아. 그러니 tokenizer가 필요 없어. 단, 최종 모델이 둘 중 어느 pixel target을 쓰는지는 슬라이드에 없어.</li>
+      </ul>
+      <p><span class="k">차이</span>BEiT: dVAE token 예측(분류), 외부 tokenizer가 필요해. MAE: pixel 직접 복원(회귀), 외부 부품이 없어. 중간 범위 L02 Context Encoders(p.24–28)도 pixel 복원이었어. ⚠️ 함정 두 개야. "MAE predicts discrete tokens like BEiT"는 틀려. 그리고 <b>회색(기본값) = w/o norm인데 최고값은 w/ norm</b>이야. "기본값이 최고"라고 묶지 마.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Which reconstruction target works best for MAE, and why is a tokenizer not needed?</span></summary>
+        <p class="en"><b>Summary.</b> This ablation compares four reconstruction targets for the decoder: raw pixels, per-patch normalized pixels, PCA coefficients, and dVAE (discrete VAE) tokens from DALL-E (as used in BEiT). Pixels with per-patch normalization (minus mean, divide by std) work best for both fine-tuning (85.4) and linear probing (73.9). PCA keeps only low-frequency components and is worse, and dVAE tokens are expensive to compute and give the lowest linear probing (71.6), so MAE does not need a tokenizer.</p>
+        <p class="en"><b>Definition.</b> "Pixels with normalization: per-patch -- minus mean, divide by std" (p.32) <b>↔ Trap.</b> "MAE's best reconstruction target is the dVAE token from DALL-E." → <b>False.</b> Corrected: "The best target is <i>per-patch normalized pixels</i> (85.4 / 73.9); dVAE tokens give lower linear probing (71.6) and are expensive to compute."</p>
+        <p class="en"><b>What is it for?</b> <i>Per-patch normalization</i>: it removes each patch's mean brightness and contrast, so the target focuses on local structure; without it, accuracy is slightly lower (84.9 / 73.5). <i>The dVAE tokenizer</i> (in BEiT): it turns patches into discrete tokens, but it needs separate pre-training (DALL-E) and is not necessary for MAE.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-4-6"><div><span class="m-name">Analysis: Augmentations</span><span class="m-src">He 2022 · p.33–34</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>MAE는 augmentation을 <b>최소한</b>만 써도 돼 (crop 정도면 충분). 반면 <a href="#t-siamese">Siamese</a>(contrastive) 학습에선 augmentation이 crucial이야 (p.34). (해석) 두 view가 같으면 similarity가 공짜로 최대가 되니까 학습이 무의미해져.</p>
+      <p><span class="k">문제</span>L03–L05의 contrastive 방법(예: L04 SimCLR)은 같은 사진을 두 번 변형해서 positive pair(가까워져야 할 짝)를 만들어. augmentation이 곧 학습 신호야. MAE도 그만큼 augmentation에 기대나가 질문이야.</p>
+      <p><span class="k">핵심</span>원문 두 줄이야.</p>
+      <ul>
+        <li>"MAE can work with <b>minimal</b> data augmentation" (p.33) ← "minimal"이지 "no augmentation"이 아니야. 기본값은 crop이야.</li>
+        <li>"For Siamese learning, augmentation is <b>crucial</b>" (p.34)</li>
+      </ul>
+      <p>crop은 사진 일부를 잘라 쓰는 거야. fixed size는 늘 같은 크기로, rand size는 크기까지 무작위로 잘라. color jit(color jitter)은 밝기 · 채도 · 색조를 무작위로 바꿔 (L04 p.14 augmentation 예시).</p>
+      <p><span class="k">어떻게</span>표를 위에서부터 읽어.</p>
+      <ol>
+        <li>none: augmentation 없이도 ft 84.0이야. 기준(84.9)보다 0.9 낮을 뿐이야. lin은 65.7로 많이 떨어져.</li>
+        <li>crop만 넣으면 fixed 84.7 / 73.1, rand size 84.9 / 73.5로 기준 수준이 돼.</li>
+        <li>color jitter를 더하면 오히려 내려가 (84.3 / 71.9). augmentation이 많을수록 좋은 게 아니야.</li>
+        <li>그래서 기본값은 crop, rand size 하나야.</li>
+      </ol>
+      <!--slot:l12-in20-->
+      <p>p.34 오른쪽 도식은 Siamese 학습이야. 사진 하나에서 1st view <span class="math">x<sub>1</sub></span>, 2nd view <span class="math">x<sub>2</sub></span>를 만들어, weight를 공유하는 같은 encoder(weight sharing)에 넣고, 출력 <span class="math">p<sub>1</sub></span>, <span class="math">p<sub>2</sub></span>의 similarity를 키워.</p>
+      <p><span class="k">왜 돼?</span>(해석) 두 학습의 신호가 어디서 오는지 보면 갈려.</p>
+      <ul>
+        <li>Siamese 학습에선 augmentation이 "무엇에 둔감해져라(invariance)"를 정하는 유일한 신호야. augmentation이 없으면 <span class="math">x<sub>1</sub> = x<sub>2</sub></span>라서, 아무것도 안 배워도 similarity가 최대야. 그래서 crucial이야.</li>
+        <li>MAE에선 학습 신호가 masking에서 와. 매 iteration마다 무작위로 다른 75%를 가리니까, 같은 사진도 매번 다른 복원 문제가 돼. masking이 augmentation 역할 대부분을 맡아 (논문 보충: 원 논문도 random masking이 augmentation 역할을 한다고 설명해, 슬라이드엔 없음).</li>
+        <li>color jitter가 왜 해로운지는 슬라이드에 이유가 없어. 외울 건 <b>"augmentation을 더 강하게 해도 MAE엔 도움이 안 됐다"</b>는 방향이야.</li>
+      </ul>
+      <p><span class="k">차이</span>Siamese/contrastive(L04 SimCLR p.23–29): augmentation이 positive pair를 만드는 핵심이라 crucial해. MAE: masking이 학습 신호라 augmentation은 minimal(crop)로 충분해. ⚠️ 함정 두 개야. "MAE requires strong augmentations such as color jittering"은 틀려 (color jitter는 오히려 낮아). "MAE uses no augmentation at all"도 슬라이드 표현이 아니야. 슬라이드는 "minimal"이고, 기본값은 crop, rand size야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">How much data augmentation does MAE need compared with Siamese learning?</span></summary>
+        <p class="en"><b>Summary.</b> MAE can work with minimal data augmentation: even with no augmentation fine-tuning reaches 84.0, cropping alone with random size gives the default 84.9 / 73.5, and adding color jittering lowers the results (84.3 / 71.9). In contrast, for Siamese (contrastive) learning augmentation is crucial, because the two augmented views x₁ and x₂ define the positive pair whose similarity is maximized. In MAE, the learning signal comes from random masking, which creates a different reconstruction task at every iteration (the paper's explanation).</p>
+        <p class="en"><b>Definition.</b> "MAE can work with minimal data augmentation"; "For Siamese learning, augmentation is crucial" (p.33–34) <b>↔ Trap.</b> "Like Siamese methods, MAE relies heavily on strong data augmentation such as color jittering." → <b>False.</b> Corrected: "MAE can work with <i>minimal</i> data augmentation (random-size cropping is enough), and adding color jittering even lowers accuracy; strong augmentation is crucial for Siamese learning, not for MAE."</p>
+        <p class="en"><b>What is it for?</b> <i>Random-size cropping in MAE</i>: a light augmentation that gives the best default result. <i>Augmentation in Siamese learning</i>: it creates the two views whose similarity is maximized; without it, the two views are identical and the task is trivial.</p>
+      </details>
+    </div></div>
+  </div>
+
+  

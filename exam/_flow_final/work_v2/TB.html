@@ -1,0 +1,144 @@
+<h3>Web · Box · 이어서 배우기 (L09)</h3>
+  <dl class="gloss">
+    <dt id="t-webly">Webly supervised<small>L09 p.44</small></dt>
+    <dd>웹 검색으로 모은 사진을 supervision으로 쓰는 학습이야. 검색어가 곧 label이야. annotation 비용이 없는 대신 label이 <b>noisy</b>하고 불완전해 (p.44).
+      <p><span class="k">예</span>"dog" 검색 사진 → dog label. Shen은 웹 사진엔 대개 물체 하나가 가운데 있어서 mask를 자동으로 만들기 쉽다는 점을 써 (p.47).</p>
+      <span class="rlx">인터넷 사람 영상으로 robot을 pretraining하는 것과 같은 거래야.</span></dd>
+
+    <dt id="t-grabcut">GrabCut<small>L09 p.58–60 · 슬라이드 밖 기초</small></dt>
+    <dd>box 하나를 주면 그 안을 물체(foreground)와 배경으로 나누는 고전 segmentation 알고리즘이야. 학습하는 network가 아니야.
+      <p><span class="k">예</span>Khoreva는 box를 꽉 채운 사각형 대신 GrabCut 계열 mask로 학습을 시작해서 full supervision의 약 95%까지 가 (p.58–60) ← p.60 제목은 GrabCut++, p.59 범례는 Grabcut+.</p></dd>
+
+    <dt id="t-incremental-learning">Incremental learning<small>L09 p.77–79</small></dt>
+    <dd>단계(step)마다 <b>새 class</b>를 추가로 배우는 설정이야 (continual learning이라고도 해). 새 걸 배우면 옛 class를 잊기 쉬워 (p.78).
+      <p><span class="k">예</span>Liu: step t에 새 class가 들어오는데 원래 training 사진은 더 못 봐 (p.77). 결과표의 10–10 · 15–5가 이 단계 설정 이름이야 (p.84).</p>
+      <span class="rlx">task가 차례로 바뀌는 continual RL과 같은 설정이야.</span></dd>
+
+    <dt id="t-catastrophic-forgetting">Forgetting (catastrophic forgetting)<small>L09 p.78</small></dt>
+    <dd>새 data로 학습하는 동안 옛 data에서 배운 걸 잊는 현상이야. 슬라이드는 그냥 forgetting이라고 써.
+      <p><span class="k">예</span>Liu의 challenge 3이야. 그래서 웹이 새 지식과 <b>옛 지식의 기억</b>을 둘 다 줘야 해 (p.78).</p>
+      <span class="rlx">새 task를 배우다 옛 task 성능이 무너지는 것과 같아.</span></dd>
+
+    <dt id="t-rehearsal">Rehearsal<small>L09 p.79–83</small></dt>
+    <dd>새 걸 배우면서 옛 data를 섞어 다시 보여 주는 <b>복습</b>이야. 보통은 옛 사진을 저장해 두고 섞어.
+      <p><span class="k">예</span>Liu는 <b>사진 대신 caption</b>을 저장해: 옛 사진 → caption q' → 웹 검색 → rehearsal 사진 (p.82).</p>
+      <span class="rlx">replay buffer와 같은 역할이야. transition 대신 검색어만 저장하는 셈이야.</span></dd>
+  </dl>
+
+  <h3>Foundation model 부품 (L09)</h3>
+  <dl class="gloss">
+    <dt id="t-clip">CLIP<small>L09 p.63–71 · L05 p.32–37</small></dt>
+    <dd>사진과 글(text)을 같은 embedding 공간에 놓도록 학습한 image–text model이야 (L05).
+      <p><span class="k">예</span>CD-CLIP은 frozen CLIP에 class 이름을 text로 넣고, patch feature와의 cosine similarity로 patch마다 class 점수를 만들어 (p.66–67).</p></dd>
+
+    <dt id="t-dino-feature">DINO feature<small>L09 p.70–71 · L04 DINO</small></dt>
+    <dd>self-distillation으로 학습한 ViT(DINO, L04)가 patch마다 내는 feature야. label 없이 학습했는데도 물체의 덩어리 구조를 잘 담아.
+      <p><span class="k">예</span>CD-CLIP: CLIP이 prototype에 "무슨 class인지"를 주고, DINO가 그걸 하나로 이어진 영역으로 넓혀 (p.71).</p>
+      <span class="rlx">OpenVLA 같은 VLA도 vision encoder로 DINOv2를 써 (슬라이드 밖, 시험 범위 아님).</span></dd>
+
+    <dt id="t-js-divergence">JS divergence<small>L09 p.65 · p.69</small></dt>
+    <dd><b>J</b>ensen–<b>S</b>hannon divergence. 두 확률분포가 얼마나 다른지 재는 값이야: <span class="math">D<sub>JS</sub> = ½ KL(P‖M) + ½ KL(Q‖M)</span>, <span class="math">M = (P + Q) / 2</span> (보충). KL과 달리 <b>대칭</b>이고, 0이면 같은 분포야.
+      <p><span class="k">예</span>CD-CLIP: 두 patch의 class distribution이 JS <b>작으면</b> 비슷한 patch, <b>크면</b> 다른 patch (p.69).</p></dd>
+
+    <dt id="t-prototype">Prototype<small>L09 p.70</small></dt>
+    <dd>어떤 class(또는 무리)를 대표하는 feature 하나야. 보통 그 무리 feature의 평균이야.
+      <p><span class="k">예</span>CD-CLIP: super-class CAM 안의 DINO feature 평균이 prototype이야. 이걸 모든 DINO patch와 비교해서 영역이 어디까지인지 정해 (p.70).</p></dd>
+
+    <dt id="t-sam">SAM<small>L09 p.87–94</small></dt>
+    <dd><b>S</b>egment <b>A</b>nything <b>M</b>odel. point나 box 같은 prompt를 주면 그 물체의 mask를 내주는 큰 pretrained segmentation model이야.
+      <p><span class="k">예</span>SAM은 prompt마다 mask <b>3개</b>를 내고, WISH는 지금 예측과 제일 가까운 걸 골라 (p.94).</p></dd>
+
+    <dt id="t-prompt">Prompt<small>L09 p.88</small></dt>
+    <dd>모델에게 "이걸 봐"라고 알려 주는 추가 입력이야. SAM에선 point(점)나 box(네모)가 prompt야.
+      <p><span class="k">예</span>WISH: point · box는 그대로, tag는 CAM peak를 point로 바꿔서 SAM의 prompt latent로 만들어 (p.88, p.91). label 종류가 달라도 한 공간에서 비교돼.</p>
+      <span class="rlx">goal-conditioned policy의 goal과 같아.</span></dd>
+
+    <dt id="t-object-query">Object query<small>L09 p.88</small></dt>
+    <dd>Mask2Former 같은 transformer segmentation model 안의 학습 가능한 벡터 묶음이야. query 하나가 물체 하나를 맡아 class와 mask를 예측해.
+      <p><span class="k">예</span>WISH는 query마다 prompt latent <span class="math">ẑ = H<sub>prompt</sub>(Q)</span>도 예측해 (p.88).</p>
+      <span class="rlx">object-centric representation의 slot과 같아.</span></dd>
+
+    <dt id="t-hungarian-matching">Hungarian matching<small>L09 p.89–90</small></dt>
+    <dd>예측 여러 개와 정답 여러 개를 <b>일대일</b>로 짝지을 때, 비용 합이 최소인 짝을 찾는 알고리즘이야. 짝을 먼저 정해야 query마다 loss를 걸 수 있어.
+      <p><span class="k">예</span>WISH: <span class="math">Cost = α·Cost<sub>cls</sub> + β·Cost<sub>prompt</sub> + γ·Cost<sub>mask</sub></span> (p.89). 무엇인지 · 어디 있는지 · 어느 SAM mask가 맞는지를 함께 봐 (p.90).</p></dd>
+  </dl>
+
+  <h3>Active Learning (L10)</h3>
+  <dl class="gloss">
+    <dt id="t-active-learning">Active learning<small>L10 p.4–5</small></dt>
+    <dd>unlabeled data는 많고 label 예산은 적을 때, <b>가장 informative한</b> unlabeled sample을 <b>모델이 골라</b> 사람에게 label을 묻는 학습이야 (p.4). 목표는 <b>가장 적은</b> label로 <b>가장 높은</b> 정확도 (p.5). 고르기 → 사람이 annotation → 다시 학습 → 반복.
+      <p><span class="k">L06–L07</span>semi-supervised는 모델 예측(pseudo label)을 그냥 붙여 써. active learning은 골라서 <b>사람</b>에게 진짜 label을 받아 (보충).</p>
+      <span class="rlx">다음에 모을 data를 스스로 고르는 exploration과 같은 구도야. 환경 대신 사람에게 물어.</span></dd>
+
+    <dt id="t-labeling-budget">Labeling budget (B)<small>L10 p.4 · p.6</small></dt>
+    <dd>label을 달 수 있는 sample 수의 상한이야 (p.6). b는 batch size, 즉 한 round에 골라 묻는 sample 수로 읽으면 돼 (해석).
+      <p><span class="k">예</span>설명용: B = 1,000, b = 100이면 100장씩 묻고 다시 학습하는 round를 10번 돌아.</p></dd>
+
+    <dt id="t-acquisition-function">Acquisition function U(x)<small>L10 p.6–7</small></dt>
+    <dd>unlabeled sample마다 informativeness 점수(label 달면 얼마나 도움 될까)를 매기는 함수야 (p.7). 이 점수로 다음 sample을 고르는 과정이 sampling strategy(= query strategy)야.
+      <p><span class="k">예</span>Least Confidence <span class="math">U(x) = 1 − P(ŷ|x)</span>, Entropy <span class="math">U(x) = −Σ<sub>y</sub> P(y|x) log P(y|x)</span>는 점수가 <b>큰</b> sample부터 골라 (p.11, p.13). Margin은 U가 <b>작은</b> 쪽을 골라 (p.12).</p></dd>
+
+    <dt id="t-uncertainty-sampling">Uncertainty sampling<small>L10 p.9–13</small></dt>
+    <dd>지금 모델이 <b>가장 자신 없어 하는</b>(least confident) sample에 label을 다는 전략이야. decision boundary 근처 sample이 대개 가장 도움이 돼 (p.9).
+      <p><span class="k">예</span>[0.98, 0.02]보다 [0.51, 0.49]를 먼저 골라. 재는 법: Least Confidence · Margin · Entropy (p.10).</p>
+      <p class="src-q"><span class="k">원문</span>"Label the samples that the current model is least confident about." (p.9)</p>
+      <span class="rlx">policy가 헷갈리는 state에서만 expert에게 묻는 것과 같은 발상이야.</span></dd>
+
+    <dt id="t-decision-boundary">Decision boundary<small>L10 p.9</small></dt>
+    <dd>classifier의 예측 class가 바뀌는 경계선이야. 경계 위에선 두 class 확률이 거의 같아. 경계에서 먼 sample은 label을 받아도 경계가 거의 안 움직여.
+      <p><span class="k">예</span>p.9 그림: 경계 양옆 회색 점선 사이(Uncertainty region)에서 sample을 골라.</p>
+      <span class="rlx">Q(s, a<sub>1</sub>) ≈ Q(s, a<sub>2</sub>)라서 greedy action이 바뀌기 직전인 state와 같아.</span></dd>
+
+    <dt id="t-entropy">Entropy H(·)<small>L10 p.13 · p.16–17 · p.29</small></dt>
+    <dd>확률분포가 얼마나 퍼져 있나(불확실한가)를 재는 값이야: <span class="math">H(p) = −Σ<sub>y</sub> p(y) log p(y)</span>. 한 class에 몰리면 0, K개 class에 고르게 퍼지면 최대(log K)야.
+      <p><span class="k">예</span>L10 점수는 <b>무엇의</b> entropy인지로 갈려: 모델 <b>하나</b>의 확률(Entropy Sampling), 표 비율(Voter), committee <b>평균</b> 확률(Consensus), BALD는 평균 예측 entropy − 각 entropy의 평균.</p>
+      <span class="rlx">SAC entropy bonus와 같은 식이야. 거기선 action 분포, 여기선 class 분포.</span></dd>
+
+    <dt id="t-committee">Committee (QBC)<small>L10 p.14–18</small></dt>
+    <dd>따로 학습한 모델 여러 개의 묶음이야. QBC(<b>Q</b>uery-<b>b</b>y-<b>C</b>ommittee)는 모델 하나의 확신 대신, committee가 <b>서로 갈리는</b>(disagreement) sample에 label을 물어 (p.14). 모델 수 C, c번째 parameter θ<sub>c</sub>.
+      <p><span class="k">예</span>p.14: Cat 3 · Dog 2 → vote distribution [3/5, 2/5], disagreement 큼 → 물어. 다섯 다 Dog(5 vs 0)면 낮음.</p>
+      <span class="rlx">ensemble Q의 disagreement를 exploration 신호로 쓰는 것과 같아.</span></dd>
+
+    <dt id="t-kl-divergence">KL divergence<small>L10 p.18</small></dt>
+    <dd><b>K</b>ullback–<b>L</b>eibler divergence. 분포 P가 기준 Q에서 얼마나 먼지 재는 값이야: <span class="math">D<sub>KL</sub>(P ‖ Q) = Σ<sub>y</sub> P(y) log (P(y) / Q(y))</span>. 0이면 같은 분포고, P와 Q를 바꾸면 값이 달라져(<b>비대칭</b>).
+      <p><span class="k">예</span>QBC: <span class="math">U(x) = (1/C) Σ<sub>c</sub> D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span>, 각 모델이 committee 평균 P<sub>C</sub>에서 얼마나 먼지의 평균 (p.18). Consensus Entropy와 달리 모델끼리 <b>서로 다른지</b>를 직접 재. 대칭 버전이 <a href="#t-js-divergence">JS divergence</a>야.</p></dd>
+
+    <dt id="t-diversity-sampling">Diversity sampling<small>L10 p.20 · p.22</small></dt>
+    <dd>데이터 분포를 골고루 덮는 <b>대표(representative)</b> sample을 고르는 전략이야. 중복 sample을 피하고 feature space의 여러 영역을 덮어서 generalization을 높여 (p.20).
+      <p><span class="k">예</span>uncertainty만 보면 경계 근처의 거의 같은 사진만 잔뜩 고를 수 있어. 그래서 요즘 방법 대부분은 둘을 묶는 hybrid야 (p.22).</p></dd>
+
+    <dt id="t-aleatoric">Aleatoric uncertainty<small>L10 p.25 · p.30</small></dt>
+    <dd><b>data 자체의 noise</b>(sensor noise, occlusion, motion blur 등) 때문에 생기는 불확실성이야. data를 더 모아도 <b>안 줄어</b> (p.25).
+      <p><span class="k">예</span>p.30 Case 1: 흐린 사진은 어느 모델이 봐도 cat · dog를 비슷하게 헷갈려.</p>
+      <span class="rlx">환경의 stochastic noise와 같아. curiosity agent의 noisy TV 문제가 이거야.</span></dd>
+
+    <dt id="t-epistemic">Epistemic uncertainty<small>L10 p.25 · p.31</small></dt>
+    <dd><b>모델이 아직 몰라서</b>(비슷한 예를 못 봄, parameter 불확실성) 생기는 불확실성이야. label data를 더 모으면 <b>줄어</b> (p.25).
+      <p><span class="k">예</span>p.31 Case 2: 모델마다 자신 있게 답하는데 답이 서로 달라.</p>
+      <p class="src-q"><span class="k">원문</span>"Active Learning mainly targets Epistemic Uncertainty." (p.25)</p>
+      <span class="rlx">덜 가 본 state의 value 불확실성처럼, 탐험하면 줄어.</span></dd>
+
+    <dt id="t-ensemble">Ensemble<small>L10 p.26 · p.33–35</small></dt>
+    <dd>모델 여러 개를 따로 학습해서 예측을 합치는 방법이야. active learning에선 모델들이 <b>서로 갈리면</b> 그 sample이 informative할 가능성이 높다고 봐 (p.26).
+      <p><span class="k">예</span>Naïve ensemble은 uncertainty 추정이 가장 믿을 만하지만 training · inference 비용이 커 (p.26, p.33). 그래서 MC Dropout 같은 근사가 나와 (p.27, p.34).</p></dd>
+
+    <dt id="t-dropout">Dropout<small>L10 p.27 · p.34</small></dt>
+    <dd>학습 중에 neuron 일부를 무작위로 꺼서(0으로) 특정 neuron에 기대지 않게 하는 regularization이야. 보통은 <b>test 때 꺼</b> (보충: 기초 ML).
+      <p><span class="k">예</span>forward마다 꺼지는 unit(dropout mask)이 달라서 사실상 다른 sub-network가 돼. MC Dropout은 이걸 쓰려고 test 때도 <b>켜 둬</b> (p.27).</p></dd>
+
+    <dt id="t-mc-dropout">MC Dropout<small>L10 p.27–28</small></dt>
+    <dd><b>M</b>onte <b>C</b>arlo Dropout. network 여러 개를 학습하는 대신 <b>inference 때도</b> dropout을 켜고, 같은 입력을 T번 forward한 예측들을 ensemble처럼 써. mask가 다르면 ≈ 모델이 다르다는 발상이야 (p.27).
+      <p><span class="k">예</span>장점: network 하나, 적은 memory, Bayesian inference의 좋은 근사 (p.27). DBAL(Deep Bayesian Active Learning)이 이걸로 BALD를 계산해 (p.28).</p>
+      <p class="src-q"><span class="k">원문</span>"Instead of training multiple networks, apply dropout during inference." (p.27)</p>
+      <span class="rlx">Q network 여러 개 대신 mask만 바꿔 Q 추정치를 여러 개 뽑는 셈이야.</span></dd>
+
+    <dt id="t-mutual-information">Mutual information<small>L10 p.29</small></dt>
+    <dd>한 변수를 알면 다른 변수의 불확실성(entropy)이 <b>얼마나 줄어드나</b>를 재는 값이야: <span class="math">I(y, θ) = H[y] − E<sub>θ</sub>[H[y | θ]]</span> (보충: 정의).
+      <p><span class="k">예</span><span class="math">BALD(x) = I(y, θ | x, D)</span>: label y를 알면 model parameter θ에 대해 얼마나 알게 되나 (p.29). noise로 헷갈리는 sample은 값이 작아 (p.30).</p></dd>
+
+    <dt id="t-bald">BALD<small>L10 p.28–32</small></dt>
+    <dd><b>B</b>ayesian <b>A</b>ctive <b>L</b>earning by <b>D</b>isagreement (원 논문 Houlsby et al. 2011의 이름, 슬라이드엔 풀이 없음). label y와 model parameter θ의 <a href="#t-mutual-information">mutual information</a>으로 sample을 고르는 acquisition function이야. 근사식 <span class="math">BALD(x) ≈ H[p̄(y|x)] − (1/T) Σ<sub>t</sub> H[p<sub>t</sub>(y|x)]</span> = 평균 예측의 entropy − 각 예측 entropy의 평균 (p.29).
+      <p><span class="k">예</span>Case 1(aleatoric): High − High ≈ 0. Case 2(epistemic, 모델마다 확신하는데 답이 다름): High − Low = Large (p.30–31). 둘째 항이 aleatoric 몫을 지워서 <b>모델끼리 갈리는 몫</b>만 남아 (p.32).</p>
+      <p class="src-q"><span class="k">원문</span>"BALD measures the mutual information between the label y of sample x and the model parameters θ." (p.29)</p></dd>
+  </dl>
+

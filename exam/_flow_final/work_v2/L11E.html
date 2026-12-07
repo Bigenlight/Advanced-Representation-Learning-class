@@ -1,0 +1,140 @@
+<h3 id="l11-p5">Design Principles (p.32)</h3>
+  <p>L10–L11 방법 전체를 세 질문으로 묶는 마지막 슬라이드야.</p>
+  <div class="methods">
+    <div class="m" id="l11-5-1"><div><span class="m-name">Design Principles of active learning</span><span class="m-src">p.32</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>sample 고르는 기준은 셋이야: 모델이 모르나 · 분포를 덮나 · 모델을 많이 바꾸나. 요즘 방법은 여러 기준을 섞어.</p>
+      <p><span class="k">문제</span>L10–L11에 점수가 열 개 넘게 나와. 기준별로 묶어 둬야 '이 방법은 뭘 기준으로 고르나'에 답할 수 있어 (해석).</p>
+      <p><span class="k">핵심</span>세 원칙 (p.32).</p>
+      <ul>
+        <li><b>Uncertainty</b>: 모델이 <b>가장 확신 못 하는</b>(least confident) sample.</li>
+        <li><b>Representativeness</b>: unlabeled 분포를 <b>가장 잘 덮는</b>(best cover) sample.</li>
+        <li><b>Learning Impact</b>: 모델을 <b>가장 많이 개선할</b> sample.</li>
+        <li>Takeaway: heuristic <b>하나</b>에 기대지 말고 acquisition criteria <b>여러 개</b>를 섞어.</li>
+      </ul>
+      <p><span class="k">어떻게</span>⚠️ 방법 ↔ 기준 매핑은 <b>정리(해석)</b>야. 슬라이드엔 세 질문만 있어.</p>
+      <div class="tbl"><table>
+        <thead><tr><th>기준</th><th>L10</th><th>L11</th></tr></thead>
+        <tbody>
+          <tr><td>Uncertainty</td><td>LC · Margin · Entropy, QBC, MC Dropout + BALD</td><td>Bayes by Backprop</td></tr>
+          <tr><td>Representativeness</td><td>Diversity Sampling (p.20)</td><td>VAAL</td></tr>
+          <tr><td>Learning Impact</td><td>Expected Model Change (p.21)</td><td>Loss Prediction (p.10)</td></tr>
+          <tr><td>여러 기준</td><td>Hybrid Strategy (p.22)</td><td>MAL (uncertainty + representativeness)</td></tr>
+        </tbody>
+      </table></div>
+      <p>Loss Prediction은 uncertainty로도 읽혀. p.10이 어려운 sample이 모델을 더 개선할 거라고 봐서 Learning Impact에 뒀어 (해석).</p>
+      <!--slot:l11-in11v-->
+      <p><span class="k">차이</span>L10 p.23의 한계(hand-crafted · 계산 비쌈 · 기준이 따로 놂)에 L11은 점수를 <b>학습</b>하거나(Loss Prediction, VAAL, MAL) 기준을 <b>합쳐</b>(MAL) 답해 (정리).</p>
+      <p class="src-q"><span class="k">원문</span>"Modern active learning combines multiple acquisition criteria rather than relying on a single heuristic." (p.32)</p>
+      <!--keep:L11E-1-->
+    </div></div>
+  </div>
+
+  <p>L11 네 방법을 한 표로.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Bayes by Backprop</th><th>Loss Prediction</th><th>VAAL</th><th>MAL</th></tr></thead>
+    <tbody>
+      <tr><td>고르는 쪽</td><td>뽑은 weight별 예측 갈림(epistemic) <b>큼</b></td><td>예측 loss <b>큼</b> (top-K)</td><td>β-VAE latent 위 D가 <b>unlabeled</b>로 분류</td><td>C의 entropy <b>높음</b> + D 점수 <b>0 근처</b></td></tr>
+      <tr><td>학습하는 것</td><td>weight의 μ, ρ (KL 목표)</td><td>module (ranking loss)</td><td>VAE (rec + adv) ↔ D (BCE)</td><td>F, C (CE + minimax entropy), D</td></tr>
+      <tr><td>비교 대상</td><td>MC Dropout (p.9, 개념만)</td><td>random · entropy · core-set (p.15)</td><td>MC Dropout · DBAL (p.21)</td><td>Random · Entropy · Coreset · BALD · VAAL (p.31)</td></tr>
+    </tbody>
+  </table></div>
+<!--slot:l11-vz03-->
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유라 시험 범위 아니야.</p>
+    <ul>
+      <li>BBB의 weight 분포 ↔ ensemble Q · Bootstrapped DQN의 epistemic uncertainty. reparameterization ↔ SAC <code>rsample()</code>.</li>
+      <li>Loss Prediction ↔ PER(Prioritized Experience Replay). 단 PER는 TD error를 <b>계산</b>하고, 여기는 label이 없어서 loss를 <b>예측</b>해.</li>
+      <li>ranking loss ↔ RLHF reward model의 pairwise preference: 둘 다 절대값 대신 어느 쪽이 큰지 배워.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>MC Dropout은 <b>dropout mask</b>(근사), BBB는 <b>network weight</b>(명시적 BNN)를 뽑아. BBB가 더 principled지만 <b>계산 비쌈</b> (p.9).</li>
+    <li><span class="math">σ = log(1 + exp(ρ))</span>는 σ를 <b>음수가 안 되게</b> 해 (p.7). <span class="math">θ = (μ, ρ)</span>와 <span class="math">(μ, σ)</span>는 같은 분포의 다른 표기 (p.5, 7).</li>
+    <li>BBB 목표의 첫 KL은 q와 <b>true posterior</b> <span class="math">p(w|𝒟)</span> 사이, 풀어 쓰면 q와 <b>prior</b> <span class="math">p(w)</span> 사이 (p.6). inference의 예측 갈림은 <b>epistemic</b> (p.8).</li>
+    <li>Loss Prediction은 <b>training loss</b>를 예측해 <b>가장 큰</b> 걸 query (p.10). module은 <b>lightweight</b>, 입력은 backbone <b>중간 feature</b> (p.11).</li>
+    <li>loss 절대값이 학습 중 변해서 MSE는 <b>unstable</b> → pair <b>ranking</b> (p.12–13). 여기 ε은 margin (noise ε 아님).</li>
+    <li>VAAL은 task uncertainty 대신 <b>data distribution</b>을 배워. labeled set이 <b>가장 덜 대표하는</b>(least represented) sample, 즉 D가 <b>unlabeled</b>로 분류한 걸 query하고, prediction confidence에 <b>안 기대</b> (p.16–22).</li>
+    <li>VAAL hedge: distribution-aware 고르기가 uncertainty 기반보다 더 효과적<b>일 수 있어</b>(can be), <b>특히</b> 초기 단계에서 (p.22). budget이 작을 때 특히 효과적 (p.21). <b>always</b>로 바꾸면 틀려.</li>
+    <li>MAL = <b>VAAL 확장</b> (p.23). unlabeled에서 <b>F는 entropy minimize</b>(−α<sub>1</sub>∇), <b>C는 maximize</b>(+α<sub>2</sub>∇) (p.28–29). 그 전 Step 1에선 labeled에 CE로 F, C를 학습.</li>
+    <li>MAL의 C = uncertainty, D = representativeness (p.30은 D 쪽을 diversity라 불러). 고르기는 D 점수 <b>0 근처</b> + entropy <b>높음</b> (p.30). 𝓛<sub>CE</sub>의 T는 <b>temperature</b>, forward 횟수 아님 (p.28).</li>
+    <li>MAL 향상은 <b>low-label regime (5–10%)</b>에서 가장 커 (p.31).</li>
+  </ul></div>
+  <div class="note next"><span class="tag">다음으로</span><p>p.33은 다음 주 MAE(L12) 예고로 끝나.</p></div>
+  <!--enw:l11-->
+  <div class="enw" id="enw-l11">
+    <p class="quiz-h">영어로 써 보기: pipeline · 답안 템플릿 · 설명 연습</p>
+    <p>중간고사 20문제 중 15개가 영어 서술이었어. 네 방법의 순서를 영어로 적었어. 회색 줄 = 점수 내는 쪽 / 다시 학습되는 쪽 (label은 늘 사람이 달아). 질문은 먼저 써 보고 열어.</p>
+
+    <div class="enw-p">
+      <span class="enw-n">Bayes by Backprop</span><span class="m-src">p.6–8</span>
+      <ol class="en">
+        <li>Sample ε ~ 𝒩(0, I) and set w = μ + log(1 + exp(ρ)) ∘ ε.</li>
+        <li>Minimize the KL objective with a Monte Carlo estimate and update θ = (μ, ρ).</li>
+        <li>At inference, sample multiple weight sets and perform multiple stochastic forward passes.</li>
+        <li>Measure epistemic uncertainty from the prediction variability and query the most uncertain samples.</li>
+      </ol>
+      <span class="who"><b>Score:</b> prediction variability · <b>Retrained:</b> μ, ρ</span>
+    </div>
+
+    <div class="enw-p">
+      <span class="enw-n">Learning Loss (loss prediction)</span><span class="m-src">p.10–14</span>
+      <ol class="en">
+        <li>A lightweight module predicts the training loss from intermediate backbone features.</li>
+        <li>On labeled pairs, train it with a ranking loss: which sample has the larger loss?</li>
+        <li>Query the top-K unlabeled samples with the highest predicted loss.</li>
+        <li>Add them to the labeled set and retrain.</li>
+      </ol>
+      <span class="who"><b>Score:</b> loss prediction module · <b>Retrained:</b> target model + module</span>
+    </div>
+
+    <div class="enw-p">
+      <span class="enw-n">VAAL</span><span class="m-src">p.17–20</span>
+      <ol class="en">
+        <li>Encode labeled and unlabeled data with a β-VAE into a shared latent space.</li>
+        <li>Train a discriminator to tell labeled from unlabeled latent features, while the VAE tries to fool it.</li>
+        <li>Query the samples the discriminator classifies as unlabeled.</li>
+        <li>Add the new labels and retrain the task learner.</li>
+      </ol>
+      <span class="who"><b>Score:</b> D on the β-VAE latent · <b>Retrained:</b> task learner (+ VAE, D)</span>
+    </div>
+
+    <div class="enw-p">
+      <span class="enw-n">MAL</span><span class="m-src">p.24–30</span>
+      <ol class="en">
+        <li>Train F and C on labeled samples with cross-entropy.</li>
+        <li>On unlabeled samples, C maximizes the prediction entropy and F minimizes it.</li>
+        <li>Train D to distinguish labeled from unlabeled features.</li>
+        <li>Query samples with high entropy from C and a D score close to 0.</li>
+      </ol>
+      <span class="who"><b>Score:</b> C (entropy) + D · <b>Retrained:</b> F, C, D</span>
+    </div>
+    <p>BBB 4번의 query와 VAAL 2번의 'VAE가 D를 속임'(p.17 <span class="math">𝓛<sup>adv</sup><sub>VAE</sub></span> 식)은 해석이야. MAL 3번은 p.26 그림의 L<sub>BCE</sub>에서 왔어 (p.28 minimax 식엔 D 없음).</p>
+
+    <p class="quiz-h">답안 틀 세 개 (L11 예)</p>
+    <div class="enw-t">
+      <p><span class="tpl">T/F True: True. [Method] [does X] because [mechanism].</span><span class="en">True. The module learns a pairwise ranking because the absolute training loss changes during optimization (p.12–13).</span></p>
+      <p><span class="tpl">T/F False: False. [Method] does not [X]; instead, it [Y]. + Corrected</span>(틀린 지문 가정: MAL의 feature encoder가 entropy를 maximize.) <span class="en">False. The feature encoder does not maximize the entropy; instead, it minimizes it (p.29). Corrected: In MAL, the classifier maximizes and the feature encoder minimizes the entropy.</span></p>
+      <p><span class="tpl">Code: This code implements [step] of [method]. It [step 1], then [step 2]. The blank is [token], which [role].</span>예시: 아래 셀프 체크의 softplus 빈칸 (슬라이드엔 코드가 없어. 연습용 가정 조각).</p>
+    </div>
+
+    <div class="quiz">
+      <p class="quiz-h">직접 써 볼 질문 6개: 영어 2–3문장</p>
+      <!--keep:L11E-2-->
+      <!--keep:L11E-3-->
+      <!--keep:L11E-4-->
+      <!--keep:L11E-5-->
+      <!--keep:L11E-6-->
+      <!--keep:L11E-7-->
+    </div>
+  </div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <!--keep:L11E-8-->
+    <!--keep:L11E-9-->
+    <!--keep:L11E-10-->
+  </div>
+  <label class="done"><input type="checkbox" id="done-l11" data-done="l11">다 봤음</label>
+</section>
+
+<section id="l12">
+  <div class="ch-head"><span class="ch-num">L12</span>

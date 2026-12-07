@@ -1,0 +1,113 @@
+<h2>용어 먼저 깔기</h2>
+  <p>슬라이드가 설명 없이 쓰는 용어를 강의 순서로 모았어. 항목마다 첫 줄이 정의고, 필요한 곳에만 짧은 예나 '왜' 줄을 붙였어. 보라색 RL 줄은 일부 항목에만 붙인 비유야. 딱 같진 않고, 슬라이드 밖이라 시험 범위도 아니야.</p>
+
+  <h3>Detection 기초</h3>
+  <dl class="gloss">
+    <dt id="t-object-detection">Object detection<small>L08 p.4 · p.14</small></dt>
+    <dd>사진 속 <b>어떤 물체가 어디</b> 있는지 찾는 task야. 출력은 물체마다 class + box. WSOD(Weakly-Supervised Object Detection)는 detection을 image label만으로 배워.
+      <span class="rlx">로봇 policy 앞단의 perception이야.</span></dd>
+
+    <dt id="t-bounding-box">Bounding box (b-box)<small>L08 p.4–5</small></dt>
+    <dd>물체를 감싸는 직사각형(좌표 4개)이야. 보통 detection의 정답인데 WSOD는 안 써. 비용은 box 10 sec per instance, image label 1 sec per class (p.4).</dd>
+
+    <dt id="t-fine-tuning">Fine-tuning<small>L08 p.8</small></dt>
+    <dd>pretrained weight에서 시작해 새 task data로 이어서 학습하는 거야. weakly supervised learning은 대개 pretrained network를 weak label로 fine-tuning해 (p.8).
+      <span class="rlx">offline pre-training → online fine-tuning 구도야.</span></dd>
+  </dl>
+
+  <h3>MIL(Multiple-Instance Learning) 부품</h3>
+  <dl class="gloss">
+    <dt id="t-bag">Bag<small>L08 p.15</small></dt>
+    <dd>instance 여러 개의 묶음이야. label은 <b>묶음 전체에만</b> 붙어. WSOD에선 <b>사진 한 장 = bag</b>, image label = bag label이야. motorbike가 있는 사진 = positive bag, 없으면 negative bag.
+      <p class="src-q"><span class="k">원문</span>"MIL reformulates weakly supervised object detection as a bag classification problem, where each image is a bag of candidate windows, and only the bag label (not the instance labels) is known." (p.15)</p>
+      <span class="rlx">성공/실패만 알고 어느 step 덕인지 모르는 credit assignment와 닮았어.</span></dd>
+
+    <dt id="t-instance">Instance<small>L08 p.15</small></dt>
+    <dd>bag 안의 낱개야. WSOD에선 <b>후보 window 하나</b>야. 어느 게 진짜 물체인지는 몰라. 단 이 강의는 사진 속 <b>물체 한 개</b>도 instance라고 불러 (p.4, p.35).
+      <span class="rlx">episode 안의 timestep 하나야.</span></dd>
+
+    <dt id="t-proposal">Proposal · window<small>L08 p.17</small></dt>
+    <dd>물체가 있을 법한 후보 사각형이야. window · proposal · region은 거의 같은 뜻이야. Selective Search · Edge Boxes가 사진당 약 2k개를 뽑아 (p.17).
+      <span class="rlx">candidate action을 먼저 뽑고 고르는 것과 비슷해.</span></dd>
+  </dl>
+
+  <h3>WSOD 부품</h3>
+  <dl class="gloss">
+    <dt id="t-iou">IoU<small>슬라이드 밖 기초 · L08 p.37 "surrounding"</small></dt>
+    <dd><b>I</b>ntersection <b>o</b>ver <b>U</b>nion = 겹친 넓이 ÷ 합친 넓이. 0(안 겹침)~1(똑같음)이야. OICR의 "surrounding ones"(최고 proposal 주변 box)도 보통 IoU로 판정해 (보충).</dd>
+
+    <dt id="t-roi-pooling">RoI pooling<small>L08 p.34</small></dt>
+    <dd>RoI(<b>R</b>egion <b>o</b>f <b>I</b>nterest)마다 크기가 다른 영역을 <b>같은 크기 feature</b>로 바꾸는 층이야. 사진은 conv에 한 번만 넣고 proposal 수천 개가 나눠 써. gradient가 conv까지 이어져서 WSDDN이 end-to-end로 학습돼 (p.34).
+      <span class="rlx">actor · critic의 shared encoder 발상이야.</span></dd>
+
+    <dt id="t-discriminative-part">Discriminative part<small>L08 p.35 · p.38 · L09 p.28</small></dt>
+    <dd>물체 중 class 구별이 제일 쉬운 <b>일부분</b>(얼굴, 머리)이야. image label은 거기만 봐도 맞혀서, box나 CAM이 물체 <b>전체</b> 대신 여기만 잡아. WSDDN(p.35)과 CAM(L09 p.28)의 대표 약점이고, Concrete DropBlock(p.38)과 <a href="#t-erasing">erasing</a>이 이걸 겨냥해.
+      <span class="rlx">쉬운 shortcut만 배우는 것과 닮았어.</span></dd>
+
+    <dt id="t-objectness">Objectness<small>L08 p.28</small></dt>
+    <dd>window 안에 <b>class 상관없이</b> 뭔가 물체가 있을 가능성 점수야 (p.28). class-independent prior라서 배경·부분 대신 <b>whole object</b> 쪽으로 밀어 줘.</dd>
+
+    <dt id="t-crf">CRF<small>L08 p.25 · L09 p.31</small></dt>
+    <dd><b>C</b>onditional <b>R</b>andom <b>F</b>ield. 여러 node의 상태를 <b>한꺼번에</b> 고르는 graph 모델이야. node 혼자 점수(unary)와 이웃 짝 점수(pairwise)를 같이 봐.
+      <p><span class="k">예</span>L08 p.25는 node = 사진, unary = objectness, pairwise = window 간 similarity. L09 SEC(p.31)는 node = <b>pixel</b>이고 mask를 경계에 맞춰 다듬어.</p>
+      <span class="rlx">coordination graph(개별 + 짝 utility)와 같은 모양이야.</span></dd>
+  </dl>
+
+  <h3>Segmentation 기초 (L09)</h3>
+  <dl class="gloss">
+    <dt id="t-semantic-segmentation">Semantic segmentation<small>L09 p.4 · p.19</small></dt>
+    <dd><b>모든 pixel</b>에 class를 붙이는 task야. 같은 class 물체 둘은 구분 안 해 (둘 다 "person"). WSSS(Weakly-Supervised Semantic Segmentation)는 이걸 image label만으로 배워 (p.19).
+      <span class="rlx">affordance map 같은 dense 출력이야.</span></dd>
+
+    <dt id="t-instance-segmentation">Instance segmentation<small>L09 p.54 · p.95</small></dt>
+    <dd>물체를 <b>하나하나</b> 나누는 segmentation이야 (사람 둘 → mask 둘). semantic은 "무슨 class?"만, instance는 "몇 번째 물체?"까지 물어. box → instance mask 문제(p.54)와 WISH(p.86–95)가 여기 속해.</dd>
+
+    <dt id="t-pixel-label">Pixel-level label<small>L09 p.19</small></dt>
+    <dd>pixel마다 정답 class를 단 label(정답 mask)이야. 제일 비싸: 78 sec per instance로 box의 약 8배 (L08 p.4). WSSS는 <b>train</b>엔 image label만 받고 <b>test</b>엔 pixel 단위로 답해 (p.19).
+      <span class="rlx">image label이 sparse reward면 pixel label은 dense reward야.</span></dd>
+
+    <dt id="t-miou">mIoU<small>L09 p.41 · p.73</small></dt>
+    <dd><b>m</b>ean IoU. class마다 예측 mask와 정답 mask의 IoU를 구해 평균 낸 점수야. 0–100(%), 클수록 좋아. 결과표 대부분이 이걸로 비교해.</dd>
+  </dl>
+<!--slot:fin-vz02-->
+
+  <h3>CAM 부품 (L09)</h3>
+  <dl class="gloss">
+    <dt id="t-saliency-map">Saliency map<small>L09 p.8 · p.21–22 · p.34</small></dt>
+    <dd>"어느 pixel이 중요했나"를 그린 지도야. 뜻이 <b>두 개</b>라 헷갈려.
+      <p><span class="k">(1)</span>classifier 점수를 입력으로 미분한 <b>gradient 지도</b> (gray box, p.21–22). salt-and-pepper처럼 <b>noisy</b>해.</p>
+      <p><span class="k">(2)</span>눈에 띄는 물체를 찾는 <b>saliency model 출력</b> (p.8, Oh p.34). 물체 전체를 덮지만 <b>class-agnostic</b>이야.</p>
+      <span class="rlx">Atari agent의 saliency map이 (1)이야.</span></dd>
+
+    <dt id="t-gap">GAP<small>L09 p.24</small></dt>
+    <dd><b>G</b>lobal <b>A</b>verage <b>P</b>ooling. 채널마다 feature map 전체를 평균 내 숫자 하나로 만드는 층이야. CAM은 FC를 빼고 GAP을 넣어 (p.24). 그러면 class 점수 = class weight × map 평균이라서, 평균 내기 <b>전</b> map에 같은 weight를 곱하면 위치 지도가 나와.
+      <span class="rlx">pooling 뒤 MLP policy에 넣는 구조와 같아.</span></dd>
+
+    <dt id="t-cam">CAM<small>L09 p.24–26</small></dt>
+    <dd><b>C</b>lass <b>A</b>ctivation <b>M</b>apping. class별로 "사진의 어디가 그 class 같았나"를 보여 주는 지도야. 마지막 conv feature map을 그 class weight로 더해: <span class="math">M<sub>c</sub>(x,y) = Σ<sub>k</sub> w<sub>k</sub><sup>c</sup> f<sub>k</sub>(x,y)</span> (식은 논문 보충). <b>gradient 계산 없이</b> 나오는 white box 방식이고, class마다 지도가 따로 나와 (p.26).
+      <p class="src-q"><span class="k">원문</span>"activation maps can be obtained directly without the need for separate gradient calculations" (p.25)</p>
+      <span class="rlx">action weight로 feature map을 더하면 policy용 CAM이야.</span></dd>
+
+    <dt id="t-seed">Seed<small>L09 p.27</small></dt>
+    <dd>CAM을 threshold로 잘라 얻은 <b>확실한</b> 영역이야. 값이 <b>높으면 foreground</b>, <b>낮으면 background</b> (p.27). 애매한 중간값엔 label을 안 줘 (해석). seed가 첫 pseudo label이 되고, SEC의 Seeding loss가 이걸 지켜 (p.31).
+      <span class="rlx">FixMatch threshold 같은 confidence filtering이야.</span></dd>
+
+    <dt id="t-pseudo-mask">Pseudo mask<small>L09 p.34 · p.56</small></dt>
+    <dd>모델·규칙이 만든 "가짜 정답 mask"야 (pseudo label의 segmentation 판). WSSS 방법은 대개 이걸 누가 어떻게 만드나로 갈려. Oh는 CAM + saliency로 만들고 (p.34), Khoreva는 CNN 예측을 다시 label로 써 (p.56).
+      <span class="rlx">bootstrapped TD target이야. confirmation bias 위험도 같아.</span></dd>
+
+    <dt id="t-affinity">Affinity<small>L09 p.36 · p.64–69</small></dt>
+    <dd>두 pixel(patch)이 같은 물체일 것 같은 정도야 (feature · attention 유사도). CAM을 affinity 따라 퍼뜨리면 물체 전체를 덮지만, 틀리면 <b>class 경계를 넘어</b> 번져 (p.64). SEAM의 PCM(Pixel Correlation Module, p.36), CD-CLIP(p.69)이 써.
+      <span class="rlx">유사도 graph를 따라 value를 퍼뜨리는 것과 같아.</span></dd>
+
+    <dt id="t-equivariance">Equivariance<small>L09 p.35–36 · L08 p.29</small></dt>
+    <dd>입력을 변환하면 출력도 <b>같은 방식으로</b> 변하는 성질이야. invariance(출력 그대로)와 달라. 사진을 줄이면 CAM도 줄어야 해. SEAM은 변환 전후 CAM 차이를 학습 신호로 써 (p.35–36). L08 p.29 prior와 같은 개념이야.
+      <span class="rlx">SE(2) equivariant grasp policy와 같은 성질이야.</span></dd>
+
+    <dt id="t-erasing">Hiding · Erasing<small>L09 p.37–41</small></dt>
+    <dd>학습 중 사진 일부를 가려서 network가 <b>다른 부분도</b> 보게 만드는 방법이야. 제일 discriminative한 부분이 안 보이면 CAM이 넓어져.
+      <p><span class="k">예</span>Hide-and-Seek은 patch를 <b>random</b>으로 가려 (p.37). Adversarial erasing은 제일 크게 반응한 영역을 <b>골라서</b> 지우고 재학습해 (p.39–40). min-max 학습은 아니야 (그건 L08 Concrete DropBlock, 해석).</p>
+      <span class="rlx">occlusion augmentation과 같아.</span></dd>
+  </dl>
+
+  

@@ -1,0 +1,59 @@
+<div class="sum-ch" id="sum-l12">
+  <a class="sum-ch-h" href="#l12"><span class="sum-ch-n">L12</span><span class="sum-ch-t">Masked Autoencoders</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>label이 하나도 없으면, 사진 자체를 가려서 target으로 쓸 수 있나? 그리고 그게 왜 vision에서 잘 커지나(scalable)?<span class="sum-a">→ 돼. patch <b>75%</b>를 무작위로 가리고, <b>보이는 patch만</b> 큰 encoder에 넣고, 작은 decoder가 <b>가린 patch의 pixel</b>을 복원해. BERT 대비 mask ratio ↑(15% → 75%) + <b>비대칭</b> encoder–decoder라 싸고, 모델을 키우고 오래 학습할수록 계속 좋아져 (p.36–38, 42)</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p1"><span class="sum-pn">12-1</span>Introduction to Masked Autoencoders</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-1-1"><span class="sum-no">12-1-1</span><b>Self-supervised learning</b></a><span class="sum-d">label <b>없이</b> pre-train → <b>downstream</b>에 옮겨 써 (p.4) · <b>scalable</b>(data·model을 한없이 키움) · NLP(BERT, GPT-3)에선 대성공, vision은 물음표 (p.5)</span></li>
+      <li><a class="sum-k" href="#l12-1-2"><span class="sum-no">12-1-2</span><b>Contrastive / Siamese vs Reconstructive / Auto-Encoding</b></a><span class="sum-d">Contrastive = 두 view x′, x″ 비교 (SimCLR) · Reconstructive = 망가뜨린(가린) 입력 <b>x̂</b> → 큰 encoder → 작은 decoder → 원본 <b>x</b> 복원 (MAE) (p.6)</span><span class="sum-t">MAE는 <b>reconstructive</b>라 negative pair가 없어. x̂는 <b>입력</b>이야</span></li>
+      <li><a class="sum-k" href="#l12-1-3"><span class="sum-no">12-1-3</span><b>MAE: Masked Autoencoders</b></a><span class="sum-d">단순한데 효과 큼 · <b>BERT-like</b>지만 vision용으로 설계 변경 · <b>scalability</b> ↑ (p.7)</span><span class="sum-t">바뀐 두 가지 = <b>mask ratio</b> · <b>encoder-decoder</b></span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p2"><span class="sum-pn">12-2</span>How Masked Autoencoders Work</a>
+    <p class="sum-p1">Random masking → Encode visible patches → Add mask tokens → Reconstruct (p.9–12)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-2-1"><span class="sum-no">12-2-1</span><b>Random masking</b></a><span class="sum-d">사진을 겹치지 않는 patch로 자르고 일부를 <b>무작위로</b> 가려 (p.9) · uniform random (논문 보충)</span></li>
+      <li><a class="sum-k" href="#l12-2-2"><span class="sum-no">12-2-2</span><b>Encode visible patches</b></a><span class="sum-d">encoder는 <b>visible patch만</b> 받아. 가린 자리는 안 들어가 (p.10)</span><span class="sum-t">encoder 입력엔 mask token이 <b>없어</b>. BERT는 encoder에 [MASK]를 넣어 (p.31)</span></li>
+      <li><a class="sum-k" href="#l12-2-3"><span class="sum-no">12-2-3</span><b>Add mask tokens → Reconstruct</b></a><span class="sum-d">원래 자리에 mask token을 채워 (p.11) → decoder가 모든 patch의 pixel 복원 (p.12) · loss = MSE, <b>가린 patch만</b> (논문 보충)</span><span class="sum-t">mask token을 받는 건 encoder가 아니라 <b>decoder</b>야 (visible + mask = all tokens)</span></li>
+      <li><a class="sum-k" href="#l12-2-4"><span class="sum-no">12-2-4</span><b>Reconstruction examples · MAE can generalize</b></a><span class="sum-d">복원 예시 (p.13–15) · <b>unseen</b> ImageNet·COCO val도 복원 (p.16–17) · 75 → 85 → 95%로 더 가려도 복원 (MAE can generalize, p.18–19)</span><span class="sum-t">(해석) 복원이 흐려도 괜찮아. 쓰는 건 <b>encoder</b>야 (p.26)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p3"><span class="sum-pn">12-3</span>Key Design Principles</a>
+    <p class="sum-p1">BERT-like = Transformer(ViT) · BERT-unlike = mask ratio · encoder-decoder</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-3-1"><span class="sum-no">12-3-1</span><b>BERT-like: Transformers (ViT)</b></a><span class="sum-d">ViT = inductive bias <b>적음</b> · patch를 <b>겹치지 않게</b> token화 · masked auto-encoding에 더 쉬움 · <b>scalable</b>(큰 model·큰 dataset) (p.21–22)</span></li>
+      <li><a class="sum-k" href="#l12-3-2"><span class="sum-no">12-3-2</span><b>BERT-unlike: Mask ratio</b></a><span class="sum-d">BERT는 <b>15%</b>면 충분히 어려운 task · MAE는 <b>75–80%</b>가 대략 최적 (p.23, ← 원문 'optima')</span><span class="sum-t">15% = <b>BERT</b>, 75% = <b>MAE</b>. (논문 보충) 사진은 이웃 patch로 쉽게 메워져서 많이 가려야 어려운 task가 돼</span></li>
+      <li><a class="sum-k" href="#l12-3-3"><span class="sum-no">12-3-3</span><b>BERT-unlike: Encoder-Decoder</b></a><span class="sum-d">BERT = <b>encoder-only</b> (p.24) · MAE = <b>large</b> encoder on <b>visible</b> + <b>small</b> decoder on <b>all</b> tokens · 75% mask와 합쳐 매우 효율적 (p.25)</span><span class="sum-t">large ↔ small, visible ↔ all을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l12-3-4"><span class="sum-no">12-3-4</span><b>Downstream: Encoder only</b></a><span class="sum-d">pre-training 뒤 <b>decoder는 버려</b> · encoder에 mask 없는 <b>full-sequence</b> 입력 (p.26)</span><span class="sum-t">decoder는 pre-training 전용이야</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p4"><span class="sum-pn">12-4</span>Understanding MAE</a>
+    <p class="sum-p1">ImageNet-1K · ViT-L (p.28). 숫자는 ft / lin. 표마다 기본값 84.9 / 73.5는 <b>같은 모델</b>이야</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-4-1"><span class="sum-no">12-4-1</span><b>Experimental protocols: ft vs lin</b></a><span class="sum-d">ft = MAE로 초기화 후 <b>end-to-end</b> 학습 · lin = <b>frozen</b> encoder 위 classifier 하나만 (p.28)</span><span class="sum-t">encoder를 <b>얼리는</b> 건 lin 쪽이야</span></li>
+      <li><a class="sum-k" href="#l12-4-2"><span class="sum-no">12-4-2</span><b>Decoder size</b></a><span class="sum-d">decoder depth 1 → 8: lin 65.5 → <b>73.5</b>, ft 84.8 → 84.9 · 기본 width 512 (p.29)</span><span class="sum-t">depth 1 → 8에서 <b>lin</b>만 크게 올라 (ft는 거의 그대로)</span></li>
+      <li><a class="sum-k" href="#l12-4-3"><span class="sum-no">12-4-3</span><b>Mask ratio</b></a><span class="sum-d">ft 최고 85.0 (<b>60%</b>) · lin 최고 73.5 (<b>75%</b>) · 90%에선 둘 다 하락 (p.30)</span><span class="sum-t">최고점이 ft <b>60%</b>, lin <b>75%</b>로 달라서 p.23도 '<b>about</b> optima'(대략)야. 75%가 ft에서도 최고라는 건 틀려</span></li>
+      <li><a class="sum-k" href="#l12-4-4"><span class="sum-no">12-4-4</span><b>Mask token [M] in encoder</b></a><span class="sum-d">BERT 기본은 w/ [M] · 넣으면 lin에 큰 <b>domain gap</b> (pre-train 땐 이미지의 25%만, 평가 땐 100%를 봐) · lin: w/o [M] <b>73.5</b> vs w/ [M] 59.6 · FLOPs 1× vs 3.3× (p.31)</span><span class="sum-t">[M]을 encoder에서 <b>빼는</b> 쪽이 더 좋고 더 싸</span></li>
+      <li><a class="sum-k" href="#l12-4-5"><span class="sum-no">12-4-5</span><b>Reconstruction target</b></a><span class="sum-d"><b>patch마다</b> 정규화(평균 빼고 std로 나눔)한 pixel이 최고 · PCA = <b>저주파</b>만 · dVAE token(DALLE) = <b>비쌈</b> (p.32)</span><span class="sum-t">정규화 단위는 사진 전체가 아니라 <b>patch</b>야</span></li>
+      <li><a class="sum-k" href="#l12-4-6"><span class="sum-no">12-4-6</span><b>Augmentations</b></a><span class="sum-d">MAE는 <b>minimal</b> augmentation이면 돼 (crop, rand size가 최고) (p.33) · <b>Siamese</b>는 augmentation이 <b>필수</b> (p.34)</span><span class="sum-t">minimal이지 none이 아니야. color jitter를 더하면 오히려 떨어져</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p5"><span class="sum-pn">12-5</span>Scalability and Beyond</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-5-1"><span class="sum-no">12-5-1</span><b>Longer training</b></a><span class="sum-d">epochs 100 → 1600까지 계속 올라 (lin 57.3 → 75.1) · MAE 설계 덕에 wall-clock은 여전히 효율적 (p.36)</span></li>
+      <li><a class="sum-k" href="#l12-5-2"><span class="sum-no">12-5-2</span><b>Larger models</b></a><span class="sum-d">키울수록 supervised IN1K와 격차 커짐 · ImageNet-1K SOTA <b>87.8%</b> (no extra data) (p.37–38) · COCO <b>+4.0%</b> · ADE20K <b>+3.7%</b> (p.40)</span><span class="sum-t">+4.0 / +3.7은 <b>supervised 대비</b>야. COCO ViT-L은 BEiT와 동률(53.3)이라 '모든 방법보다 낫다'는 틀려</span></li>
+      <li><a class="sum-k" href="#l12-5-3"><span class="sum-no">12-5-3</span><b>Sequence length</b></a><span class="sum-d"><b>pre-training</b>에선 sequence를 길게, downstream에선 길이 <b>고정</b> (p.41)</span><span class="sum-t">downstream 길이를 늘리는 게 아니야</span></li>
+      <li><a class="sum-k" href="#l12-5-4"><span class="sum-no">12-5-4</span><b>Take-aways</b></a><span class="sum-d">self-supervised learning의 목표 = <b>scalable</b> representation · MAE는 <b>scalable vision learner</b>가 될 수 있어 (p.42) · p.43 video·audio는 범위 밖</span></li>
+    </ul>
+  </div>
+</div>
+
+</section>
+
+<!-- ============ 읽는 법 ============ -->
+<section id="how">
+  

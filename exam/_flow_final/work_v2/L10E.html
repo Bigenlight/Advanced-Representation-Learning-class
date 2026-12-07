@@ -1,0 +1,56 @@
+<h3 id="l10-p5">Deep Active Learning (Ensemble-based Estimation) (p.24–35)</h3>
+  <p>softmax 하나로 잰 uncertainty엔 두 종류가 섞여 있어. 이 파트는 active learning이 노릴 쪽(epistemic)만 재는 법이야: 두 종류 구분 → ensemble → MC Dropout → DBAL(MC Dropout + BALD) → 다른 근사.</p>
+  <div class="methods">
+    <div class="m" id="l10-5-1"><div><span class="m-name">Aleatoric vs Epistemic</span><span class="m-src">p.25</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>data 자체가 애매해서 생기는 불확실성이 aleatoric, 모델이 덜 배워서 생기는 불확실성이 epistemic이야. label을 더 달아서 줄일 수 있는 건 <b>epistemic뿐</b>이야.</p>
+      <p><span class="k">문제</span>10-2의 LC · Margin · Entropy는 확률이 애매하다는 것만 알려 주고, <b>왜</b> 애매한지는 몰라. 사진이 원래 흐려서 애매한 거면 label을 사도 불확실성이 안 줄어 (해석).</p>
+      <p><span class="k">핵심</span>uncertainty를 원인별로 둘로 나눠 (p.25).</p>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th><a href="#t-aleatoric">Aleatoric</a></th><th><a href="#t-epistemic">Epistemic</a></th></tr></thead>
+        <tbody>
+          <tr><td>원인</td><td><b>data noise</b></td><td><b>limited model knowledge</b></td></tr>
+          <tr><td>예</td><td>Sensor noise, Occlusion(가려짐), Motion blur, Intrinsic ambiguity(정답이 원래 하나로 안 정해짐)</td><td>비슷한 예를 못 봄, parameter 불확실성 큼</td></tr>
+          <tr><td>data를 더 모으면</td><td><b>안 줄어</b></td><td><b>줄어</b> (labeled data로)</td></tr>
+          <tr><td>active learning이 노리나</td><td>아니</td><td><b>응</b> (mainly targets)</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용. 번진 "3"(사람도 3인지 8인지 애매) → aleatoric, label을 달아도 다음 번진 사진은 또 애매해. 처음 보는 필체의 "7" → epistemic, 몇 장 label 달면 배워.</p></div>
+      <p><span class="k">차이</span>10-2 방법들은 softmax 하나로 둘을 섞어 재. 둘을 가르려면 여러 모델이 갈리는지 봐야 해 → ensemble(10-5-2), 식으로는 BALD(10-5-5). 함정: Intrinsic ambiguity는 p.25에서 <b>aleatoric</b> 예야 (p.31의 "ambiguous image"에 끌리지 마).</p>
+      <p class="src-q"><span class="k">원문</span>"Active Learning mainly targets Epistemic Uncertainty." (p.25)</p>
+      <!--keep:L10E-1-->
+    </div></div>
+
+    <div class="m" id="l10-5-2"><div><span class="m-name">Ensemble-based Estimation</span><span class="m-src">p.26</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>모델을 여러 개 따로 학습시켜서, 의견이 <b>갈리는</b> sample을 informative로 봐.</p>
+      <p><span class="k">문제</span>softmax 하나로는 aleatoric과 epistemic을 못 나눠. epistemic은 parameter가 아직 안 정해진 상태(p.25)니까, 모델 여러 개가 갈리는지 보면 돼 (해석).</p>
+      <p><span class="k">핵심</span>모델 N개를 <b>independently</b> 학습하고, 예측이 <b>disagree</b>하면 그 sample은 informative할 <b>가능성이 커</b> (p.26). 예: AdaBoost, Bootstrapping, Random forests. <a href="#t-ensemble">ensemble</a> = 여러 모델 예측을 모아(평균 · 투표) 쓰기.</p>
+      <ol>
+        <li>같은 labeled data로 모델 N개를 따로 학습해.</li>
+        <li>unlabeled x를 N개 모델에 넣어 예측 N개를 얻어.</li>
+        <li>갈리는 정도를 재고(QBC 방식, 10-3), 가장 갈리는 sample에 label을 달아 (해석).</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>data가 없는 구역에선 모델마다 다르게 추측해서 갈려. data가 원래 애매하면(aleatoric) <b>다 같이</b> 헷갈려서 안 갈려 (해석).</p>
+      <p><span class="k">한계</span>network가 여러 개 필요해서 <b>학습 · 추론 비용이 둘 다</b> 높아 (p.26). ← AdaBoost는 순서대로 학습해서 엄밀히는 independently와 안 맞아 (보충).</p>
+      <p><span class="k">차이</span>아이디어는 QBC(10-3-1)와 같은 disagreement야. 다만 deep network 여러 개라 비용이 커져 → MC Dropout이 줄여.</p>
+      <p class="src-q"><span class="k">원문</span>"If they disagree, → the sample is likely informative." (p.26)</p>
+      <!--keep:L10E-2-->
+    </div></div>
+
+    <div class="m" id="l10-5-3"><div><span class="m-name">MC Dropout</span><span class="m-src">Gal &amp; Ghahramani 2016 · p.27</span><small class="m-full"><span class="ab"><b>M</b>onte <b>C</b>arlo Dropout</span><span class="pt">Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning (ICML 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>network를 여러 개 학습하는 대신, <b>inference 때도</b> dropout을 켜고 T번 돌려서 ensemble처럼 써.</p>
+      <p><span class="k">문제</span>ensemble은 network가 여러 개 필요해서 학습도 추론도 비싸 (p.26).</p>
+      <p><span class="k">핵심</span>dropout mask가 다르면 ≈ 다른 모델이야 (p.27).</p>
+      <ul>
+        <li><a href="#t-dropout">dropout</a> (보충): 학습 중 neuron 일부를 확률 p로 끄는 regularization. 보통 test 땐 안 써.</li>
+        <li><b>dropout mask</b>: 이번 forward에서 끌 neuron을 정한 0/1 패턴 = sub-network 하나.</li>
+        <li><a href="#t-mc-dropout">MC Dropout</a>: test 때도 dropout을 켜고 같은 x를 T번 forward해 (stochastic forward pass). 평균 <span class="math">p̄(y|x) = (1/T) Σ<sub>t</sub> p<sub>t</sub>(y|x)</span>를 예측으로, 예측들의 <b>variance</b>를 epistemic uncertainty 추정치로 써 (p.27).</li>
+      </ul>
+      <p>장점 (p.27): network 하나, 메모리 적음, Bayesian inference의 좋은 근사.</p>
+      <p><span class="k">왜 돼?</span>mask마다 parameter θ를 하나 뽑았다고 보면, T개 평균은 posterior <span class="math">p(θ|𝒟)</span>로 평균한 Bayesian 예측의 근사야 (보충, 원 논문의 해석).</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용. cat/dog, T = 3 → (0.9, 0.1), (0.6, 0.4), (0.3, 0.7). 평균은 (0.6, 0.4)지만 cat 확률이 0.3–0.9로 퍼져 → 모델이 잘 몰라. dropout을 끄면 세 번 다 같아서 퍼짐 0.</p></div>
+      <p><span class="k">차이</span>naive ensemble은 network N개를 학습하고, MC Dropout은 <b>하나</b>만 학습해 (forward는 여전히 T번, 해석). DBAL(p.28–29)은 같은 T개 예측으로 variance 대신 BALD를 계산해. 함정: "dropout은 <b>학습 때만</b>"이라고 하면 틀려.</p>
+      <p class="src-q"><span class="k">원문</span>"Instead of training multiple networks, apply dropout during inference." (p.27)</p>
+      <!--keep:L10E-3-->
+    </div></div>
+
+    

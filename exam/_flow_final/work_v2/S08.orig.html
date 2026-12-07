@@ -1,0 +1,66 @@
+<div class="sum-ch" id="sum-l08">
+  <a class="sum-ch-h" href="#l08"><span class="sum-ch-n">L08</span><span class="sum-ch-t">Weakly-Supervised Learning I</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>box label이 없는데 instance-level target은 어디서 오나?<span class="sum-a">→ 대개 <b>모델이 고른 window</b>가 target이 돼: MIL로 사진을 bag으로 보고 → 고르기와 학습을 번갈아 → end-to-end network 안의 <b>pseudo label</b>로. 예외: WSDDN은 box를 안 고르고 image label만 써</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l08-p1"><span class="sum-pn">8-1</span>Weakly-Supervised Learning: 왜 약한 label인가</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l08-1-1"><span class="sum-no">8-1-1</span><b>Weak supervision</b></a><span class="sum-d"><b>Lower degree (or cheaper)</b> annotation at train time than the required output at test time · 1 sec per class → 2.4 point → 10 b-box → 78 pixel (sec per instance)</span><span class="sum-t">약한 쪽은 <b>train</b> annotation, 기준은 <b>test</b> 출력</span></li>
+      <li><a class="sum-k" href="#l08-1-2"><span class="sum-no">8-1-2</span><b>Semi vs Weakly semi</b></a><span class="sum-d">Semi = labeled(box) + <b>unlabeled</b> · Weakly semi = labeled(box) + <b>weakly labeled</b>(image label)</span></li>
+      <li><a class="sum-k" href="#l08-1-3"><span class="sum-no">8-1-3</span><b>Transfer learning</b></a><span class="sum-d">auxiliary categories(box 있음)로 detector 학습 → weakly supervised categories로 지식 이전</span></li>
+      <li><a class="sum-k" href="#l08-1-4"><span class="sum-no">8-1-4</span><b>Self-supervised learning</b></a><span class="sum-d">pretext task로 representation → downstream에 weight 이전 · "Transfer-learning requires regular annotations"</span></li>
+      <li><a class="sum-k" href="#l08-1-5"><span class="sum-no">8-1-5</span><b>Pretrained + weak fine-tuning</b></a><span class="sum-d">"Typically uses pretrained networks and fine-tunes them by using weak supervision"</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l08-p2"><span class="sum-pn">8-2</span>Challenges: 왜 어렵나</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l08-2-1"><span class="sum-no">8-2-1</span><b>Generic object recognition</b></a><span class="sum-d">Intra-class variations(Appearance · Viewpoint · Scale · Aspect ratio) · Background clutter · Occlusions</span></li>
+      <li><a class="sum-k" href="#l08-2-2"><span class="sum-no">8-2-2</span><b>Co-occurrence</b></a><span class="sum-d">Parts vs object · Context vs object · Multiple vs single instance → image label만으론 답이 안 정해져 (<b>ill-posed</b>)</span><span class="sum-t">세 경우 모두 정답은 <b>물체 하나 전체</b> (1 sheep, Train, Face + whole body)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l08-p3"><span class="sum-pn">8-3</span>WSOD의 기본 틀: Multiple-Instance Learning</a>
+    <p class="sum-p1">Two step alternating optimization. Challenges: Sensitive to initialization (local minimum) · Overfitting (locking) to predicted windows</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l08-3-1"><span class="sum-no">8-3-1</span><b>MIL</b></a><span class="sum-d">bag classification 문제로 재정의 · <b>bags = images, instances = windows</b> · Goals: find true positive instances, train window classifier</span><span class="sum-t">아는 건 <b>bag label</b>, instance label은 몰라</span></li>
+      <li><a class="sum-k" href="#l08-3-2"><span class="sum-no">8-3-2</span><b>Standard MIL pipeline</b></a><span class="sum-d">Initialize → <b>Re-train</b> ↔ <b>Re-localize</b> 반복 · locking = 틀린 box가 계속 뽑히는 악순환 (≈ L07 confirmation bias)</span></li>
+      <li><a class="sum-k" href="#l08-3-3"><span class="sum-no">8-3-3</span><b>How to generate bags</b></a><span class="sum-d">Sliding windows(dense, 4D space) · <b>Object proposals</b>(Selective Search, Edge Boxes, ~2k per image, commonly used)</span></li>
+      <li><a class="sum-k" href="#l08-3-4"><span class="sum-no">8-3-4</span><b>Initialization</b></a><span class="sum-d">Whole image · Whole image minus a margin · Song graph: <b>relevant</b> · <b>discriminative</b> · <b>complementary</b></span></li>
+      <li><a class="sum-k" href="#l08-3-5"><span class="sum-no">8-3-5</span><b>Re-localize</b></a><span class="sum-d"><span class="math">arg max<sub>b</sub> A(x<sub>b</sub>)</span> · highest scoring window · Only one positive instance per image</span></li>
+      <li><a class="sum-k" href="#l08-3-6"><span class="sum-no">8-3-6</span><b>Re-train</b></a><span class="sum-d">Hinge and cross-entropy · positive <span class="math">max<sub>b</sub> A &gt; Δ</span> · negative <span class="math">max<sub>b</sub> A &lt; −Δ</span> (1등도 −Δ 아래 = 전부 negative)</span><span class="sum-t">supervised와 차이: positive 사진당 positive <b>1개</b>, positive 사진의 negative <b>없음</b></span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l08-p4"><span class="sum-pn">8-4</span>MIL 보강 1: 틀린 box에 굳지 않게</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l08-4-1"><span class="sum-no">8-4-1</span><b>Relaxing max operator</b></a><span class="sum-d">hard max → <b>log-sum-exp</b> · "Hedge your bets" · Less sensitive to initialization · multiple positive samples</span></li>
+      <li><a class="sum-k" href="#l08-4-2"><span class="sum-no">8-4-2</span><b>Self-paced learning</b></a><span class="sum-d">Curriculum Learning에서 착안 · <b>easy samples</b>부터 · Easiness: confidence of max scoring window, smaller windows, intercategory competition</span></li>
+      <li><a class="sum-k" href="#l08-4-3"><span class="sum-no">8-4-3</span><b>Multifold MIL</b></a><span class="sum-d">그 사진을 <b>학습한 적 없는</b> detector가 localize · cross-validation style</span><span class="sum-t">positive는 <b>all folds but k</b>, negative는 <b>전부</b></span></li>
+      <li><a class="sum-k" href="#l08-4-4"><span class="sum-no">8-4-4</span><b>Pairwise similarity</b></a><span class="sum-d">positive 사진들 사이 닮은 window를 같이 선택 (CRF) · (+) Less overfitting · (−) N² similarities, intra-class variation 무시</span></li>
+      <li><a class="sum-k" href="#l08-4-5"><span class="sum-no">8-4-5</span><b>Sub-categories · Exemplars</b></a><span class="sum-d">pLSA clustering: (+) intra-class variations (−) number of clusters에 민감 · Exemplars: (+) cluster 수 안 정해도 됨</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l08-p5"><span class="sum-pn">8-5</span>MIL 보강 2: 추가 단서와 prior</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l08-5-1"><span class="sum-no">8-5-1</span><b>Context</b></a><span class="sum-d">Additive: context와 semantically <b>compatible</b>한 ROI · Contrastive: context에서 <b>outstanding</b>한 ROI</span></li>
+      <li><a class="sum-k" href="#l08-5-2"><span class="sum-no">8-5-2</span><b>Objectness</b></a><span class="sum-d"><span class="math">arg max<sub>b</sub> λA(x<sub>b</sub>) + (1−λ)Obj(b)</span> · whole object 쪽으로, background에서 멀리</span><span class="sum-t"><b>class-independent</b> prior ("object of any class")</span></li>
+      <li><a class="sum-k" href="#l08-5-3"><span class="sum-no">8-5-3</span><b>Priors: Equivariance</b></a><span class="sum-d">The predicted output should be <b>equivariant</b> to image transformations (입력이 변하면 출력도 같이 변함)</span></li>
+      <li><a class="sum-k" href="#l08-5-4"><span class="sum-no">8-5-4</span><b>Priors: Scale</b></a><span class="sum-d">Curriculum + 추정 크기로 proposal에 weight · size estimator 학습용 small set 필요</span><span class="sum-t">순서는 <b>bigger → smaller</b></span></li>
+      <li><a class="sum-k" href="#l08-5-5"><span class="sum-no">8-5-5</span><b>Priors: Motion</b></a><span class="sum-d">motion segmentation으로 tube 추출 → 비디오당 tube 하나 joint 선택 → objectness로 후보 축소 → domain adaptation · (−) Noisy data</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l08-p5"><span class="sum-no">표</span><b>보강 전체</b></a><span class="sum-d">More robust optimization · More robust re-localization · Pairwise similarity · Additional cues · Priors로 묶여</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l08-p6"><span class="sum-pn">8-6</span>Deep and End-to-End WSOD</a>
+    <p class="sum-p1">WSDDN → OICR(instance 분류) → PCL(여러 pseudo object) → Ren(discriminative part)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l08-6-1"><span class="sum-no">8-6-1</span><b>WSDDN</b></a><span class="sum-d"><b>First end-to-end WSOD</b> · RoI-Pooling · Two stream: Classification(region마다 class score) ⊙ Localization(class마다 region 비교) → proposal 합 → image score</span><span class="sum-t">한계: multiple positives ✗ · positive 사진의 negative ✗ · <b>bounding box regression ✗</b> · discriminative parts를 잡음 · 여러 instance를 한 box로 묶음</span></li>
+      <li><a class="sum-k" href="#l08-6-2"><span class="sum-no">8-6-2</span><b>OICR</b></a><span class="sum-d">WSDDN으로 instance label 시작 → <b>instance classifier</b>로 반복 refine · WSDDN → Pseudo labels → Instance classifier → Better pseudo labels → ..</span><span class="sum-t">WSDDN = image 분류(implicit) ↔ OICR = <b>instance</b> 분류</span></li>
+      <li><a class="sum-k" href="#l08-6-3"><span class="sum-no">8-6-3</span><b>PCL</b></a><span class="sum-d">top-ranking proposals로 undirected graph → 연결 많은 vertex가 cluster centre → cluster = 독립 pseudo object</span><span class="sum-t">OICR = <b>single</b> pseudo object ↔ PCL = <b>multiple</b></span></li>
+      <li><a class="sum-k" href="#l08-6-4"><span class="sum-no">8-6-4</span><b>Instance-aware, Context-focused WSOD</b></a><span class="sum-d">WSDDN + OICR 위에 top p% · <b>ConcreteDropBlock</b> · Adversarial optimization <span class="math">arg min<sub>w</sub> max<sub>θ</sub></span> · discriminative-part 문제를 직접 공격</span><span class="sum-t"><b>most relevant</b> regions를 지워 · w는 min, θ는 max</span></li>
+      <li><a class="sum-k" href="#l08-6-5"><span class="sum-no">8-6-5</span><b>Summary on WSOD</b></a><span class="sum-d"><b>ill-posed</b> · sensitive to initialization, prone to overfitting · progress: objectness and region proposals, priors and cues, end-to-end learning</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l08-p6"><span class="sum-no">표</span><b>네 방법 비교</b></a><span class="sum-d">instance target · positive 고르기 · multiple positives · positive 사진의 negative · box regression · discriminative part</span></li>
+    </ul>
+  </div>
+</div>

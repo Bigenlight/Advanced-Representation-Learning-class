@@ -1,0 +1,78 @@
+<h3 id="l12-p5">Scalability and Beyond (p.35–43)</h3>
+  <p>파트 4는 "어떤 설계가 좋나"였어. 파트 5는 그 설계가 <b>키울수록 계속 좋아지나(scalable)</b>를 봐. 키우는 축은 셋이야: 학습 시간(5-1, epochs), 모델 크기(5-2, ViT-B → L → H), sequence length(5-3, 사진 한 장의 token 수). 마지막 5-4는 강의 전체 take-away야. p.5의 SSL 목표 "Scalable: use unlimited data to train unlimited-sized models"에 대한 답이 이 파트야.</p>
+  <div class="methods">
+    <div class="m" id="l12-5-1"><div><span class="m-name">Scalability: Longer training</span><span class="m-src">He 2022 · p.36</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>더 오래 학습할수록 ft · lin 둘 다 계속 올라 (1600 epochs까지). 그런데도 MAE 설계 덕분에 실제 학습 시간(wall-clock)은 감당할 만해.</p>
+      <p><span class="k">문제</span>학습을 오래 하면 계속 좋아지나, 아니면 어느 순간 멈추나(saturation, 포화)? 그리고 오래 학습하는 비용을 감당할 수 있나가 질문이야. 큰 모델을 큰 data로 키우려면 둘 다 "예"여야 해.</p>
+      <p><span class="k">핵심</span>원문 "<b>Wall-clock speed still efficient thanks to MAE design</b>" (p.36). 그래프는 epochs 100 · 200 · 400 · 800 · 1600이야.</p>
+      <ul>
+        <li>ft: 82.3 → 83.3 → 84.3 → <b>84.9</b> → 85.1</li>
+        <li>lin: 57.3 → 64.4 → 69.7 → <b>73.5</b> → 75.1 (굵은 글씨 = 800 epochs. 이 카드에서 표시한 거고, 슬라이드 그래프엔 강조 표시가 없어)</li>
+      </ul>
+      <ul>
+        <li>epoch: 학습 data 전체를 한 번 다 보는 단위야. 800 epochs의 84.9 / 73.5는 p.29–34 ablation 표의 회색 기본값과 같은 숫자야 (<a href="#l12-4-1">12-4-1</a>). p.36엔 모델이 안 적혀 있지만 숫자가 같아서 같은 기본 모델(ViT-L)의 곡선으로 읽어 (해석).</li>
+        <li>wall-clock: 벽시계 시간, 곧 실제로 걸린 시간이야. 계산량(<a href="#t-flops">FLOPs</a>)과는 다른 말이야.</li>
+        <li>log-scale: 가로축이 2배씩 늘어. 같은 간격 = 같은 배수야.</li>
+      </ul>
+      <p><span class="k">어떻게</span>그래프를 이렇게 읽어.</p>
+      <ol>
+        <li>위(ft): 100 → 1600 epochs에서 2.8 point 올라 (82.3 → 85.1). 800 → 1600은 +0.2라 점점 완만해져.</li>
+        <li>아래(lin): 17.8 point 올라 (57.3 → 75.1). 800 → 1600에서도 +1.6으로 아직 오르고 있어.</li>
+        <li>둘 다 1600에서도 내려가지 않아. lin은 아직 뚜렷이 오르고(+1.6), ft는 거의 평평해져 가는 중이야(+0.2). 그래도 슬라이드 요점은 "400에서 멈추지 않고 1600까지 계속 올라간다"야.</li>
+      </ol>
+      <!--slot:l12-in21-->
+      <p><span class="k">왜 돼?</span>(해석) 두 가지가 맞물려.</p>
+      <ul>
+        <li><b>계속 오르는 이유</b>: epoch마다 random mask가 달라서, 같은 사진도 매번 다른 복원 문제가 돼 (<a href="#l12-4-6">12-4-6</a>과 같은 이유). 그래서 오래 돌려도 답을 외워 버리는 상태가 늦게 와.</li>
+        <li><b>감당할 수 있는 이유</b>: 큰 encoder가 visible 25% token만 처리하고, decoder는 작고, [M]은 encoder에 안 들어가 (p.25, <a href="#l12-4-2">12-4-2</a>, <a href="#l12-4-4">12-4-4</a>). 그래서 epoch 하나가 싸. 1600 epochs도 돌릴 만하다는 게 "thanks to MAE design"의 뜻이야. 실제 속도 숫자는 슬라이드에 없어.</li>
+      </ul>
+      <p><span class="k">차이</span>lin이 ft보다 훨씬 크게 반응하는 패턴(<a href="#l12-4-1">12-4-1</a>)이 여기서도 반복돼: ft +2.8 vs lin +17.8. ⚠️ 함정 두 개야. "MAE's accuracy saturates after about 400 epochs"는 틀려 (1600까지 올라). "Longer training is impractical for MAE because each epoch is expensive"도 틀려. epoch이 싸서 오래 학습할 수 있다는 게 슬라이드 요점이야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">What happens when MAE is trained longer, and why is it still affordable?</span></summary>
+        <p class="en"><b>Summary.</b> MAE keeps improving as it is trained longer: from 100 to 1600 epochs, fine-tuning goes from 82.3 to 85.1 and linear probing from 57.3 to 75.1; linear probing is still rising clearly at 1600, while fine-tuning is flattening (+0.2 from 800 to 1600). Longer training is still affordable because the large encoder processes only the visible 25% of the patches and the decoder is small. As the slide says, wall-clock speed is still efficient thanks to the MAE design.</p>
+        <p class="en"><b>Definition.</b> "Wall-clock speed still efficient thanks to MAE design" (p.36) <b>↔ Trap.</b> "MAE's accuracy saturates at around 400 epochs, so longer training brings no benefit." → <b>False.</b> Corrected: "Both fine-tuning and linear probing <i>keep improving up to 1600 epochs</i> (85.1 / 75.1), and the MAE design keeps wall-clock speed efficient."</p>
+        <p class="en"><b>What is it for?</b> <i>The efficient encoder–decoder design</i> (visible tokens only in the encoder, small decoder): it makes each epoch cheap, so MAE can be trained for many epochs. <i>Random masking</i>: it gives a new reconstruction problem at every epoch.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l12-5-2"><div><span class="m-name">Scalability: Larger models</span><span class="m-src">He 2022 · p.37–40</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>모델을 ViT-B → L → H로 키울수록 MAE pre-training의 이득이 커져. ImageNet-1K만 쓰고도 새 최고 기록(87.8%)을 냈고, 다른 classification · robustness · detection · segmentation으로 옮겨도 좋아.</p>
+      <p><span class="k">문제</span><a href="#l12-3-1">12-3-1</a>의 ViT는 "Less inductive bias"라서 "Scalable — with larger models — on larger datasets"였어 (p.21). 거꾸로 말하면 data가 작으면(IN1K) 큰 ViT는 잘 안 커질 수 있다는 건데, p.37 그래프가 실제로 그걸 보여 줘 (supervised IN1K는 거의 평평하거나 하락). label 없이 같은 IN1K만으로도 큰 모델을 제대로 키울 수 있나가 질문이야.</p>
+      <p><span class="k">핵심</span>p.37–38 그래프는 가로축이 parameter 수(M = 백만), 세로축이 fine-tuning accuracy야. 선은 네 개야.</p>
+      <ul>
+        <li><b>MAE, IN1K</b> (파란 실선 ×): ViT-B/16 → ViT-L/16 → ViT-H/14로 갈수록 계속 올라.</li>
+        <li><b>supervised, IN1K, our impl.</b> (점-선 ×): 모델을 키워도 거의 평평해.</li>
+        <li><b>supervised, IN1K [16]</b> (긴 점선 ○): ViT-L에서 오히려 떨어져.</li>
+        <li><b>supervised, JFT300M [16]</b> (점선 +): 맨 위야. JFT300M은 label 달린 사진이 훨씬 많은 data야 (보충: 이름의 300M = 3억 장).</li>
+      </ul>
+      <p>이름 풀이(보충): ViT-B/16 = Base 크기에 patch 16×16, L = Large, H = Huge, /14 = patch 14×14. [16]은 MAE 논문의 참고문헌 번호라서 다른 논문의 결과를 가져왔다는 표시고, "our impl."은 MAE 저자들이 supervised를 직접 다시 학습한 결과야 (해석).</p>
+      <p><span class="k">어떻게</span>그래프 → 숫자 배너 순서로 읽어.</p>
+      <ol>
+        <li>p.37: 파란 선이 오른쪽(큰 모델)으로 갈수록 올라가 = 모델이 클수록 좋아져 = scalable.</li>
+        <li>○ 선이 ViT-L에서 떨어지는 걸 봐. supervised IN1K만으로는 큰 ViT가 오히려 나빠질 수 있어 (해석: overfit, 곧 학습 data에만 맞춰짐).</li>
+        <li>p.38: ViT-H 오른쪽에 "<b>+4%</b>" 양방향 화살표가 있어. 슬라이드엔 어느 두 선인지 안 적혀 있어. 화살표 끝 높이가 MAE(약 86.9)와 supervised our impl.(약 83.1)의 ViT-H 점과 맞아서 둘의 차이로 읽는 거야 (해석, 실제 차이는 약 3.8 point).</li>
+        <li>배너: "<b>new SOTA on ImageNet-1K (no extra data): 87.8%</b>". SOTA(state of the art)는 그때까지의 최고 기록이고, no extra data는 IN1K 밖의 data를 안 썼다는 뜻이야. ← 87.8은 그래프의 ViT-H/14 점(약 86.9)보다 높아. 어떤 설정의 숫자인지 슬라이드에 설명이 없으니 "그래프의 ViT-H 결과"라고 단정하지 마.</li>
+      </ol>
+      <!--slot:l12-in22-->
+      <p>p.39–40은 다른 data · task로 옮겨 본 결과(transfer)야.</p>
+      <ul>
+        <li>"new SOTA on <b>5</b> large-scale classification datasets": iNat 2017 · 2018 · 2019, Places205 · Places365 (보충: iNat은 생물 종, Places는 장면 분류). 표 읽기: 열은 ViT-B · ViT-L · ViT-H · ViT-H<sub>448</sub> · prev best이고, 굵은 글씨가 그 행의 최고값이야. 다섯 개 모두 ViT-H<sub>448</sub>이 prev best보다 높아. ViT-H<sub>448</sub>이 ViT-H를 448×448 입력으로 돌린 열이라는 건 논문 보충이야 (슬라이드엔 설명 없음).</li>
+        <li>"new SOTA on <b>4</b> ImageNet robust evaluations": IN-Corruption ↓ · IN-Adversarial · IN-Rendition · IN-Sketch. 망가지거나 그림체가 바뀐 ImageNet으로 robustness를 재. IN-Corruption의 ↓는 낮을수록 좋은 지표라는 표시야 (해석). 여기선 IN-Corruption만 ViT-H가 최고(33.8, prev best 42.5)고, 나머지 셋은 ViT-H<sub>448</sub>이 최고야. 네 개가 전부 같은 열은 아니야.</li>
+        <li>"<b>COCO detection: +4.0%</b>", "<b>ADE20K segmentation: +3.7%</b>" (p.40). 둘 다 <b>ViT-L에서 supervised(IN1K w/ labels) 대비</b>로 읽어: 빨간 동그라미 두 칸의 차이가 정확히 4.0 / 3.7이야 (COCO 49.3 → 53.3, ADE20K 49.9 → 53.6). 단위는 상대 %가 아니라 점수 차이(point)고, 슬라이드엔 지표 이름이 안 적혀 있어 (해석). 비교 대상은 supervised · MoCo v3(IN1K, contrastive 계열; 보충: L05 MoCo의 후속 논문) · BEiT(IN1K+DALLE) · MAE(IN1K)야.</li>
+      </ul>
+      <!--slot:l12-in23-->
+      <p><span class="k">왜 돼?</span>(해석)</p>
+      <ul>
+        <li>supervised 학습의 신호는 사진당 label 하나(1,000개 중 하나)야. 큰 모델은 그 적은 정보를 외워 버리기 쉬워.</li>
+        <li>MAE의 신호는 가린 patch 전부의 pixel이라 사진당 맞힐 게 훨씬 많고, mask가 매번 달라서 외우기도 어려워. 그래서 같은 IN1K로도 큰 모델을 채울 만큼 학습 신호가 나와.</li>
+        <li>p.5의 "Tremendously successful in NLP"(BERT · GPT-3)를 vision에서 재현했다는 게 이 카드의 메시지야.</li>
+        <li>BEiT는 IN1K에 DALLE(보충: DALL-E의 image tokenizer)까지 필요한데, MAE는 IN1K만 쓰고도 COCO ViT-L은 같고(53.3), ADE20K ViT-L은 더 높아(53.6 vs 53.3). <a href="#l12-4-5">12-4-5</a>의 "tokenizer 필요 없음"과 이어져.</li>
+      </ul>
+      <p><span class="k">차이</span>supervised IN1K: label이 필요하고, 큰 모델에서 거의 평평하거나 떨어져. MAE: label 없이 커질수록 좋아져. supervised JFT300M: 훨씬 큰 labeled data를 써서 그래프에선 여전히 MAE보다 위야. ⚠️ 함정 세 개야. "MAE beats supervised JFT300M pre-training at every model size"는 그래프와 달라. "The 87.8% result uses extra data"도 틀려 (no extra data). "On COCO, MAE beats every other pre-training method with ViT-L"도 틀려. ViT-L에선 BEiT와 53.3으로 <b>동률</b>이고, +4.0%는 supervised 대비야.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Does MAE scale with model size? Summarize the evidence.</span></summary>
+        <p class="en"><b>Summary.</b> MAE scales well with model size: going from ViT-B/16 to ViT-L/16 to ViT-H/14, its fine-tuning accuracy keeps increasing, while supervised training on ImageNet-1K stays almost flat or even drops. With ViT-H, the slide's "+4%" arrow appears to mark the gap between MAE and supervised training (our impl.) (our reading of the figure; the slide does not label the two lines), and the slide reports a new state of the art of 87.8% on ImageNet-1K with no extra data (the exact setting is not given on the slide). The pre-trained encoder also transfers well: new SOTA on 5 classification datasets and 4 ImageNet robustness benchmarks, +4.0% on COCO detection and +3.7% on ADE20K segmentation over supervised pre-training with ViT-L.</p>
+        <p class="en"><b>Definition.</b> "new SOTA on ImageNet-1K (no extra data): 87.8%" (p.38) <b>↔ Trap.</b> "MAE reaches 87.8% on ImageNet-1K by pre-training on the extra JFT-300M dataset." → <b>False.</b> Corrected: "MAE reaches 87.8% on ImageNet-1K with <i>no extra data</i>; it is pre-trained only on ImageNet-1K images without labels."</p>
+        <p class="en"><b>What is it for?</b> <i>The transfer experiments</i> (iNat, Places, robustness sets, COCO, ADE20K): they check that the representation is useful beyond ImageNet classification. <i>The supervised baselines</i>: they show that larger ViTs trained with labels on ImageNet-1K alone do not keep improving, while MAE does.</p>
+      </details>
+    </div></div>
+
+    

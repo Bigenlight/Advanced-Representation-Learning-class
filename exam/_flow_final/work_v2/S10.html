@@ -1,0 +1,53 @@
+<div class="sum-ch" id="sum-l10">
+  <a class="sum-ch-h" href="#l10"><span class="sum-ch-n">L10</span><span class="sum-ch-t">Active Learning I</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>label budget이 한정돼 있을 때, 어느 unlabeled sample에 label을 달아야 하나?<span class="sum-a">→ <b>acquisition function</b> U(x)로 점수 매겨 골라: 한 모델의 <b>uncertainty</b> → 여러 모델의 <b>disagreement</b>(QBC) → diversity · hybrid → deep에선 <b>MC Dropout</b> + <b>BALD</b>로 <b>epistemic</b> uncertainty가 큰 sample</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p1"><span class="sum-pn">10-1</span>Introduction to Active Learning Framework</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-1-1"><span class="sum-no">10-1-1</span><b>Active Learning</b></a><span class="sum-d"><b>labeling budget</b>이 적으니 <b>most informative</b> sample만 골라 label: <b>최소</b> annotation 비용으로 모델 향상 <b>최대</b> · 고르기 → 사람 annotation → retrain → 반복 (p.4–5)</span><span class="sum-t">label은 <b>사람</b>이 달아. 모델 예측을 label로 쓰는 pseudo label(L06–L07)과 달라</span></li>
+      <li><a class="sum-k" href="#l10-1-2"><span class="sum-no">10-1-2</span><b>Acquisition Function</b></a><span class="sum-d">sample마다 <b>informativeness score</b> U(x)를 매기는 함수 · ŷ = 가장 확신하는 class · B = labeling budget, b = batch size · 고르는 과정 = sampling(query) strategy (p.6–7)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p2"><span class="sum-pn">10-2</span>Sampling Strategy ①: 한 모델의 uncertainty</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-2-1"><span class="sum-no">10-2-1</span><b>Uncertainty Sampling</b></a><span class="sum-d">현재 모델이 <b>가장 확신 못 하는</b>(least confident) sample에 label · <b>decision boundary 근처</b> sample이 대개 가장 도움 돼 (p.9)</span></li>
+      <li><a class="sum-k" href="#l10-2-2"><span class="sum-no">10-2-2</span><b>Least Confidence</b> (LC)</a><span class="sum-d"><span class="math">U(x) = 1 − P(ŷ|x)</span> · <b>top-1</b> 확률만 봐 · confidence가 낮을수록 우선 (p.11)</span></li>
+      <li><a class="sum-k" href="#l10-2-3"><span class="sum-no">10-2-3</span><b>Margin Sampling</b></a><span class="sum-d"><span class="math">U(x) = P(ŷ<sub>1</sub>|x) − P(ŷ<sub>2</sub>|x)</span> · <b>top-2</b> 확률의 차 · margin이 <b>작을수록</b> uncertain (p.12)</span><span class="sum-t">U가 <b>작은</b> sample을 골라. LC · Entropy와 방향이 반대</span></li>
+      <li><a class="sum-k" href="#l10-2-4"><span class="sum-no">10-2-4</span><b>Entropy Sampling</b></a><span class="sum-d"><span class="math">U(x) = −Σ<sub>y</sub> P(y|x) log P(y|x)</span> · 확률 분포 <b>전체</b>를 씀 · entropy가 높을수록 uncertain (p.13)</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l10-p2"><span class="sum-no">표</span><b>세 측정 비교</b></a><span class="sum-d">쓰는 확률: LC = top-1 · Margin = top-2 · Entropy = 전체 분포 · 고르는 방향: LC · Entropy는 U가 큰 것, Margin은 U가 작은 것</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p3"><span class="sum-pn">10-3</span>Sampling Strategy ②: 여러 모델의 disagreement, QBC</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-3-1"><span class="sum-no">10-3-1</span><b>Query-by-Committee (QBC)</b></a><span class="sum-d">모델 하나 대신 committee(여러 모델)의 <b>disagreement</b>로 재 → 의견이 <b>가장 갈리는</b> sample 선택 (p.14)</span></li>
+      <li><a class="sum-k" href="#l10-3-2"><span class="sum-no">10-3-2</span><b>Voter Entropy</b></a><span class="sum-d"><span class="math">U(x) = H(V(y) / C)</span> · V(y) = y에 표를 준 모델 수, C = 모델 수 · <b>predicted label</b>(표)만 봐 · 표가 고르게 갈릴수록 uncertain (p.16)</span></li>
+      <li><a class="sum-k" href="#l10-3-3"><span class="sum-no">10-3-3</span><b>Consensus Entropy</b></a><span class="sum-d"><span class="math">P<sub>C</sub>(y) = (1/C) Σ<sub>c</sub> P<sub>θ<sub>c</sub></sub>(y|x)</span>, <span class="math">U(x) = H(P<sub>C</sub>)</span> · 확률 <b>분포 전체</b>를 평균 낸 consensus의 entropy (p.17)</span></li>
+      <li><a class="sum-k" href="#l10-3-4"><span class="sum-no">10-3-4</span><b>KL Divergence</b></a><span class="sum-d"><span class="math">U(x) = (1/C) Σ<sub>c</sub> D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span> · <b>각 모델</b>이 <b>committee 평균</b>에서 얼마나 먼지 · 클수록 disagreement 큼 (p.18)</span><span class="sum-t">KL은 <b>각 모델 ‖ 평균</b> 거리. 평균 분포 하나의 퍼짐만 보는 건 Consensus Entropy</span></li>
+      <li class="sum-tbl"><a class="sum-k" href="#l10-p3"><span class="sum-no">표</span><b>세 측정 비교</b></a><span class="sum-d">Voter = 최종 class label(표)만 · Consensus = 확률 분포 전체 · KL = 분포 간 거리 (p.19)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p4"><span class="sum-pn">10-4</span>Sampling Strategy ③: 다른 기준과 한계</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-4-1"><span class="sum-no">10-4-1</span><b>Diversity Sampling</b></a><span class="sum-d">data 분포를 고루 덮는 <b>representative</b> sample 선택 · <b>redundant</b>(중복) sample은 피함 → generalization 향상 (p.20)</span></li>
+      <li><a class="sum-k" href="#l10-4-2"><span class="sum-no">10-4-2</span><b>Expected Model Change</b></a><span class="sum-d">label을 달면 모델을 <b>가장 많이 바꿀</b> sample 선택 · 큰 parameter update · 큰 loss 감소 (p.21)</span></li>
+      <li><a class="sum-k" href="#l10-4-3"><span class="sum-no">10-4-3</span><b>Hybrid Strategy</b></a><span class="sum-d">여러 기준 결합: uncertain <b>and</b> representative, informative <b>and</b> diverse · 요즘 방법 대부분이 이쪽 (p.22)</span></li>
+      <li><a class="sum-k" href="#l10-4-4"><span class="sum-no">10-4-4</span><b>Limitations</b></a><span class="sum-d"><b>hand-crafted</b>(만능 전략 없음) · <b>계산 비쌈</b>(committee · round마다 retrain) · 기준(uncertainty · diversity · model change)이 <b>따로</b> → acquisition function 자체를 deep network로 학습할 수 없을까? (p.23)</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l10-p5"><span class="sum-pn">10-5</span>Deep Active Learning (Ensemble-based Estimation)</a>
+    <p class="sum-p1">Ensemble(믿을 만하지만 비쌈) → MC Dropout(싼 근사) → DBAL이 BALD로 epistemic만 골라 → Beyond MC Dropout(Snapshot · DEE · Multi-head)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l10-5-1"><span class="sum-no">10-5-1</span><b>Aleatoric vs Epistemic</b></a><span class="sum-d">Aleatoric = <b>data noise</b>(sensor noise · blur) 탓, data를 더 모아도 <b>안 줄어</b> · Epistemic = <b>모델 지식 부족</b> 탓, labeled data로 <b>줄어</b> (p.25)</span><span class="sum-t">active learning이 주로 노리는 건 <b>epistemic</b>. 둘을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l10-5-2"><span class="sum-no">10-5-2</span><b>Ensemble-based Estimation</b></a><span class="sum-d">여러 모델을 따로 학습 → 의견이 갈리면 informative · 문제: network 여러 개라 train·inference 비쌈 (p.26)</span></li>
+      <li><a class="sum-k" href="#l10-5-3"><span class="sum-no">10-5-3</span><b>MC Dropout</b></a><span class="sum-d"><b>inference</b> 때도 dropout을 켜고 forward 여러 번 · mask가 다르면 ≈ 다른 모델 → network 하나로 ensemble · Bayesian inference 근사 · 예측 variance = epistemic 추정 (p.27)</span><span class="sum-t">dropout을 test 때도 <b>켜 둬</b> (보통은 꺼)</span></li>
+      <li><a class="sum-k" href="#l10-5-4"><span class="sum-no">10-5-4</span><b>DBAL</b></a><span class="sum-d">Deep Bayesian Active Learning · MC Dropout forward 여러 번 → <b>BALD</b> 점수로 선택 → label · retrain · <b>random sampling</b>보다 꾸준히 나음 (p.28, 32)</span></li>
+      <li><a class="sum-k" href="#l10-5-5"><span class="sum-no">10-5-5</span><b>BALD</b></a><span class="sum-d">y와 θ의 <b>mutual information</b> · <span class="math">BALD(x) ≈ H[p̄(y|x)] − (1/T) Σ<sub>t</sub> H[p<sub>t</sub>(y|x)]</span> = 평균 예측의 entropy − entropy의 평균 · aleatoric ≈ 0, epistemic = Large (p.29–31)</span><span class="sum-t">두 case 모두 앞 항은 <b>High</b>. 차이는 빼는 항(각 모델의 entropy)에서 나와</span></li>
+      <li><a class="sum-k" href="#l10-5-6"><span class="sum-no">10-5-6</span><b>Beyond MC Dropout</b></a><span class="sum-d">naïve ensemble은 <b>가장 믿을 만하지만</b> 비쌈 → 싼 근사: Snapshot(cyclic LR checkpoint) · DEE(공유 backbone + dropout) · Multi-head(head 여러 개) · 정확도는 ensemble, 효율은 근사가 위 (p.33–35)</span><span class="sum-t">MC Dropout은 품질·비용 <b>trade-off</b>가 가장 좋은 편 중 하나 (p.35)</span></li>
+    </ul>
+  </div>
+</div>
+

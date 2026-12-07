@@ -1,0 +1,59 @@
+<div class="sum-ch" id="sum-l12">
+  <a class="sum-ch-h" href="#l12"><span class="sum-ch-n">L12</span><span class="sum-ch-t">Masked Autoencoders</span></a>
+  <p class="sum-ch-q"><span class="k">질문</span>label이 하나도 없으면, 사진 자체를 가려서 target으로 쓸 수 있나? 그리고 그게 왜 vision에서 잘 커지나(scalable)?<span class="sum-a">→ 돼. patch를 <b>75%</b> 무작위로 가리고(random masking), <b>보이는 patch만</b> 큰 ViT encoder에 넣은 뒤, 작은 decoder가 mask token까지 받아 <b>가린 patch의 pixel</b>을 복원해. BERT와 같은 "가리고 맞히기"지만 vision에 맞게 mask ratio를 높이고(15% → 75%) encoder–decoder를 <b>비대칭</b>으로 나눠서, 싸고 빠르게 학습되고, 모델을 키우고 오래 학습할수록 계속 좋아져 (p.36–38): "Masked auto-encoders can serve as <b>scalable vision learners</b>" (p.42)</span></p>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p1"><span class="sum-pn">12-1</span>Introduction to Masked Autoencoders</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-1-1"><span class="sum-no">12-1-1</span><b>Self-supervised learning</b></a><span class="sum-d">"Pre-train representations <b>without labels</b> for downstream tasks" (p.4) · "Scalable: use <b>unlimited data</b> to train <b>unlimited-sized models</b>" · "Tremendously successful in <b>NLP</b>" (BERT, GPT-3), Vision은 "?" (p.5)</span><span class="sum-t">label 없이 <b>pre-train</b>하고, 그 representation을 <b>downstream</b> task에 옮겨 써</span></li>
+      <li><a class="sum-k" href="#l12-1-2"><span class="sum-no">12-1-2</span><b>Contrastive / Siamese vs Reconstructive / Auto-Encoding</b></a><span class="sum-d">Contrastive / Siamese = 한 사진 x의 두 view x′, x″를 두 encoder로 비교 (SimCLR, Chen et al. ICML 2020) · Reconstructive / Auto-Encoding = 망가뜨린 입력 <b>x̂</b> → 큰 encoder → 작은 decoder → 원본 <b>x</b> 복원 (MAE, He et al. CVPR 2022) (p.6)</span><span class="sum-t">MAE는 <b>reconstructive</b> 쪽이야. 두 view 비교 · negative pair가 없어. p.6 그림의 x̂는 출력이 아니라 <b>입력</b>(가린 사진)이야</span></li>
+      <li><a class="sum-k" href="#l12-1-3"><span class="sum-no">12-1-3</span><b>MAE: Masked Autoencoders</b></a><span class="sum-d">"Very simple method, but highly effective" · "<b>BERT-like</b> algorithm, but with <b>crucial design changes for vision</b>" · "Intriguing properties – better <b>scalability</b> and more from analysis" (p.7) · 논문 "Masked Autoencoders Are Scalable Vision Learners" (CVPR 2022)</span><span class="sum-t">BERT를 그대로 옮긴 게 아니야. 바뀐 두 가지 = <b>mask ratio</b> · <b>encoder-decoder</b></span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p2"><span class="sum-pn">12-2</span>How Masked Autoencoders Work</a>
+    <p class="sum-p1">Random masking → Encode visible patches → Add mask tokens → Reconstruct (p.9–12)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-2-1"><span class="sum-no">12-2-1</span><b>Random masking</b></a><span class="sum-d">사진을 겹치지 않는 patch로 자르고 그중 일부를 <b>무작위로</b> 가려 (p.9) · 고르는 방식은 uniform random (논문 보충)</span></li>
+      <li><a class="sum-k" href="#l12-2-2"><span class="sum-no">12-2-2</span><b>Encode visible patches</b></a><span class="sum-d">encoder는 <b>보이는(visible) patch만</b> 받아서 token(파랑)으로 바꿔 (p.10) · 가린 자리는 encoder에 아예 안 들어가</span><span class="sum-t">encoder 입력에 mask token이 <b>없어</b>. BERT는 encoder에 [MASK]를 넣어 ("Encoder w/[M] is default in BERT", p.31)</span></li>
+      <li><a class="sum-k" href="#l12-2-3"><span class="sum-no">12-2-3</span><b>Add mask tokens → Reconstruct</b></a><span class="sum-d">encoder 출력 사이 원래 자리에 mask token(회색)을 채워 전체 token 줄을 만들고 (p.11) → decoder가 모든 patch의 pixel을 그려 target과 비교 (p.12) · loss는 MSE, <b>가린 patch에서만</b> 계산 (논문 보충)</span><span class="sum-t">decoder는 <b>all tokens</b>(visible + mask)를 받아. 논문은 BERT처럼 가린 patch에서만 loss를 계산해 (논문 보충). (해석) 보이는 patch는 encoder가 이미 본 정보라 맞혀도 배울 게 적어</span></li>
+      <li><a class="sum-k" href="#l12-2-4"><span class="sum-no">12-2-4</span><b>Reconstruction examples · MAE can generalize</b></a><span class="sum-d">"Masked input: 80%" → "MAE's guess" vs "Ground truth" (p.13–15) · ImageNet val · COCO val set (<b>unseen</b>) (p.16–17) · "MAE Can Generalize": 75% → 85% → 95% mask (p.18–19)</span><span class="sum-t">복원이 흐릿해도 괜찮아. (해석) 학습 뒤 decoder는 버리고(p.26) encoder를 쓰니까, 목표는 예쁜 그림이 아니라 <b>encoder의 representation</b>이야</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p3"><span class="sum-pn">12-3</span>Key Design Principles</a>
+    <p class="sum-p1">BERT-like = Transformer(ViT) · BERT-unlike = mask ratio · encoder-decoder</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-3-1"><span class="sum-no">12-3-1</span><b>BERT-like: Transformers (ViT)</b></a><span class="sum-d">Vision Transformer (Dosovitskiy et al., ICLR 2021): "<b>Less inductive bias</b>" · "<b>Non-overlapping tokenization</b>" · "Easier for masked auto-encoding" · "Scalable": "with larger models", "on larger datasets" (p.21–22)</span></li>
+      <li><a class="sum-k" href="#l12-3-2"><span class="sum-no">12-3-2</span><b>BERT-unlike: Mask ratio</b></a><span class="sum-d">"BERT: <b>15%</b> is enough to create a challenging task" · "MAE: a high ratio of <b>75% - 80%</b> is about optima" (p.23, ← 원문 'optima')</span><span class="sum-t">15%는 <b>BERT</b>, 75%는 <b>MAE</b>. 사진은 이웃 patch로 쉽게 메워져서 많이 가려야 어려운 task가 돼 (논문 보충)</span></li>
+      <li><a class="sum-k" href="#l12-3-3"><span class="sum-no">12-3-3</span><b>BERT-unlike: Encoder-Decoder</b></a><span class="sum-d">"BERT: <b>encoder-only</b> pre-training" (p.24) · MAE: "<b>Large</b> encoder on <b>visible</b> tokens" · "<b>Small</b> decoder on <b>all</b> tokens" · "Projection layer to connect the two" · "Very efficient when coupled with high mask ratio (75%)" (p.25)</span><span class="sum-t">large ↔ small, visible ↔ all을 바꾼 지문 조심</span></li>
+      <li><a class="sum-k" href="#l12-3-4"><span class="sum-no">12-3-4</span><b>Downstream: Encoder only</b></a><span class="sum-d">"After MAE pre-training, just <b>throw away the decoder</b>" · "Encoder is used for representations with <b>full-sequence</b> input" (p.26)</span><span class="sum-t">downstream에선 mask 없이 <b>전체</b> patch를 encoder에 넣어. decoder는 pre-training 전용</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p4"><span class="sum-pn">12-4</span>Understanding MAE</a>
+    <p class="sum-p1">설정: ImageNet-1K pre-training · ViT-Large encoder · 512-dim decoder · ft / lin (p.28). 숫자는 ft / lin 순서. 표마다 회색 기본값 칸(84.9 / 73.5)은 전부 <b>같은 기본 모델</b>이야 (75% mask · decoder 8 blocks × 512-dim · encoder에 [M] 없음 · pixel w/o norm · crop rand size · 800 epochs)</p>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-4-1"><span class="sum-no">12-4-1</span><b>Experimental protocols: ft vs lin</b></a><span class="sum-d">Pre-training dataset: ImageNet-1K · Architecture: ViT-Large encoder, 512-dim decoder · Transfer task: ImageNet-1K classification · "ft": <b>end-to-end</b> tuning with MAE as an initialization · "lin": linear probing, a single classifier on top of <b>frozen</b> encoder features (p.28)</span><span class="sum-t">lin은 encoder를 <b>얼려</b> 두고 classifier 하나만 학습해. ft는 encoder까지 다 학습해</span></li>
+      <li><a class="sum-k" href="#l12-4-2"><span class="sum-no">12-4-2</span><b>Decoder size</b></a><span class="sum-d">"Encoder has 24-blocks, 1024-dimensional" · decoder depth 1 → 8 blocks: 84.8 / 65.5 → 84.9 / 73.5 · width 512가 기본 (84.9 / 73.5) (p.29)</span><span class="sum-t">depth 1–8에서 <b>lin</b>은 65.5 → 73.5로 크게 오르는데 ft는 84.8–84.9로 거의 그대로야. 12 blocks는 둘 다 조금 내려가 (84.4 / 73.3)</span></li>
+      <li><a class="sum-k" href="#l12-4-3"><span class="sum-no">12-4-3</span><b>Mask ratio</b></a><span class="sum-d">masking ratio 10% → 90%: ft 최고 85.0 (60%), 75%에서 84.9 · lin 최고 73.5 (<b>75%</b>) · 90%에선 둘 다 떨어져 (83.0 / 66.1) (p.30)</span><span class="sum-t">최고점이 ft는 <b>60%</b>, lin은 <b>75%</b>로 달라. 80%는 둘 다 75%보다 낮고 90%는 크게 떨어져. 그래서 p.23도 "about optima"라는 hedge야</span></li>
+      <li><a class="sum-k" href="#l12-4-4"><span class="sum-no">12-4-4</span><b>Mask token [M] in encoder</b></a><span class="sum-d">"Encoder w/[M] is default in BERT" · "Big <b>domain gap</b> for linear probing" · "Pre-train sees 25% of the images only, while evaluation sees 100%" · w/ [M] 84.2 / 59.6 · <b>3.3×</b> FLOPs vs w/o [M] <b>84.9 / 73.5 · 1×</b> (p.31)</span><span class="sum-t">[M]을 encoder에서 <b>빼는</b> 쪽이 더 좋고 더 싸. 특히 lin이 크게 떨어져 (73.5 → 59.6). (해석) gap의 핵심: w/ [M]이면 pre-train 땐 encoder 입력의 75%가 [M]인데, 평가(전체 이미지) 땐 [M]이 0%야</span></li>
+      <li><a class="sum-k" href="#l12-4-5"><span class="sum-no">12-4-5</span><b>Reconstruction target</b></a><span class="sum-d">"Pixels with normalization: <b>per-patch</b> -- minus mean, divide by std" · "PCA: only <b>low-frequency</b> component is retained" · "dVAE token: from DALLE, <b>expensive</b> to compute" · pixel w/o norm 84.9 / 73.5 · <b>w/ norm 85.4 / 73.9</b> · PCA 84.6 / 72.3 · dVAE 85.3 / 71.6 (p.32)</span><span class="sum-t">정규화는 사진 전체가 아니라 <b>patch마다</b>. 비싼 dVAE token 없이 normalized pixel로 충분해</span></li>
+      <li><a class="sum-k" href="#l12-4-6"><span class="sum-no">12-4-6</span><b>Augmentations</b></a><span class="sum-d">"MAE can work with <b>minimal</b> data augmentation" · none 84.0 / 65.7 · crop, fixed size 84.7 / 73.1 · <b>crop, rand size 84.9 / 73.5</b> · crop + color jit 84.3 / 71.9 (p.33) · "For <b>Siamese</b> learning, augmentation is <b>crucial</b>" (p.34)</span><span class="sum-t">"minimal"이지 "no augmentation"이 아니야. color jitter를 더하면 오히려 떨어져</span></li>
+    </ul>
+  </div>
+  <div class="sum-part">
+    <a class="sum-part-h" href="#l12-p5"><span class="sum-pn">12-5</span>Scalability and Beyond</a>
+    <ul class="sum-items">
+      <li><a class="sum-k" href="#l12-5-1"><span class="sum-no">12-5-1</span><b>Longer training</b></a><span class="sum-d">epochs 100 → 1600: ft 82.3 → 85.1 · lin 57.3 → 75.1 (그래프에서 1600까지 계속 올라) · "Wall-clock speed still efficient thanks to MAE design" (p.36)</span></li>
+      <li><a class="sum-k" href="#l12-5-2"><span class="sum-no">12-5-2</span><b>Larger models</b></a><span class="sum-d">ViT-B/16 → ViT-L/16 → ViT-H/14로 커질수록 supervised IN1K와 차이가 벌어져 ("+4%") · "new SOTA on ImageNet-1K (<b>no extra data</b>): <b>87.8%</b>" (p.37–38) · new SOTA on <b>5</b> large-scale classification datasets · <b>4</b> ImageNet robust evaluations (p.39) · COCO detection <b>+4.0%</b> · ADE20K segmentation <b>+3.7%</b> (p.40)</span><span class="sum-t">87.8%는 슬라이드 문구 그대로 외워 ("no extra data"). 그래프의 ViT-H/14 점(≈86.9)보다 높고, 어느 설정의 숫자인지는 슬라이드에 없어. +4.0% · +3.7%는 <b>supervised IN1K 대비</b>(ViT-L)이고, COCO ViT-L은 BEiT와 53.3 동률이라 "모든 방법보다 낫다"는 틀려</span></li>
+      <li><a class="sum-k" href="#l12-5-3"><span class="sum-no">12-5-3</span><b>Sequence length</b></a><span class="sum-d">"Longer sequence length during <b>pre-training</b>, but <b>fixed</b> length during downstream transfers" (p.41) · Hu et al., arXiv 2210.07224 (← slide엔 arXiv 2202.04639) · 두 그래프 모두 세로축은 COCO detection box AP야. ViT-L은 pre-training sequence length L이 길수록 올라가 (COCO pre-training은 끝까지, ImageNet-1K pre-training은 L≈600부터 거의 평평). ViT-B는 중간(L≈600–800)에서 최고고 더 길면 내려가</span><span class="sum-t">길게 하는 건 <b>pre-training</b>에서만. downstream 길이는 그대로야</span></li>
+      <li><a class="sum-k" href="#l12-5-4"><span class="sum-no">12-5-4</span><b>Take-aways</b></a><span class="sum-d">"Self-supervised learning aims at <b>scalable</b> representation learning" · "Masked auto-encoders can serve as <b>scalable vision learners</b>" · "Exciting years ahead in this direction!" (p.42) · Next Week: masked video and audio (p.43, 기말 뒤 내용이라 시험 범위 아님)</span></li>
+    </ul>
+  </div>
+</div>
+
+</section>
+
+<!-- ============ 읽는 법 ============ -->
+<section id="how">
+  

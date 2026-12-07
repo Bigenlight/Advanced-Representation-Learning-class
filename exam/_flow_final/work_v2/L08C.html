@@ -1,0 +1,124 @@
+<h3 id="l08-p6">Deep and End-to-End WSOD (p.33–39)</h3>
+  <p>이제 고르기와 학습을 network 하나 안에서 해. 네 방법은 <b>한계 하나를 고치면 다음 한계가 보이는</b> 순서야: WSDDN(end-to-end) → OICR(instance 직접 학습) → PCL(positive 여러 개) → Ren(물체 전체 보기).</p>
+  <div class="methods">
+    <div class="m" id="l08-6-1"><div><span class="m-name">WSDDN</span><span class="m-src">Bilen &amp; Vedaldi 2016 · p.34–35</span><small class="m-full"><span class="ab"><b>W</b>eakly <b>S</b>upervised <b>D</b>eep <b>D</b>etection <b>N</b>etwork</span><span class="pt">Weakly Supervised Deep Detection Networks (CVPR 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>proposal마다 class 점수와 region 점수를 따로 매겨 곱하고, 다 더해서 image label로 학습해.</p>
+      <p><span class="k">문제</span>이전 방법은 CNN을 <b>black-box feature extractor</b>로만 썼어.</p>
+      <p><span class="k">핵심</span>첫 <b>end-to-end</b> WSOD야. pre-trained network를 finetune하고, <a href="#t-roi-pooling">RoI-Pooling</a> + Two stream을 써.</p>
+      <ol>
+        <li><b>Classification stream</b>: region 하나 안에서 <b>class</b>끼리 비교해 (softmax over <b>classes</b>).</li>
+        <li><b>Localization stream</b>: class 하나 안에서 <b>region</b>끼리 비교해 (softmax over <b>proposals</b>, p.36 그림).</li>
+        <li>두 점수를 곱하고 region을 다 더하면 image 점수야. image label만 줘도 proposal 점수가 생겨 (implicit instance scoring, p.36).</li>
+      </ol>
+      <!--slot:l08-in18-->
+<!--slot:l08-vz04-->
+      <p><span class="k">결과</span>supervised 성능의 62%. 단 물체 전체 대신 <b>discriminative part</b>만 잡고, 여러 instance를 <b>한 box로 묶어</b>.</p>
+      <!--slot:l08-in19-->
+      <p><span class="k">한계</span>supervised detection 대비 (p.35):</p>
+      <ul>
+        <li><b>여러 positive</b> instance를 못 써.</li>
+        <li>positive 사진 안의 <b>negative</b> instance를 못 써.</li>
+        <li><b>bounding box regression</b>(box 좌표 미세 조정, 슬라이드 밖 기초)을 안 배워.</li>
+      </ul>
+      <p><span class="k">차이</span>MIL은 고르기·학습을 <b>번갈아</b>, WSDDN은 <b>end-to-end</b>로. 앞의 두 한계는 <a href="#l08-3-6">Re-train</a>(p.21)과 같아.</p>
+      <p class="src-q"><span class="k">원문</span>"Classification: Associates each region with a class score; Localization: Compares regions for each class" (p.34)</p>
+    </div></div>
+
+    <div class="m" id="l08-6-2"><div><span class="m-name">OICR</span><span class="m-src">Tang 2017 · p.36</span><small class="m-full"><span class="ab"><b>O</b>nline <b>I</b>nstance <b>C</b>lassifier <b>R</b>efinement</span><span class="pt">Multiple Instance Detection Network with Online Instance Classifier Refinement (CVPR 2017)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>WSDDN 점수로 pseudo label(모델이 만든 가짜 정답)을 달고, instance classifier 단계를 쌓아 고쳐 가.</p>
+      <p><span class="k">문제</span>WSDDN은 <b>image</b> 분류만 학습해서 instance는 간접적으로 배워.</p>
+      <p><span class="k">핵심</span><b>instance를 직접</b> 분류해. 앞 단계 점수의 <b>1등 proposal + 주변</b>을 positive로 잡고 (p.37), 다음 단계 head가 그 label을 학습해 (1-st → K-th).</p>
+      <p><b>WSDDN → pseudo label → instance classifier → 더 나은 pseudo label → …</b></p>
+      <!--slot:l08-in20-->
+      <p><span class="k">차이</span>WSDDN은 <b>간접</b>, OICR은 <b>직접</b>. L07 pseudo labeling을 한 network 안에서 <b>online</b>으로 하는 셈이야. 남은 한계: 1등 주변만 positive → PCL.</p>
+      <p class="src-q"><span class="k">원문</span>"WSDDN learns to classify images based on implicit instance scoring" (p.36)</p>
+    </div></div>
+
+    <div class="m" id="l08-6-3"><div><span class="m-name">PCL</span><span class="m-src">Tang · p.37</span><small class="m-full"><span class="ab"><b>P</b>roposal <b>C</b>luster <b>L</b>earning</span><span class="pt">PCL: Proposal Cluster Learning for Weakly Supervised Object Detection (TPAMI 2020) ← slide엔 PAMI 18</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>점수 높은 proposal을 cluster로 묶고, cluster 하나를 pseudo object(물체 하나로 치는 단위) 하나로 써.</p>
+      <p><span class="k">문제</span>사진엔 positive가 <b>여러 개</b>일 수 있는데, OICR은 사진당 pseudo object가 <b>하나</b>야 (p.37). WSDDN의 첫 한계가 남았어.</p>
+      <p><span class="k">핵심</span>graph로 cluster를 뽑아 (edge 기준은 슬라이드에 없음).</p>
+      <ol>
+        <li>top-ranking proposal로 <b>undirected graph</b>를 만들어.</li>
+        <li>연결이 <b>가장 많은</b> vertex를 반복해서 cluster 중심으로 골라.</li>
+        <li>cluster마다 독립된 pseudo object로 supervision을 줘.</li>
+      </ol>
+      <!--slot:l08-in21-->
+      <p><span class="k">차이</span>OICR은 <b>하나</b>, PCL은 <b>여러 개</b>. 둘 다 주로 label 품질 개선이라 discriminative part는 남아 → Ren.</p>
+<!--slot:l08-vz05-->
+      <p class="src-q"><span class="k">원문</span>"OICR uses a single pseudo object per image, whereas PCL recognizes that an image may contain multiple object instances." (p.37)</p>
+    </div></div>
+
+    <div class="m" id="l08-6-4"><div><span class="m-name">Instance-aware, Context-focused WSOD</span><span class="m-src">Ren 2020 · p.38–39</span><small class="m-full"><span class="pt">Instance-aware, Context-focused, and Memory-efficient Weakly Supervised Object Detection (CVPR 2020)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>제일 눈에 띄는 영역을 일부러 지워서 detector가 물체 <b>전체</b>를 보게 해 (p.38).</p>
+      <p><span class="k">문제</span>OICR · PCL은 주로 pseudo label 품질을 다듬어서 <a href="#t-discriminative-part">discriminative part</a> 문제(예: 사람 얼굴만 잡음)가 남아.</p>
+      <p><span class="k">핵심</span>WSDDN + OICR 위에 셋을 더해.</p>
+      <ul>
+        <li>positive = <b>top p%</b> proposal + 주변.</li>
+        <li><b>Concrete DropBlock</b>: 학습되는(parametric) dropout. <b>most relevant</b> 영역을 지워.</li>
+        <li><b>Adversarial optimization</b>.</li>
+      </ul>
+      <p><span class="math">w*, θ* = arg min<sub>w</sub> max<sub>θ</sub> Σ<sub>I</sub> L<sub>img</sub>(w, θ) + L<sub>roi</sub>(w, θ)</span></p>
+      <p>detector(w)는 loss를 <b>min</b>, DropBlock(θ)은 <b>max</b>해 (기호는 논문 보충).</p>
+      <!--slot:l08-in22-->
+      <p><span class="k">차이</span>OICR · PCL은 주로 <b>label</b>을 다듬고, Ren은 <b>feature</b>의 핵심 영역을 지워. 그림의 regress. head로 box regression도 해.</p>
+      <p class="src-q"><span class="k">원문</span>"Introduces ConcreteDropBlock: a data-driven and parametric drop-out to drop the most relevant regions" (p.38)</p>
+    </div></div>
+
+    <div class="m" id="l08-6-5"><div><span class="m-name">Summary on WSOD</span><span class="m-src">p.40</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>WSOD는 ill-posed라서 objectness · prior · end-to-end 학습으로 메워 왔어.</p>
+      <ul>
+        <li>part/whole · co-occurrence 때문에 답이 하나로 안 정해지고(<b>ill-posed</b>) 모호해 (← slide "co-occurence"는 오타).</li>
+        <li><b>initialization</b>에 민감하고 <b>overfitting</b>되기 쉬워.</li>
+        <li>발전 이유: objectness · region proposal, prior · 추가 단서, end-to-end.</li>
+        <li>남은 일: 더 나은 objectness, 더 강한 추가 단서.</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <p>instance target 만드는 법 비교 (슬라이드 + 그림).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>비교 축</th><th>WSDDN</th><th>OICR</th><th>PCL</th><th>Ren</th></tr></thead>
+    <tbody>
+      <tr><td>instance target</td><td>없음 (image label만)</td><td>앞 단계 pseudo label</td><td>cluster별 pseudo label</td><td>top p% pseudo label + pseudo box</td></tr>
+      <tr><td>positive 고르기</td><td>안 고름</td><td>1등 + 주변</td><td>graph cluster</td><td>top p% + 주변</td></tr>
+      <tr><td>multiple positives</td><td>못 씀</td><td>사진당 하나 (논문: class마다)</td><td>씀</td><td>씀</td></tr>
+      <tr><td>positive 사진의 negative</td><td>못 씀</td><td>background (논문)</td><td>그림의 label 0</td><td>슬라이드에 없음</td></tr>
+      <tr><td>box regression</td><td>없음</td><td>슬라이드에 없음</td><td>슬라이드에 없음</td><td>있음 (regress. head)</td></tr>
+      <tr><td>discriminative part</td><td>문제 그대로</td><td>주로 label 품질 개선</td><td>주로 label 품질 개선</td><td>DropBlock으로 직접 대응</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note rl"><span class="tag">RL로 번역</span>
+    <p>슬라이드 밖 비유, 시험 범위 아님.</p>
+    <ul>
+      <li>log-sum-exp ↔ soft value <span class="math">V = α log Σ exp(Q/α)</span> (SAC<span class="fn">(<b>S</b>oft <b>A</b>ctor-<b>C</b>ritic)</span>).</li>
+      <li>OICR 단계 사슬 ↔ bootstrapped target.</li>
+    </ul>
+  </div>
+  <div class="note trap"><span class="tag">시험 함정</span><ul>
+    <li>Weak: <b>train</b> annotation이 <b>test</b> 출력보다 약해 (p.4).</li>
+    <li><b>bag = image, instance = window</b>. 아는 건 bag label뿐 (p.15).</li>
+    <li>Semi = + <b>unlabeled</b>, Weakly semi = + <b>weakly labeled</b> (p.5).</li>
+    <li>Re-train = <b>detector</b> 갱신, Re-localize = <b>box</b> 갱신 (p.16).</li>
+    <li>Re-train: positive 사진당 positive <b>1개</b>, 그 사진의 negative <b>없음</b> (p.21).</li>
+    <li>Relaxing max: window <b>여러 개</b> → initialization에 <b>덜</b> 민감 (p.22).</li>
+    <li>Multifold: positive는 <b>all folds but k</b>, negative는 <b>전부</b>로 학습. fold k는 그걸 <b>안 본</b> detector가 골라 (p.24).</li>
+    <li>Additive = context와 <b>compatible</b>, Contrastive = context에서 <b>outstanding</b> (p.27).</li>
+    <li>Objectness = <b>class-independent</b> (p.28). Scale = <b>bigger → smaller</b> (p.30).</li>
+    <li>WSDDN: classification = <b>class</b> 방향, localization = <b>region</b> 방향 softmax (p.34, 36). box regression은 <b>안</b> 배워 (p.35).</li>
+    <li>WSDDN은 <b>image</b>, OICR은 <b>instance</b>를 분류 (p.36). OICR은 사진당 pseudo object <b>single</b> ↔ PCL은 <b>여러</b> 개 (p.37).</li>
+    <li>Ren: <b>w는 min</b>, <b>θ는 max</b>. DropBlock은 <b>most</b> relevant regions를 지워 (p.38).</li>
+  </ul></div>
+  <div class="note next"><span class="tag">다음으로</span><p>다음 <a href="#l09">L09</a>는 같은 weak label로 pixel 단위 segmentation, 즉 WSSS(Weakly-Supervised Semantic Segmentation)를 해. CAM은 L09에서 나와.</p></div>
+  <div class="quiz"><p class="quiz-h">셀프 체크: 영어로 먼저 써 보고 열어</p>
+    <!--keep:L08C-1-->
+    <!--keep:L08C-2-->
+    <!--keep:L08C-3-->
+  </div>
+  <label class="done"><input type="checkbox" id="done-l08" data-done="l08">다 봤음</label>
+</section>
+
+<!-- ============ L09 ============ -->
+<section id="l09">
+  <div class="ch-head"><span class="ch-num">L09</span>

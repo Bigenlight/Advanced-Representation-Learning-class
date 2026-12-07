@@ -1,0 +1,132 @@
+<h2>Weakly-Supervised Learning I</h2><p class="ch-meta">41p · W10 · WSOD</p><a class="to-sum" href="#sum-l08">↑ 요약</a></div>
+  <p class="ch-q"><span class="k">질문</span>box label이 없는데 instance-level target은 어디서 오나?</p>
+  <p>semi-supervised와 달리 <b>모든 사진에 label이 있지만, 내야 할 출력보다 약해.</b></p>
+  <p>주제는 WSOD<span class="fn">(<b>W</b>eakly-<b>S</b>upervised <b>O</b>bject <b>D</b>etection)</span>야. 대개 모델이 고른 box가 다음 target이 돼. 흐름: <b>MIL</b> → 고르기·학습 반복 → 틀린 box 고착 막기 → end-to-end.</p>
+
+  <h3 id="l08-p1">Weakly-Supervised Learning: 왜 약한 label인가 (p.3–8)</h3>
+  <div class="methods">
+    <div class="m" id="l08-1-1"><div><span class="m-name">Weak supervision</span><span class="m-src">Bearman 2016 · p.4</span><small class="m-full"><span class="pt">What's the Point: Semantic Segmentation with Point Supervision (ECCV 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span><b>train</b> label이 <b>test</b> 출력보다 약하고 싼 설정이야.</p>
+      <p><span class="k">문제</span>정밀한 label일수록 비싸 (class 1 sec ↔ pixel 78 sec). ← slide의 Berman은 오타.</p>
+      <p><span class="k">핵심</span>기준은 test 출력이야. WSOD면 train엔 class 이름, test엔 box.</p>
+      <!--slot:l08-in01-->
+      <p><span class="k">차이</span>semi-supervised는 label의 <b>양</b>이, weak supervision은 label의 <b>정밀도</b>가 모자라.</p>
+      <p class="src-q"><span class="k">원문</span>"Weak supervision: Lower degree (or cheaper) annotation at train time than the required output at test time" (p.4)</p>
+    </div></div>
+
+    <div class="m" id="l08-1-2"><div><span class="m-name">Semi vs Weakly semi</span><span class="m-src">Jeong 2019 그림 · p.5</span><small class="m-full"><span class="pt">Consistency-based Semi-supervised Learning for Object Detection (NeurIPS 2019)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진마다 붙은 label로 네 설정을 나눠.</p>
+      <ul>
+        <li><b>(a) Supervised</b>: 전부 box.</li>
+        <li><b>(b) Weakly supervised</b>: 전부 image label만.</li>
+        <li><b>(c) Weakly semi-supervised</b>: 일부 box + 나머지 image label.</li>
+        <li><b>(d) Semi-supervised</b>: 일부 box + 나머지 label 없음.</li>
+      </ul>
+      <!--slot:l08-in02-->
+      <p><span class="k">차이</span>(c)와 (d)는 <b>나머지 사진</b>의 image label 유무만 달라.</p>
+    </div></div>
+
+    <div class="m" id="l08-1-3"><div><span class="m-name">Transfer learning</span><span class="m-src">Hoffman NIPS 14 그림 · p.6</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>box 있는 auxiliary categories(도우미 class)에서 배운 지식을 box 없는 class로 옮겨.</p>
+      <!--slot:l08-in03-->
+      <p><span class="k">차이</span>순수 weak supervision과 달리 <b>다른 class엔 box label이 필요</b>해.</p>
+    </div></div>
+
+    <div class="m" id="l08-1-4"><div><span class="m-name">Self-supervised learning</span><span class="m-src">p.7</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>pretext task(label 없이 만든 연습 문제)로 배운 weight를 downstream task로 옮겨.</p>
+      <p><span class="k">차이</span>옮긴 뒤엔 <b>regular annotation</b>이 필요해. weak supervision은 그 annotation 자체를 약하게 해.</p>
+    </div></div>
+
+    <div class="m" id="l08-1-5"><div><span class="m-name">Pretrained + weak fine-tuning</span><span class="m-src">p.8</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>대개 pretrained network를 weak label로 <a href="#t-fine-tuning">fine-tuning</a>해.</p>
+      <p><span class="k">차이</span>p.7 self-supervised와 달리 fine-tune에 <b>weak label</b>을 써.</p>
+    </div></div>
+  </div>
+
+  <h3 id="l08-p2">Challenges: 왜 어렵나 (p.9–13)</h3>
+  <div class="methods">
+    <div class="m" id="l08-2-1"><div><span class="m-name">Generic object recognition</span><span class="m-src">p.10</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>같은 class도 생김새가 제각각이라 물체 인식은 원래 어려워.</p>
+      <p><b>Intra-class variations</b>(겉모습·viewpoint·크기·aspect ratio), <b>Background clutter</b>, <b>Occlusions</b>.</p>
+      <p><span class="k">차이</span>인식 <b>일반</b>의 어려움이야. co-occurrence는 <b>image label만</b> 있어서 생겨.</p>
+    </div></div>
+
+    <div class="m" id="l08-2-2"><div><span class="m-name">Co-occurrence</span><span class="m-src">p.11–13</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>늘 같이 나오는 것들은 image label만으론 갈라낼 수 없어.</p>
+      <ul>
+        <li><b>Parts vs object</b>: Face ✗ → <b>Face + whole body</b></li>
+        <li><b>Context vs object</b>: Rail ✗ → <b>Train</b></li>
+        <li><b>Multiple vs single instance</b>: 2 sheeps ✗ → <b>1 sheep</b></li>
+      </ul>
+      <p><span class="k">왜 어려워?</span>얼굴 box만 골라도 person label이 맞아서 답이 안 정해져 (ill-posed, p.40).</p>
+      <p><span class="k">차이</span>정답은 늘 <b>물체 하나 전체</b>야.</p>
+    </div></div>
+  </div>
+
+  <h3 id="l08-p3">WSOD의 기본 틀: Multiple-Instance Learning (p.14–21)</h3>
+  <div class="methods">
+    <div class="m" id="l08-3-1"><div><span class="m-name">MIL</span><span class="m-src">p.15</span><small class="m-full"><span class="ab"><b>M</b>ultiple-<b>I</b>nstance <b>L</b>earning</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>사진을 후보 window들의 <a href="#t-bag">bag</a>으로 보고, bag label만으로 학습해.</p>
+      <p><span class="k">핵심</span><b>bags = images, instances = windows</b>. Goals: true positive instance 찾기 + window classifier 학습.</p>
+      <!--slot:l08-in04-->
+      <p><span class="k">왜 돼?</span>(보충) positive bag엔 positive가 <b>적어도 하나</b>, negative bag은 <b>전부</b> negative야.</p>
+      <p><span class="k">차이</span>일반 분류는 샘플마다, MIL은 <b>bag</b>마다 label이 있어.</p>
+      <p class="src-q"><span class="k">원문</span>"each image is a bag of candidate windows, and only the bag label (not the instance labels) is known" (p.15)</p>
+    </div></div>
+
+    <div class="m" id="l08-3-2"><div><span class="m-name">Standard MIL pipeline</span><span class="m-src">p.16 · 19 · 32</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>box 고르기와 detector 학습을 번갈아 반복해 (two step alternating optimization).</p>
+      <ol>
+        <li><b>Initialize</b>: 첫 box.</li>
+        <li><b>Re-train</b>: box로 detector 학습.</li>
+        <li><b>Re-localize</b>: detector로 box 재선택 → 2로.</li>
+      </ol>
+      <!--slot:l08-in05-->
+      <p><span class="k">문제</span>① initialization에 민감 (local minimum). ② overfitting(locking): 틀린 box로 학습 → 그 box가 또 뽑힘 (p.23).</p>
+<!--slot:l08-vz01-->
+      <p><span class="k">차이</span>L07 self-training과 같은 구조야 (locking ≈ confirmation bias). 고르는 게 <b>box</b>일 뿐.</p>
+    </div></div>
+
+    <div class="m" id="l08-3-3"><div><span class="m-name">How to generate bags</span><span class="m-src">Ferrari slide · p.17</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>bag의 window는 sliding window나 object <a href="#t-proposal">proposal</a>로 만들어.</p>
+      <ul>
+        <li><b>Sliding windows</b>: &gt;100, dense. 위치·크기·비율(4D space)을 다 훑어. ← &gt;100은 의심 (시험은 슬라이드대로).</li>
+        <li><b>Object proposals</b>: Selective Search, Edge Boxes. 사진당 ~2k. WSOD에서 흔히 써.</li>
+      </ul>
+      <!--slot:l08-in06-->
+      <p><span class="k">차이</span>sliding window는 규칙적으로 <b>전부</b>, proposal은 물체 같은 자리만.</p>
+    </div></div>
+
+    <div class="m" id="l08-3-4"><div><span class="m-name">Initialization</span><span class="m-src">Song 2014 · p.18</span><small class="m-full"><span class="pt">On Learning to Localize Objects with Minimal Supervision (ICML 2014)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>첫 box 잡기. 시작이 나쁘면 local minimum에 빠져.</p>
+      <p><span class="k">핵심</span>Simple: Whole image (minus a margin). Song: graph로 세 조건의 box 선택.</p>
+      <ol>
+        <li><b>relevant</b>: 여러 <b>positive</b> 사진에 나와.</li>
+        <li><b>discriminative</b>: <b>negative</b> 사진의 box와 달라.</li>
+        <li><b>complementary</b>: 여러 mode(겉모습)를 덮어.</li>
+      </ol>
+      <!--slot:l08-in07-->
+      <p><span class="k">차이</span>Simple은 한 장만 보고, Song은 사진끼리 <b>비교</b>해.</p>
+    </div></div>
+
+    <div class="m" id="l08-3-5"><div><span class="m-name">Re-localize</span><span class="m-src">Nguyen 09 외 · p.20</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>detector 점수 <b>1등</b> window를 positive로 골라. 사진당 <b>딱 1개</b>.</p>
+      <p><span class="math">arg max<sub>b</sub> A(x<sub>b</sub>)</span></p>
+      <p>b = proposal, A = appearance model, x<sub>b</sub> = features.</p>
+      <!--slot:l08-in08-->
+      <p><span class="k">차이</span>Re-localize는 detector 고정·<b>box</b> 변경, Re-train은 box 고정·<b>detector</b> 변경.</p>
+    </div></div>
+
+    <div class="m" id="l08-3-6"><div><span class="m-name">Re-train</span><span class="m-src">Nguyen 09 외 · p.21</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>고른 window는 positive, negative 사진의 window는 <b>전부</b> negative로 학습해.</p>
+      <p><span class="k">핵심</span>왼쪽은 hinge, 오른쪽은 cross-entropy 형태야.</p>
+      <p><b>For positive images</b>: <span class="math">max<sub>b</sub> A(x<sub>b</sub>) &gt; Δ</span> (Δ: margin) or <span class="math">log(Softmax(max<sub>b</sub> A(x<sub>b</sub>)))</span></p>
+      <p><b>For negative images</b>: <span class="math">max<sub>b</sub> A(x<sub>b</sub>) &lt; −Δ</span> or <span class="math">log(1−Softmax(max<sub>b</sub> A(x<sub>b</sub>)))</span></p>
+      <p>← log 항은 키울 값 (loss면 부호 반대).</p>
+      <p><span class="k">왜 돼?</span>negative 사진은 <b>max</b>(1등)마저 −Δ 아래면 <b>모든</b> window가 −Δ 아래야.</p>
+<!--slot:l08-vz02-->
+      <p><span class="k">차이</span>supervised detection(eg Faster-RCNN)과 달리 positive 사진에서 positive는 <b>1개</b>, negative는 <b>0개</b>.</p>
+    </div></div>
+  </div>
+
+  

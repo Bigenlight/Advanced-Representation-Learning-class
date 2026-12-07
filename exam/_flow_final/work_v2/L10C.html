@@ -1,0 +1,86 @@
+<h3 id="l10-p3">Sampling Strategy ②: 여러 모델의 disagreement, QBC (p.14–19)</h3>
+  <p>이번엔 모델 하나의 확신 대신, 모델 <b>여러 개</b>의 답이 얼마나 갈리나를 재. 갈림(disagreement)을 숫자로 바꾸는 방법은 셋이야.</p>
+  <div class="methods">
+    <div class="m" id="l10-3-1"><div><span class="m-name">Query-by-Committee</span><span class="m-src">p.14–15</span><small class="m-full"><span class="ab"><b>Q</b>uery-<b>b</b>y-<b>C</b>ommittee (QBC)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>모델 여러 개(committee)가 각자 예측하고, 의견이 <b>가장 많이 갈리는</b> sample에 label을 달아.</p>
+      <p><span class="k">문제</span>10-2의 LC · Margin · Entropy는 전부 <b>모델 하나</b>의 확률만 봐. 그 모델이 틀린 답을 높은 확률로 내면, 점수는 "확신함"으로 보고 넘어가(해석).</p>
+      <p><span class="k">핵심</span>불확실성을 여러 모델 사이의 <b>disagreement</b>(불일치)로 재. <a href="#t-committee">committee</a>는 같은 task를 푸는 모델 C개야.</p>
+      <ol>
+        <li>labeled set으로 모델 C개를 학습해.</li>
+        <li>unlabeled sample마다 C개가 <b>각자(independently)</b> 예측해.</li>
+        <li>갈림을 숫자 하나로 바꿔서(p.15: Voter Entropy · Consensus Entropy · KL Divergence) <b>가장 큰</b> sample부터 골라.</li>
+        <li>사람이 label을 달고 → committee를 다시 학습 → 반복 (p.5).</li>
+      </ol>
+      <!--slot:l10-in05-->
+      <p><span class="k">왜 돼?</span>(노트 보충) 같은 data로 배웠는데 답이 갈리면, 지금 data로는 그 답이 안 정해졌다는 뜻이야.</p>
+      <p><span class="k">차이</span>uncertainty sampling(10-2)은 한 모델의 <b>확신 부족</b>, QBC는 여러 모델의 <b>불일치</b>를 재. 대신 모델을 여러 개 학습해야 해서 비싸 (p.23). 같은 아이디어가 10-5-2 ensemble(p.26)로 다시 나와.</p>
+      <p class="src-q"><span class="k">원문</span>"Instead of relying on a single model, measure uncertainty by disagreement among multiple models." (p.14)</p>
+      <!--keep:L10C-1-->
+    </div></div>
+
+    <div class="m" id="l10-3-2"><div><span class="m-name">Voter Entropy</span><span class="m-src">p.16</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>member마다 예측 label을 한 표로 세고, 표가 <b>고르게 갈릴수록</b> 점수가 높아.</p>
+      <p><span class="k">문제</span>committee의 답 C개를 sample마다 <b>숫자 하나</b>로 바꿔야 순위를 매길 수 있어. 제일 단순한 길은 표 세기야 (p.16).</p>
+      <p><span class="k">핵심</span><span class="math">U(x) = H(V(y) / C)</span>. 표 비율 분포의 entropy야. vote diversity가 <b>높을수록</b> uncertainty가 <b>높아</b> → <b>U 큰 쪽</b>부터 골라.</p>
+      <ul>
+        <li>C: committee의 모델 수. V(y): class y에 투표한 member 수.</li>
+        <li>V(y)/C: class y의 표 비율 (합이 1인 분포).</li>
+        <li>H(·): Shannon <a href="#t-entropy">entropy</a>. 고르게 퍼질수록 크고, 한 class에 몰리면 0이야.</li>
+      </ul>
+      <p><span class="k">예시로 보면</span>p.14 그림: 5표 중 Cat 3, Dog 2 → [3/5, 2/5], <span class="math">H ≈ 0.67</span>로 높아 (자연로그, 최대 ln 2 ≈ 0.69). 아래 왼쪽 칸의 Dog 5 : Cat 0이면 H = 0이야.</p>
+      <p><span class="k">차이</span><b>확률 크기는 버려.</b> 51%로 찍든 99%로 찍든 똑같이 한 표야. 그래서 넷 다 (0.55, 0.45)로 겨우 cat을 찍어도 4 : 0 → voter entropy = 0. consensus entropy(10-3-3)는 이걸 높게 쳐.</p>
+      <p class="src-q"><span class="k">원문</span>"Only considers the predicted label of each model" (p.16)</p>
+      <!--keep:L10C-2-->
+    </div></div>
+
+    <div class="m" id="l10-3-3"><div><span class="m-name">Consensus Entropy</span><span class="m-src">p.17</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>member들의 확률을 <b>먼저 평균</b> 낸 분포(consensus)의 entropy야.</p>
+      <p><span class="k">문제</span>voter entropy는 표만 세서 확신 정도를 버려. 확률 분포 전체를 쓰고 싶어.</p>
+      <p><span class="k">핵심</span><span class="math">U(x) = H(P<sub>C</sub>)</span>, <span class="math">P<sub>C</sub>(y) = (1/C) Σ<sub>c=1</sub><sup>C</sup> P<sub>θ<sub>c</sub></sub>(y|x)</span>.</p>
+      <ul>
+        <li><span class="math">P<sub>θ<sub>c</sub></sub>(y|x)</span>: member c(parameter <span class="math">θ<sub>c</sub></span>)가 낸 class별 확률.</li>
+        <li><span class="math">P<sub>C</sub>(y)</span>: 모든 member의 평균 확률 = committee의 합의(consensus) 의견.</li>
+        <li>평균 분포가 평평할수록 U가 커 → <b>U 큰 쪽</b>부터 골라.</li>
+      </ul>
+      <p><span class="k">예시로 보면</span>(설명용) 다섯 다 cat인데 다들 0.51로 찍으면 H ≈ 0.69, 다들 0.99로 찍으면 H ≈ 0.06이야. voter entropy는 둘 다 0이야.</p>
+      <p><span class="k">왜 조심?</span>(해석, 시험 범위 아님) 평균이 평평해지는 경우는 둘이야: (a) 다 같이 헷갈림, (b) 각자 확신하는데 답이 서로 다름. consensus는 둘을 구분 못 해 (아래 표 X, Y). 10-5-5 BALD가 (a)를 걸러 내.</p>
+      <p><span class="k">차이</span>Voter는 label만, Consensus는 <b>확률 전체</b>를 써. 식은 <b>평균 분포의 entropy</b>지 entropy들의 평균이 아니야 (p.19 풀이의 "on average"도 이렇게 읽어). 모델 하나의 entropy(10-2-4)와도 달라: 하나하나는 확신해도 평균은 평평할 수 있어.</p>
+      <p class="src-q"><span class="k">원문</span>"Uses the full probability distribution" (p.17)</p>
+      <!--keep:L10C-3-->
+    </div></div>
+
+    <div class="m" id="l10-3-4"><div><span class="m-name">KL Divergence</span><span class="m-src">p.18–19</span><small class="m-full"><span class="ab"><b>K</b>ullback–<b>L</b>eibler divergence</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>member마다 예측이 committee <b>평균</b>에서 얼마나 떨어졌나(KL)를 재서 평균 내.</p>
+      <p><span class="k">문제</span>consensus entropy는 "다 같이 헷갈림"과 "서로 반대"를 구분 못 해 (해석, 10-3-3). member끼리 <b>실제로 다른가</b>를 직접 재고 싶어.</p>
+      <p><span class="k">핵심</span><span class="math">U(x) = (1/C) Σ<sub>c=1</sub><sup>C</sup> D<sub>KL</sub>(P<sub>θ<sub>c</sub></sub> ‖ P<sub>C</sub>)</span>. KL이 <b>클수록</b> disagreement가 <b>커</b> (p.18) → <b>U 큰 쪽</b>부터 골라.</p>
+      <ul>
+        <li><a href="#t-kl-divergence">KL divergence</a> <span class="math">D<sub>KL</sub>(P ‖ Q) = Σ<sub>y</sub> P(y) log (P(y)/Q(y))</span>: P가 Q와 얼마나 다른지 재. 0 이상이고 같을 때만 0. 순서를 바꾸면 값이 달라져.</li>
+        <li>방향: <b>각 member</b> <span class="math">P<sub>θ<sub>c</sub></sub></span>가 앞, <b>committee 평균</b> <span class="math">P<sub>C</sub></span>(10-3-3과 같은 것)가 뒤.</li>
+      </ul>
+      <p><span class="k">왜 돼?</span>다들 같은 분포를 내면, 평평한 분포여도 KL = 0이야. 그래서 "같이 헷갈림"은 걸러지고 "서로 다름"만 남아.</p>
+      <p><span class="k">차이</span>Consensus는 평균 분포 하나만 보고, KL은 <b>각 모델이 평균과 얼마나 다른지</b>를 봐.</p>
+      <p>(노트 보충, 슬라이드 밖 유도, 시험 범위 아님) 풀면 <span class="math">U = H(P<sub>C</sub>) − (1/C) Σ<sub>c</sub> H(P<sub>θ<sub>c</sub></sub>)</span> = 평균의 entropy − entropy의 평균. 10-5-5 BALD와 같은 꼴이고, <a href="#t-js-divergence">JS divergence</a>(L09)의 여러 분포판이야.</p>
+      <p class="src-q"><span class="k">원문</span>"Measures disagreement between each model and the committee average" (p.18)</p>
+      <!--keep:L10C-4-->
+    </div></div>
+  </div>
+
+  <p>p.19 요약 표. Uses 칸은 영어 그대로 외워 둬.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Method (p.19)</th><th>Uses</th><th>p.19 풀이</th></tr></thead>
+    <tbody>
+      <tr><td>Voter Entropy</td><td>Final class labels only</td><td>몇 명이 어느 class를 골랐나?</td></tr>
+      <tr><td>Consensus Entropy</td><td>Full probability distributions</td><td>평균적으로 불확실성이 얼마나 되나?</td></tr>
+      <tr><td>KL Divergence</td><td>Distance between distributions</td><td>각 모델이 평균 의견과 얼마나 다른가?</td></tr>
+    </tbody>
+  </table></div>
+  <p>설명용 숫자로 비교하면 (모델 C = 4개, 2-class, 자연로그):</p>
+  <div class="tbl"><table>
+    <thead><tr><th>경우</th><th>Voter</th><th>Consensus</th><th>KL 평균</th></tr></thead>
+    <tbody>
+      <tr><td>X: 넷 다 (0.55, 0.45). 똑같이 헷갈림</td><td>0 (4 : 0)</td><td>≈ 0.69 (높음)</td><td>0</td></tr>
+      <tr><td>Y: 둘은 (0.9, 0.1), 둘은 (0.1, 0.9). 각자 확신, 서로 반대</td><td>≈ 0.69 (2 : 2)</td><td>≈ 0.69</td><td>≈ 0.37 (높음)</td></tr>
+      <tr><td>Z: 넷 다 (0.9, 0.1). 확신하고 일치</td><td>0</td><td>≈ 0.33</td><td>0</td></tr>
+    </tbody>
+  </table></div>
+<!--slot:l10-vz02-->

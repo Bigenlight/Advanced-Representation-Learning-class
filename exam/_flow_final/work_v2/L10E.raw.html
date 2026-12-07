@@ -1,0 +1,85 @@
+<h3 id="l10-p5">Deep Active Learning (Ensemble-based Estimation) (p.24–35)</h3>
+  <p>deep network의 softmax 확률 하나로 잰 uncertainty엔 두 종류가 섞여 있어. 이 파트는 active learning이 노려야 할 쪽만 골라 재는 이야기야: 두 종류 구분 → ensemble로 epistemic 재기 → 싼 근사 MC Dropout → MC Dropout + BALD = DBAL → 다른 ensemble 근사.</p>
+  <div class="methods">
+    <div class="m" id="l10-5-1"><div><span class="m-name">Aleatoric vs Epistemic</span><span class="m-src">p.25</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>data 자체가 애매해서 생기는 불확실성(aleatoric)과, 모델이 덜 배워서 생기는 불확실성(epistemic)이야. label을 더 달아서 줄일 수 있는 건 epistemic뿐이야.</p>
+      <p><span class="k">문제</span>10-2의 LC · Margin · Entropy는 "확률이 애매하다"는 것만 알려 주고, <b>왜</b> 애매한지는 몰라. 사진이 원래 흐려서 애매한 거면 label을 사도 안 줄어서 예산만 써. 그래서 Deep Active Learning 파트는 uncertainty를 원인별로 둘로 나누는 데서 시작해 (p.25. 동기 설명은 해석).</p>
+      <p><span class="k">핵심</span>p.25의 두 정의야.</p>
+      <ul>
+        <li><a href="#t-aleatoric"><b>Aleatoric Uncertainty</b></a>: "Uncertainty caused by <b>data noise</b>". 예: Sensor noise(카메라 · 센서 자체의 잡음), Occlusion(물체 일부가 다른 물체에 가려짐), Motion blur(움직이다 찍혀서 번짐), Intrinsic ambiguity(원래부터 정답이 하나로 안 정해짐). "<b>Cannot be reduced by collecting more data</b>"</li>
+        <li><a href="#t-epistemic"><b>Epistemic Uncertainty</b></a>: "Uncertainty caused by <b>limited model knowledge</b>". "Model has not seen similar examples", "Large uncertainty in model parameters"(학습한 parameter가 아직 하나로 안 정해졌다는 뜻). "<b>Can be reduced with more labeled data</b>"</li>
+      </ul>
+      <p>"<b>Active Learning mainly targets Epistemic Uncertainty.</b>" (p.25)</p>
+      <div class="tbl"><table>
+        <thead><tr><th></th><th>Aleatoric</th><th>Epistemic</th></tr></thead>
+        <tbody>
+          <tr><td>원인</td><td>data noise</td><td>limited model knowledge</td></tr>
+          <tr><td>data를 더 모으면</td><td><b>안 줄어</b> ("Cannot be reduced")</td><td><b>줄어</b> ("Can be reduced")</td></tr>
+          <tr><td>active learning이 노리나</td><td>아니</td><td><b>응</b> ("mainly targets")</td></tr>
+        </tbody>
+      </table></div>
+      <p><span class="k">왜 돼?</span>active learning은 label을 더 사서 모델을 고치는 방법이야. label로 줄일 수 있는 건 epistemic뿐이야. 흐린 사진(aleatoric)에 label을 달아 줘도, 다음에 비슷하게 흐린 사진이 오면 모델은 여전히 헷갈려. 반대로 처음 보는 종류(epistemic)는 몇 장만 보여 줘도 배워. 이름 보충: aleatoric은 라틴어 alea(주사위), epistemic은 그리스어 episteme(지식)에서 왔어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 예야. 손글씨 숫자 분류기가 있어. ① 심하게 번진 "3"은 사람이 봐도 3인지 8인지 애매해 → aleatoric. 정답 label을 달아 줘도 다음 번진 사진은 또 애매해. ② 한 번도 못 본 필체의 "7"은 모델만 몰라 → epistemic. 이런 필체를 몇 장 label 달아 주면 배워.</p></div>
+      <p><span class="k">차이</span>10-2의 LC · Margin · Entropy는 모델 하나의 softmax만 봐서 둘을 섞어 재. 둘을 나누려면 "모델이 여러 개일 때 서로 갈리나"를 봐야 해. 다음 카드(ensemble)부터가 그 도구고, 둘을 식으로 가르는 게 BALD(10-5-5)야. 시험에선 "Intrinsic ambiguity = aleatoric"(p.25 정의)으로 답해 (p.31 표기 주의는 10-5-5).</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain aleatoric vs. epistemic uncertainty in 3 sentences, and say which one active learning targets.</span></summary>
+        <p class="en"><b>Summary.</b> Aleatoric uncertainty is caused by data noise, such as sensor noise, occlusion, motion blur, or intrinsic ambiguity, so it cannot be reduced by collecting more data. Epistemic uncertainty is caused by limited model knowledge, for example when the model has not seen similar examples, so it can be reduced with more labeled data. Active learning mainly targets epistemic uncertainty, because that is the part a new label can actually fix.</p>
+        <p class="en"><b>Definition.</b> "Epistemic Uncertainty: Uncertainty caused by limited model knowledge ... Can be reduced with more labeled data" (p.25) <b>↔ Trap.</b> "Aleatoric uncertainty can be reduced with more labeled data." → <b>False.</b> Corrected: "Aleatoric uncertainty cannot be reduced by collecting more data; epistemic uncertainty can be reduced with more labeled data, and active learning mainly targets it."</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-5-2"><div><span class="m-name">Ensemble-based Estimation</span><span class="m-src">p.26</span></div><div class="m-body">
+      <p><span class="k">한 줄</span>모델을 여러 개 따로 학습시켜서, 의견이 갈리면 informative sample로 봐.</p>
+      <p><span class="k">문제</span>모델 하나의 softmax로는 aleatoric과 epistemic을 못 나눠 (10-5-1). 그런데 epistemic은 "Large uncertainty in model parameters"(p.25), 곧 parameter가 아직 하나로 안 정해진 상태야. 그러면 모델을 여러 개 만들어서 서로 갈리는지 보면 돼 (p.25–26을 잇는 해석).</p>
+      <p><span class="k">핵심</span>Idea (p.26): "Train multiple models <b>independently</b>." "If they <b>disagree</b>, → the sample is likely informative." "EX) AdaBoost, Bootstrapping, Random forests". <a href="#t-ensemble">ensemble</a>은 여러 모델의 예측을 모아(평균 · 투표) 쓰는 방법이고, independently는 모델마다 따로 학습한다는 뜻이야.</p>
+      <p><span class="k">어떻게</span>슬라이드 Idea를 단계로 풀면 이래 (해석).</p>
+      <ol>
+        <li>같은 labeled data로 모델 N개를 따로 학습해.</li>
+        <li>unlabeled sample x 하나를 N개 모델에 다 넣어서 예측 N개를 얻어.</li>
+        <li>예측이 얼마나 갈리나를 재 (QBC의 Voter · Consensus · KL, 10-3).</li>
+        <li>가장 갈리는 sample에 사람이 label을 달고 다시 학습해.</li>
+      </ol>
+      <p><span class="k">왜 돼?</span>모델끼리 갈린다 = parameter가 하나로 안 정해진다 = p.25 epistemic 설명의 "Large uncertainty in model parameters"야. 학습 data가 많은 구역에선 모델들이 같은 답으로 모이고, data가 없는 구역에선 각자 다르게 추측해 (해석). 반대로 data가 원래 애매하면(aleatoric) 모델들이 <b>다 같이</b> 헷갈려서 의견은 안 갈려.</p>
+      <p><span class="k">한계</span>"Need multiple networks", "High training cost", "High inference cost" (p.26). network를 N개 학습해야 하고, sample마다 N번 추론해야 해.</p>
+      <p>예시 보충 (시험 범위 아님): Bootstrapping은 학습 data에서 복원 추출로 data set을 여러 벌 만들어 모델마다 다르게 학습해. Random forests는 그렇게 만든 data로 decision tree를 여럿 키워. AdaBoost는 앞 모델이 틀린 sample에 가중치를 더 줘서 다음 모델을 학습해 ← 순서대로 학습하니까 엄밀히는 "independently"와 안 맞아. 슬라이드 예시 줄은 원문 유지.</p>
+      <p><span class="k">차이</span>아이디어는 QBC(10-3-1)와 같아: 여러 모델의 disagreement. 다만 deep network를 여러 개 학습하는 건 비싸서 비용이 문제로 부각돼. 다음 카드(MC Dropout)가 이 비용을 줄여.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain ensemble-based estimation in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> A single model's softmax cannot show whether the model itself is unsure about its parameters. Ensemble-based estimation trains multiple models independently and treats a sample as likely informative when they disagree on it, because disagreement suggests that the parameters are not yet pinned down by the data. The idea is the same as query-by-committee, but with deep networks it needs multiple networks and has high training and inference cost.</p>
+        <p class="en"><b>Definition.</b> "Train multiple models independently. If they disagree, → the sample is likely informative." (p.26) <b>↔ Trap.</b> "If the independently trained models agree, the sample is likely informative." → <b>False.</b> Corrected: "If they disagree, the sample is likely informative."</p>
+        <p class="en"><b>What is it for?</b> <i>Multiple independently trained models</i>: they give several opinions on the same sample, so their disagreement can reveal what the models have not learned yet. Without them, we only have one model's probabilities, which cannot show any disagreement.</p>
+      </details>
+    </div></div>
+
+    <div class="m" id="l10-5-3"><div><span class="m-name">MC Dropout</span><span class="m-src">Gal &amp; Ghahramani 2016 · p.27</span><small class="m-full"><span class="ab"><b>M</b>onte <b>C</b>arlo Dropout</span><span class="pt">Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning (ICML 2016)</span></small></div><div class="m-body">
+      <p><span class="k">한 줄</span>network를 여러 개 학습하는 대신, inference 때도 dropout을 켜고 여러 번 돌려서 ensemble처럼 써.</p>
+      <p><span class="k">문제</span>ensemble은 정확하지만 network가 여러 개 필요해서 학습도 추론도 비싸 ("Need multiple networks", "High training cost", "High inference cost", p.26).</p>
+      <p><span class="k">핵심</span>"Instead of training multiple networks, <b>apply dropout during inference</b>." "Different dropout masks ≈ Different models" (p.27).</p>
+      <ul>
+        <li><a href="#t-dropout">dropout</a> (보충): 학습 중 forward마다 neuron 일부를 확률 p로 무작위로 꺼(0으로 만들어). 원래는 모델이 학습 data를 통째로 외우는 것(overfitting)을 막는 regularization이야. 보통 test 때는 꺼서, 같은 입력엔 늘 같은 출력이 나와.</li>
+        <li><b>dropout mask</b>: 이번 forward에서 어느 neuron을 끌지 정한 0/1 패턴이야. mask 하나 = 일부 neuron이 빠진 sub-network 하나.</li>
+        <li><a href="#t-mc-dropout">MC Dropout</a>: test 때도 dropout을 켜 둬. 그러면 같은 입력도 forward마다 mask가 달라서 출력이 조금씩 달라. 이게 "stochastic forward pass"(무작위가 섞인 forward)야. Monte Carlo는 무작위 sample을 여러 번 뽑아 평균으로 근사한다는 뜻이야.</li>
+      </ul>
+      <p><span class="k">어떻게</span>세 단계야.</p>
+      <ol>
+        <li>dropout을 넣은 network 하나를 평소처럼 학습해.</li>
+        <li>test 때 dropout을 켠 채 같은 x를 T번 forward해. 매번 mask가 달라.</li>
+        <li>T개 예측 <span class="math">p<sub>t</sub>(y|x)</span>를 모아. 평균 <span class="math">p̄(y|x) = (1/T) Σ<sub>t</sub> p<sub>t</sub>(y|x)</span>를 예측으로 쓰고, 예측들이 퍼진 정도를 불확실성으로 써.</li>
+      </ol>
+      <p>"MC Dropout performs multiple stochastic forward passes with different dropout masks, approximating an ensemble of neural networks. The variance of their predictions is used as an estimate of epistemic uncertainty." (p.27) ← 여기선 분산을 말하고, DBAL(p.28–29)은 같은 T개 예측으로 BALD를 계산해. 둘 다 "T개 예측이 얼마나 갈리나"를 재지만 식이 달라.</p>
+      <p>Advantages: "Single network", "Low memory", "Good approximation to Bayesian inference" (p.27).</p>
+      <p><span class="k">왜 돼?</span>mask 하나 = neuron 일부를 끈 sub-network 하나야. T번 돌리면 서로 조금씩 다른 모델 T개의 예측을 얻는 셈이야. "Bayesian inference의 근사"라고 부르는 이유는 이래 (보충). Bayesian inference는 parameter θ를 값 하나가 아니라 분포로 다뤄. data 𝒟를 본 뒤의 분포가 posterior <span class="math">p(θ|𝒟)</span>고, 예측은 가능한 모든 θ의 예측을 posterior로 가중 평균한 거야. deep network에선 이 평균을 정확히 계산할 수 없어서, mask마다 θ를 하나 뽑았다고 보고 T개를 평균해서 근사해. 원 논문은 dropout 학습을 이렇게 해석할 수 있다고 보였어.</p>
+      <div class="note easy"><span class="tag">예시로 보면</span><p>설명용 숫자야. 2-class(cat, dog), T = 3. dropout을 켜고 같은 사진을 세 번 넣었더니 (0.9, 0.1), (0.6, 0.4), (0.3, 0.7)이 나왔어. 평균은 (0.6, 0.4)이고, cat 확률이 0.3–0.9로 크게 퍼져 있어 → 모델이 이 사진을 잘 몰라. dropout을 끄면(보통의 test) 세 번 다 같은 값이 나와서 퍼짐이 0이야. 잴 게 없어.</p></div>
+      <p><span class="k">차이</span>naive ensemble은 network N개를 따로 학습해. MC Dropout은 network <b>하나</b>만 학습해. 단 forward는 여전히 T번 돌려야 해 (해석). 핵심 함정: dropout을 <b>inference 때도</b> 켜. "dropout은 학습 때만"이라고 쓰면 틀려.</p>
+      <details class="enx"><summary><span class="tag">영어로 설명하기</span><span class="enx-q">Explain MC Dropout in 3 sentences: problem → core idea → difference.</span></summary>
+        <p class="en"><b>Summary.</b> An ensemble needs multiple networks, so its training and inference cost are high. MC Dropout trains one network with dropout and keeps dropout on during inference, so T stochastic forward passes with different dropout masks act like T different models, and the variance of their predictions estimates epistemic uncertainty. Unlike a naive ensemble it needs only a single network and low memory, and it is a good approximation to Bayesian inference.</p>
+        <p class="en"><b>Definition.</b> "Instead of training multiple networks, apply dropout during inference." (p.27) <b>↔ Trap.</b> "MC Dropout applies dropout only during training and turns it off at inference." → <b>False.</b> Corrected: "MC Dropout applies dropout during inference, so different dropout masks act as different models."</p>
+        <p class="en"><b>What is it for?</b> <i>Dropout at inference</i>: it makes each forward pass use a different mask, so one network behaves like many models. Without it, all T passes give the same output and there is no spread to measure. <i>T stochastic forward passes</i>: they give T sampled predictions whose spread estimates epistemic uncertainty.</p>
+        <ol class="en">
+          <li>Train a network with dropout.</li>
+          <li>At inference, keep dropout on and pass the same input T times with different masks.</li>
+          <li>Average the T predictions and use their spread (e.g., variance) as the epistemic uncertainty estimate.</li>
+        </ol>
+        <p class="en">Score: the spread of the T predictions (forward passes only) / Labels: a human annotator, when used for active learning / Retrained: the single dropout network.</p>
+      </details>
+    </div></div>
+
+    
