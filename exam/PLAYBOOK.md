@@ -118,6 +118,8 @@
 - **이 Windows PC 환경**
   - torch DLL이 Application Control 정책(WinError 4551)에 막혀서 code card는 **numpy 미러 + finite difference**로만 검증했어 (`exam/_tools/test_cards_L11.py`). 카드 머리말에도 "torch 문법은 미실행"이라고 적었어.
   - `shot.py`·`pdf.py`는 `google-chrome`을 하드코딩해서 실패했어. 지금은 Windows Chrome 경로를 자동으로 찾아.
+  - **PDF는 Linux·Windows 둘 다에서 뽑을 수 있어** (Chrome만 있으면 돼). 차이는 코드·수식 글꼴뿐이야 (Windows: Consolas·Cambria Math, Linux: DejaVu).
+  - **PDF 글자 크기는 `zoom` 값 말고 실제 pt로 확인해** (`mutool draw -F stext`). 페이지 폭보다 넓은 요소(줄바꿈 안 되는 긴 영어 줄 등)가 하나라도 있으면 Chrome이 문서 전체를 자동 축소해. v1 PDF는 `zoom 0.88`이었지만 실제론 ~0.71(본문 8.6pt)로 찍혔어. v2에서 0.82로 맞췄다가 본문이 9.8pt로 커져서, 본문을 줄였는데도 183쪽이 나왔어. 0.72로 고치니 149쪽 (2026-12-07).
   - headless Chrome 최소 창 폭 때문에 390px 스크린샷은 오른쪽이 잘려. 폰 폭 확인은 다른 방법이 필요해.
 - 슬라이드 해석 함정 두 개는 노트에 `←`로 남겼어.
   - p.17 `L^rec`는 ELBO 꼴(키우는 값)인데 "loss"로 적혀 있어.
