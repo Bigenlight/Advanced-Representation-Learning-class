@@ -153,9 +153,9 @@ MAE가 BERT와 '같은' 점 하나와 '다른' 점 둘을 슬라이드 제목(p.
 
 </details>
 
-> T/F:
+> T/F: T
 >
-> Why:
+> Why: BERT 구조가 이렇게 생겼다.
 >
 > Corrected (False일 때):
 
