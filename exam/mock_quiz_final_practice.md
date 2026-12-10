@@ -17,7 +17,7 @@
 
 ---
 
-### 1. [T/F] `[L08]`
+### 1. [T/F] `[L08]` 맞
 In weak supervision, the annotation used at train time is of a lower degree (or cheaper) than the output required at test time.
 
 <details><summary>힌트</summary>
@@ -26,13 +26,13 @@ train 때 받는 label과 test 때 내야 하는 출력 중 어느 쪽이 더 '�
 
 </details>
 
-> T/F:
+> T/F: T
 >
-> Why:
+> Why: As it the purpose of weak supervision. 저렴한 레이블을 사용해서 고품질의 레이블 출력을 만드는게 목적.
 >
 > Corrected (False일 때):
 
-### 2. [T/F] `[L08]`
+### 2. [T/F] `[L08]` 틀
 WSDDN tends to detect the whole object extent rather than discriminative parts.
 
 <details><summary>힌트</summary>
@@ -41,13 +41,20 @@ WSDDN은 image label만으로 학습해. 그러면 box가 물체의 어떤 영�
 
 </details>
 
-> T/F:
+> T/F: T
 >
-> Why:
+> Why: CAM is discriminative part만, WSDDN는 이걸 극복, 
 >
 > Corrected (False일 때):
 
-### 3. [T/F] `[L09]`
+틀림
+
+> T/F: F
+>
+> Why: WSDDN는 처음으로 엔드 투 엔드로 하는 것. class 점수와 region 점수를 매겨 곱하는거. 그리고 다 더해서 image label로 학습하는거임. 8장의 핵심 메서드. 물론 9장의 CAM 처럼 latent를 활용하기 전. 
+
+
+### 3. [T/F] `[L09]` 맞
 Hints are what we believe to be true independent of any particular image sample, such as object size, location, or shape.
 
 <details><summary>힌트</summary>
@@ -56,13 +63,13 @@ p.5 "two sources of information"의 두 이름과 두 정의를 짝지어 봐. �
 
 </details>
 
-> T/F:
+> T/F: F
 >
-> Why:
+> Why: 아님, 해당 예시는 prior의 것
 >
 > Corrected (False일 때):
 
-### 4. [T/F] `[L09]`
+### 4. [T/F] `[L09]` 맞
 Masks obtained from CAMs have two problems: they are not sharp, and they focus on the discriminative area only.
 
 <details><summary>힌트</summary>
@@ -71,13 +78,13 @@ p.28 "Good, but not good enough"에서 CAM으로 만든 mask의 한계로 무엇
 
 </details>
 
-> T/F:
+> T/F: T
 >
-> Why:
->
-> Corrected (False일 때):
+> Why: 맞자, 그게 CAM의 단점이고, 이후에 9장에서 이를 극복하려는 많은 이론들이 나온다.
 
-### 5. [T/F] `[L10]`
+ sharp하지 않은 이유는 일단 이미지 끝단의 피쳐를 사용하기에 경계 정보가 많이 흐려진 상태고, 이미지에서 객체를 인식하기 위해 사실 물체 전체를 인식할 필요가 없어서 그렇게 학습했기 때문.
+
+### 5. [T/F] `[L10]` 맞
 Entropy sampling uses the whole predicted probability distribution over all classes, and samples with higher entropy are treated as more uncertain.
 
 <details><summary>힌트</summary>
@@ -86,13 +93,13 @@ least confidence · margin · entropy가 softmax 출력에서 각각 확률을 '
 
 </details>
 
-> T/F:
+> T/F: T
 >
-> Why:
+> Why: 맞다, 엔트로피가 높으면 불확실성이 더 높다.
 >
 > Corrected (False일 때):
 
-### 6. [T/F] `[L10]`
+### 6. [T/F] `[L10]` 맞
 Between aleatoric and epistemic uncertainty, active learning mainly targets aleatoric uncertainty.
 
 <details><summary>힌트</summary>
@@ -101,13 +108,11 @@ label을 더 모으면 줄어드는 uncertainty는 둘 중 어느 쪽이었지?
 
 </details>
 
-> T/F:
+> T/F: F
 >
-> Why:
->
-> Corrected (False일 때):
+> Corrected (False일 때): 아니다, 주로 epistemic을 노린다. Aleatoric은 주로 노이즈와 같은 데이터 고유의 문제라 active learning으로 해결하는 문제는 아니다.
 
-### 7. [T/F] `[L11]`
+### 7. [T/F] `[L11]` 맞
 Bayes by Backprop learns a single deterministic value for each network weight.
 
 <details><summary>힌트</summary>
@@ -116,13 +121,12 @@ p.5 그림의 왼쪽(classical backpropagation)과 오른쪽(Bayes by Backprop) 
 
 </details>
 
-> T/F:
+> T/F: F
 >
-> Why:
->
-> Corrected (False일 때):
+> Why: 분포로 배움
 
-### 8. [T/F] `[L11]`
+
+### 8. [T/F] `[L11]` 틀
 MAL extends VAAL by adding uncertainty: it queries samples that are both underrepresented in the labeled set and uncertain for the classifier.
 
 <details><summary>힌트</summary>
@@ -131,11 +135,14 @@ VAAL은 고를 때 기준 하나(labeled set이 이 sample을 덮었나)만 봤�
 
 </details>
 
-> T/F:
+> T/F: ???
 >
-> Why:
+
+> T/F: True
 >
-> Corrected (False일 때):
+> Why: ㅇㅇㅇ VAAL이 VAE 사용해서 이 데이터 가장 다른 데이터를 고르는건데, MAL이 여기서 불확실성까지 추가해서 보강함. Both 쓰는거임
+
+
 
 ### 9. [T/F] `[L12]`
 In MAE, using a Vision Transformer that splits an image into non-overlapping patch tokens is a "BERT-like" part of the design.
