@@ -168,11 +168,9 @@ p.23에는 BERT와 MAE의 mask ratio가 나란히 있었어. 15%가 둘 중 어�
 
 </details>
 
-> T/F:
+> T/F: F
 >
-> Why:
->
-> Corrected (False일 때):
+> Corrected (False일 때): 75퍼다
 
 ### 11. [MCQ] `[L08]`
 Which of the following describes the weakly semi-supervised setting?  
@@ -187,9 +185,8 @@ semi-supervised와 weakly semi-supervised는 '나머지 이미지'에 무엇이 
 
 </details>
 
-> Answer:
->
-> Why:
+> Answer: A
+
 
 ### 12. [MCQ] `[L09]`
 What does Hide-and-Seek do during training?  
@@ -204,9 +201,8 @@ What does Hide-and-Seek do during training?
 
 </details>
 
-> Answer:
->
-> Why:
+> Answer: C
+
 
 ### 13. [MCQ] `[L10]`
 Which of the following describes MC Dropout?  
@@ -221,9 +217,8 @@ Which of the following describes MC Dropout?
 
 </details>
 
-> Answer:
->
-> Why:
+> Answer: B
+
 
 ### 14. [MCQ] `[L11]`
 On the "Design Principles" slide, which question describes **Learning Impact**?  
@@ -238,9 +233,7 @@ p.32의 세 원칙(Uncertainty · Representativeness · Learning Impact)을 질�
 
 </details>
 
-> Answer:
->
-> Why:
+> Answer: D
 
 ### 15. [MCQ] `[L12]`
 The slides split self-supervised learning into two families. Which of the following describes MAE?  
@@ -255,9 +248,8 @@ p.6 위아래 두 도식을 떠올려 봐: 두 view를 서로 비교하나, 입�
 
 </details>
 
-> Answer:
->
-> Why:
+> Answer: C
+
 
 ### 16. [Code] `[L08·PC]`
 Fill in the blank with one word from the word bank, then complete the explanation.
